@@ -1,17 +1,25 @@
-# NASSAV - AV 资源管理系统
+# NASSAV - 自託管多媒體與 AV 資源管理系統
 
-基于 Django、Celery 和 Vue 的资源管理系统，提供多源获取、元数据刮削、异步下载、推荐和实时任务进度。项目基于 [Satoing/NASSAV](https://github.com/Satoing/NASSAV) 重构；历史参考代码已从当前仓库移除。
+基於 Django、Celery、Vue 3 與 Electron 的自託管多媒體資源管理系統，由 [HACHI_tw](https://github.com/huangian960209-design/NASSAV) 獨立維護與持續開發。
 
-## 功能与入口
+本專案最初基於開源專案 [Satoing/NASSAV](https://github.com/Satoing/NASSAV) 與 [Florenz0707/NASSAV](https://github.com/Florenz0707/NASSAV) 延伸開發，現已擴展為涵蓋 Web、Windows 桌面端、本機 AI 字幕、觀看洞察、X 影片庫、照片庫與遠端存取的完整個人媒體工作台。
 
-开发检查通过 `scripts/run-check.mjs` 调用固定命令，支持 Windows 和 POSIX，
+## 核心能力
+
+- **資源管理與刮削**：多來源資源獲取、元資料刮削（含 Byparr 瀏覽器抓取層）、非同步 M3U8 下載、Ollama 標題翻譯、演員／分類／廠商／系列聚合與收藏清單。
+- **本機 AI 字幕**：Whisper 語音辨識（支援 CUDA 與斷點恢復）、本機翻譯管線、智慧分段、人物詞庫與字幕管理中心。
+- **播放與觀看洞察**：劇院／四格／短片流播放、觀看進度同步、時間戳筆記、片段熱度統計與年度回顧。
+- **擴充媒體與遠端存取**：本機 X（Twitter）影片庫掃描與側車資訊、照片庫、首頁資訊流、PWA、Electron Windows 桌面端、遠端存取服務與唯讀 MCP 介面。
+- **非同步任務與安全邊界**：三個 Celery 佇列分別處理預設任務、刮削與下載，透過 WebSocket 推送即時狀態；單一使用者 Django Session 保護業務 API 與 WebSocket（搭配 Cookie 與 CSRF 校驗）。
+
+## 功能與入口
+
+開發檢查透過 `scripts/run-check.mjs` 调用固定命令，支持 Windows 和 POSIX，
 无需 WSL Bash。先安装项目依赖；`pre-commit run -a` 会检查后端编译、前端构建、
 测试与全站 ESLint。检查过程不会自动安装依赖或修改前端代码。
 
-- 资源浏览、搜索、添加、刷新、下载与批量操作；按演员和类别聚合。
-- 三个 Celery 队列分别处理默认任务、刮削和下载；任务状态由 API 与 WebSocket 提供。
-- 单用户 Django 会话保护业务 API 和任务 WebSocket；登录后使用浏览器 Cookie 与 CSRF 令牌。
-- [前端页面与本地开发](vue_frontend/README.md) · [后端本地开发](django_backend/README.md) · [后端接口](django_backend/doc/interface.md) · [数据库说明](django_backend/doc/database.md)
+- [前端頁面與本地開發](vue_frontend/README.md) · [後端本地開發](django_backend/README.md) · [後端介面](django_backend/doc/interface.md) · [資料庫說明](django_backend/doc/database.md)
+- [Windows 桌面版](docs/desktop-windows.md) · [本機 AI 字幕](django_backend/doc/subtitles.md) · [遠端存取](docs/remote-access.md) · [開發索引](docs/ai/README.md)
 
 ## 快速开始
 
@@ -400,10 +408,15 @@ PostgreSQL 模式连接外部数据库，需密码 secret 和 `compose.postgres.
 - 🖥️ 现代化前端界面（Vue 3 + Vite）
 - 📁 统一资源管理
 
-## 许可证
+## 授權條款
 
-本项目基于原仓库 [Satoing/NASSAV](https://github.com/Satoing/NASSAV) 重构开发，遵循相同的许可证。
+- 本專案主體採用 **MIT License** 開源，詳見根目錄 [LICENSE](LICENSE)。
+- `TwitterMediaHarvest/` 子目錄為基於開源擴充功能改造之原始碼，維持其原有的 **Mozilla Public License 2.0 (MPL-2.0)** 授權條款，詳見 [TwitterMediaHarvest/LICENSE](TwitterMediaHarvest/LICENSE)。
 
-## 致谢
+## 致謝與上游來源
 
-感谢 [Satoing/NASSAV](https://github.com/Satoing/NASSAV) 原项目的启发和基础代码。
+本專案的早期架構與基礎程式碼源自以下優秀開源專案，特此致謝：
+
+- [Satoing/NASSAV](https://github.com/Satoing/NASSAV)：NASSAV 原始開源專案（MIT License）。
+- [Florenz0707/NASSAV](https://github.com/Florenz0707/NASSAV)：Django / Celery / Vue 重構版本之基礎程式碼。
+- **Media Harvest（`TwitterMediaHarvest/`）**：X（Twitter）媒體下載瀏覽器擴充功能上游專案（MPL-2.0）。

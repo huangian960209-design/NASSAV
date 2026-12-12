@@ -4,14 +4,9 @@
 
 ## 1. 版本與 Git 狀態
 
-- **最新已提交基線**：`a6dd837`（`main` 分支，v2.4.0 文件整理，2026-09-28）。
-- **工作樹狀態**：存在大量未提交變更（419 筆 `git status --porcelain` 項目），涵蓋 v2.4.0 之後持續開發的多個子系統與文件：
-  - `desktop/`：Electron Windows 桌面版（內嵌執行期、本機服務管理、HTTP/WS Gateway）。
-  - `vue_frontend/`：新版桌面宿主整合與增量模組（`insights-addon/`、`home-feed/`、`photo-library/`）、劇院／四格／短片流、字幕管理中心、遠端存取設定介面、PWA、專注訓練等。
-  - `django_backend/`：本機 AI 字幕（Whisper / HY-MT 翻譯 / 斷點恢復 / 人物詞庫）、觀看洞察與年度回顧、X 影片庫、收藏清單與精華片段、廠商／系列／地區管理、多儲存路徑管理、只讀 MCP 服務等。
-  - `remote-access/`：遠端存取 Agent、雲端信令與桌面整合。
-  - `TwitterMediaHarvest/` 與 `nassav-media-harvest-chrome/`：X（Twitter）媒體下載瀏覽器擴充功能原始碼與編譯產物。
-  - `docs/ai/`：跨 Agent 開發索引文件。
+- **遠端倉庫**：`origin` → `https://github.com/huangian960209-design/NASSAV.git`（獨立開源專案，全新 `main` 分支歷史；舊上游歷史保留於本機備份分支 `archive/upstream-v2.4.0`）。
+- **當前基線**：已完成 8 筆按子系統分類的初始提交，涵蓋根目錄設定、文件與 AI 索引、Django 後端核心、本機 AI 字幕管線、Vue 3 前端與桌面宿主增量模組、Electron Windows 桌面版、遠端存取服務與 `TwitterMediaHarvest/` 擴充功能原始碼。
+- **已忽略項目**：`tmp/`、`dist/`、`/*.log`、`nassav-media-harvest-chrome/`、`remote-access/node_modules/`、`desktop/release-*/`、`TwitterMediaHarvest/.yarn/`、`vue_frontend/public/extensions/`、`vue_frontend/public/font/NotoSansCJKtc-VF.otf`。
 
 ## 2. 尚未完成的目標環境驗收與遷移
 
@@ -33,6 +28,5 @@
 
 ## 4. 尚未確認項目
 
-- 419 筆未提交變更的分批提交計畫、實際發布版本號與功能凍結範圍。
-- 當前工作樹是否全數通過後端完整 `uv run pytest tests/ -v`、前端 `pnpm run check`、`desktop` `check`、`remote-access` 測試及 `pre-commit run -a`（本階段依規範未執行驗證）。
+- 當前基線是否全數通過後端完整 `uv run pytest tests/ -v`、前端 `pnpm run check`、`desktop` `check`、`remote-access` 測試及 `pre-commit run -a`。
 - 宿主机實際運行中資料庫（`django_backend/db.sqlite3` 與 `deploy-data/db/db.sqlite3`）與桌面版資料目錄的對應狀態。
