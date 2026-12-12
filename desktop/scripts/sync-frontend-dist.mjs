@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { cp, mkdir, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -19,6 +20,10 @@ const targets = [
 const localAppData = process.env.LOCALAPPDATA
 if (localAppData) {
   targets.push(path.join(localAppData, 'NASSAV', 'runtime', version, 'frontend', 'dist'))
+  const installedRuntimeDir = path.join(localAppData, 'Programs', 'NASSAV', 'resources', 'runtime')
+  if (existsSync(installedRuntimeDir)) {
+    targets.push(path.join(installedRuntimeDir, 'frontend', 'dist'))
+  }
 }
 
 await assertFrontendReplacement(frontendDist, targets, process.argv.includes('--replace-from-source'))
