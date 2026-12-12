@@ -22,10 +22,10 @@ onMounted(async () => {
   <section class="extension-download-panel">
     <div>
       <h2 class="text-xl font-semibold mb-2">擴充功能</h2>
-      <p class="text-sm text-text-muted">下載 NASSAV : X 下載器，用於在 X（Twitter）下載圖片與影片。</p>
+      <p class="text-sm text-text-muted">下載 Nyxia : X 下載器，用於在 X（Twitter）下載圖片與影片。</p>
     </div>
     <div class="bg-secondary rounded-xl border border-white/10 p-4 space-y-3">
-      <h3 class="font-semibold">NASSAV : X 下載器 · Chrome / Edge</h3>
+      <h3 class="font-semibold">Nyxia : X 下載器 · Chrome / Edge</h3>
       <p class="text-sm text-text-secondary">支援 Chrome 與 Edge。下載套件後，請依照下方步驟安裝。</p>
       <p class="text-xs text-text-muted">基於上游開源專案 TwitterMediaHarvest（Elton H.Y. Chou，MPL-2.0 授權）封裝。</p>
       <p v-if="loading" role="status" class="text-sm text-text-muted">正在確認下載版本…</p>

@@ -165,7 +165,7 @@ onMounted(() => {
     <div class="mb-6">
       <h2 class="text-xl font-semibold text-[var(--text-primary)] mb-2">儲存資料</h2>
       <p class="text-sm text-[var(--text-muted)]">
-        設定影片下載位置。X 影片的資料夾沿用 NASSAV : X 下載器，這裡只指定和「本機下載資料夾」相同的影片路徑。
+        設定影片下載位置。X 影片的資料夾沿用 Nyxia : X 下載器，這裡只指定和「本機下載資料夾」相同的影片路徑。
       </p>
     </div>
 
@@ -174,7 +174,7 @@ onMounted(() => {
     >
       <h3 class="text-base font-semibold text-[var(--text-primary)] mb-1">影片下載目錄</h3>
       <p class="text-sm text-[var(--text-muted)] mb-4">
-        請填寫本機絕對路徑（例如 <code class="text-[var(--text-secondary)]">E:/NASSAV/video</code>）。
+        請填寫本機絕對路徑（例如 <code class="text-[var(--text-secondary)]">E:/Nyxia/video</code>）。
         儲存後會寫入環境設定；請重啟 API 與下載 worker 後新路徑才會完全生效。
       </p>
 
@@ -185,7 +185,7 @@ onMounted(() => {
           type="text"
           autocomplete="off"
           spellcheck="false"
-          placeholder="E:/NASSAV/video"
+          placeholder="E:/Nyxia/video"
           class="flex-1 min-w-0 rounded-lg border border-white/10 bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 transition-colors"
         />
         <button
@@ -214,7 +214,7 @@ onMounted(() => {
       <h3 class="text-base font-semibold text-[var(--text-primary)] mb-1">X 影片資料夾</h3>
       <p class="text-sm text-[var(--text-muted)] mb-4">
         填寫和擴充功能「本機下載資料夾」相同的路徑（例如
-        <code class="text-[var(--text-secondary)]">E:/NASSAV/x</code>）。
+        <code class="text-[var(--text-secondary)]">E:/Nyxia/x</code>）。
         縮圖與推文 HTML 用擴充功能的「影片縮圖儲存資料夾」，不必在這裡再設一次。
         下載完成後會自動掃描入庫。
       </p>
@@ -226,7 +226,7 @@ onMounted(() => {
           type="text"
           autocomplete="off"
           spellcheck="false"
-          placeholder="E:/NASSAV/xvideo"
+          placeholder="E:/Nyxia/xvideo"
           class="flex-1 min-w-0 rounded-lg border border-white/10 bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 transition-colors"
         />
         <button
@@ -393,7 +393,7 @@ onMounted(() => {
             （與下載目錄相同），方便複製到本機播放器。
           </li>
           <li>Docker 部署時請同步設定根目錄 <code class="text-[var(--text-secondary)]">.env</code> 的
-            <code class="text-[var(--text-secondary)]">NASSAV_VIDEO_DIR</code> 掛載。
+            <code class="text-[var(--text-secondary)]">NYXIA_VIDEO_DIR</code>（或舊版 <code class="text-[var(--text-secondary)]">NASSAV_VIDEO_DIR</code>）掛載。
           </li>
           <li>容量以實際磁碟上的檔案為準，與資料庫紀錄可能略有差異。</li>
         </ul>

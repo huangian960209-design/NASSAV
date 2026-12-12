@@ -14,6 +14,7 @@ import { useSessionStore } from './stores/session.js'
 import { usePlaybackQueueStore } from './stores/playbackQueue.js'
 import { useDesktopWindowStore } from './stores/desktopWindow.js'
 import { useInsightsConnection } from './composables/useInsightsConnection.js'
+import { BRAND } from './config/brand.js'
 
 const wsStore = useWebSocketStore()
 const settingsStore = useSettingsStore()
@@ -92,8 +93,8 @@ watch(
       role="status"
     >
       <div class="flex flex-col items-center gap-3">
-        <img src="/brand-mark.png" alt="NASSAV" class="w-16 h-16 rounded-2xl object-contain" />
-        <span class="text-primary font-semibold">NASSAV</span>
+        <img :src="BRAND.assets.logo" :alt="BRAND.name" class="w-16 h-16 rounded-2xl object-contain" />
+        <span class="text-primary font-semibold">{{ BRAND.name }}</span>
         <span>正在連線影片庫…</span>
       </div>
     </div>

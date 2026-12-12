@@ -144,8 +144,8 @@ onUnmounted(() => {
   <!-- Mobile top bar -->
   <header class="mobile-topbar">
     <RouterLink to="/" class="sidebar-logo">
-      <img src="/brand-mark.png" alt="NASSAV" class="w-7 h-7 object-contain shrink-0" />
-      <span class="sidebar-brand-text">NASSAV</span>
+      <img src="/brand-mark.png" alt="Nyxia" class="w-7 h-7 object-contain shrink-0" />
+      <span class="sidebar-brand-text">Nyxia</span>
     </RouterLink>
     <button
       type="button"
@@ -169,8 +169,8 @@ onUnmounted(() => {
   <aside class="sidebar glass-surface-strong" :class="{ open: mobileOpen }" aria-label="主導覽">
     <div class="sidebar-drag desktop-window-drag">
       <RouterLink to="/" class="sidebar-logo sidebar-logo-desktop">
-        <img src="/brand-mark.png" alt="NASSAV" class="w-7 h-7 object-contain shrink-0" />
-        <span class="sidebar-brand-text">NASSAV</span>
+        <img src="/brand-mark.png" alt="Nyxia" class="w-7 h-7 object-contain shrink-0" />
+        <span class="sidebar-brand-text">Nyxia</span>
       </RouterLink>
     </div>
 

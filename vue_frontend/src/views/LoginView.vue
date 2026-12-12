@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useSessionStore } from '../stores/session'
+import { BRAND } from '../config/brand'
 
 const sessionStore = useSessionStore()
 const username = ref('')
@@ -46,7 +47,7 @@ async function submit() {
           </svg>
         </span>
         <div>
-          <h1 class="text-xl font-semibold text-primary">登录 NASSAV</h1>
+          <h1 class="text-xl font-semibold text-primary">Welcome to {{ BRAND.name }}</h1>
           <p class="text-sm text-secondary">使用管理员账号继续</p>
         </div>
       </div>

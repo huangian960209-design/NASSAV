@@ -60,7 +60,7 @@ const description = computed(() => {
   const total = pagination.value.total || 0
   const directory = pagination.value.directory
   if (props.creatorId || props.tagId) return total ? `共 ${total} 部` : '這個分類還沒有影片'
-  if (directory) return `共 ${total} 部。用 NASSAV : X 下載器下載後會自動入庫。`
+  if (directory) return `共 ${total} 部。用 Nyxia : X 下載器下載後會自動入庫。`
   return `共 ${total} 部`
 })
 

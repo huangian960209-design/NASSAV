@@ -91,7 +91,7 @@ function close() {
                 掃描 QR Code
               </h3>
               <p id="qr-dialog-description" class="mt-1 text-sm text-[var(--text-secondary)]">
-                使用手機相機掃描，即可開啟 NASSAV。
+                使用手機相機掃描，即可開啟 Nyxia。
               </p>
             </div>
             <button

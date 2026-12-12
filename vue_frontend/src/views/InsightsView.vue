@@ -190,7 +190,7 @@ function downloadCard() {
   ctx.fillRect(0, 0, 1080, 1350)
   ctx.fillStyle = style.getPropertyValue('--text-primary').trim()
   ctx.font = '36px sans-serif'
-  ctx.fillText(`NASSAV · ${recapYear.value} Wrapped`, 80, 140)
+  ctx.fillText(`Nyxia Replay · ${recapYear.value}`, 80, 140)
   ctx.font = 'bold 64px sans-serif'
   ctx.fillText(c.title, 80, 300)
   ctx.font = '42px sans-serif'
@@ -207,7 +207,7 @@ function downloadCard() {
   lines.slice(0, 15).forEach((text, index) => ctx.fillText(text, 80, 440 + index * 54))
   const a = document.createElement('a')
   a.href = canvas.toDataURL('image/png')
-  a.download = `nassav-${recapYear.value}-${chapter.value + 1}.png`
+  a.download = `nyxia-replay-${recapYear.value}-${chapter.value + 1}.png`
   a.click()
 }
 async function favorite(item) {

@@ -73,7 +73,7 @@ async function confirmRestart() {
     <div class="mb-6">
       <h2 class="text-xl font-semibold text-[var(--text-primary)] mb-2">桌面視窗</h2>
       <p class="text-sm text-[var(--text-muted)]">
-        調整 NASSAV 桌面程式視窗外觀。設定保存在本機，登入後立即生效。
+        調整 Nyxia 桌面程式視窗外觀。設定保存在本機，登入後立即生效。
       </p>
     </div>
 
@@ -155,7 +155,7 @@ async function confirmRestart() {
 
         <div class="mt-4 border-t border-[var(--border-color)] pt-4">
           <p v-if="lan.restartRequired" class="text-sm text-[var(--text-secondary)]">
-            已記住這個選擇。重新啟動 NASSAV 後才會開始或停止區域網路接聽。
+            已記住這個選擇。重新啟動 Nyxia 後才會開始或停止區域網路接聽。
           </p>
           <p v-else-if="lan.active" class="text-sm text-[var(--text-secondary)]">
             目前已對區域網路開放。手機與這台電腦須在同一個私人網路。
@@ -216,7 +216,7 @@ async function confirmRestart() {
 
     <ConfirmDialog
       v-model:show="showRestartConfirm"
-      title="重新啟動 NASSAV"
+      title="重新啟動 Nyxia"
       message="會關閉視窗與背景服務（包含 API、Workers 與 Redis），然後重新啟動整個程式。進行中的下載與播放會中斷。"
       confirm-text="重新啟動"
       cancel-text="取消"

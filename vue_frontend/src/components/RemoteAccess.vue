@@ -179,7 +179,7 @@ onBeforeUnmount(() => {
   <main class="min-h-screen bg-primary text-primary p-4 sm:p-8">
     <div class="max-w-2xl mx-auto space-y-6">
       <header class="space-y-2">
-        <h1 class="text-2xl font-semibold">NASSAV 遠端存取</h1>
+        <h1 class="text-2xl font-semibold">Nyxia 遠端存取</h1>
         <p class="text-secondary">{{ host ? '電腦端連線管理' : '連接你的私人影片庫' }}</p>
       </header>
       <p role="status" class="bg-secondary rounded-lg p-4">{{ status }}</p>

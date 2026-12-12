@@ -19,6 +19,7 @@ import { patchRemoteSettings } from './remote-settings-adapter.mjs'
 import { buildXVideoDetail } from './x-video-detail-adapter.mjs'
 import { buildPhotoBridge, patchPhotoEntry } from './photo-library-adapter.mjs'
 import { patchPlayerError } from './player-error-adapter.mjs'
+import { patchBrandText } from './brand-text-adapter.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const packages = path.join(root, 'vue_frontend/node_modules/.pnpm')
@@ -63,6 +64,7 @@ const version = createHash('sha256')
   .update(photoSearchSource)
   .update(await readFile(new URL('./photo-library-adapter.mjs', import.meta.url)))
   .update(await readFile(new URL('./player-error-adapter.mjs', import.meta.url)))
+  .update(await readFile(new URL('./brand-text-adapter.mjs', import.meta.url)))
   .update(await readFile(path.join(root, 'vue_frontend/src/lib/media-error.js')))
   .digest('hex')
   .slice(0, 12)
@@ -204,6 +206,9 @@ for (const target of targets) {
   const mapping = new Map(
     [...graph.keys()].map((name) => [name, name.replace(/\.js$/, `-insights-${version}.js`)])
   )
+  for (const [name, code] of graph) {
+    graph.set(name, patchBrandText(code, { parse }))
+  }
   function rewrite(text) {
     for (const [before, after] of mapping) text = text.split(before).join(after)
     return text
@@ -236,7 +241,10 @@ for (const target of targets) {
       .join('\n')
     await writeFile(
       path.join(target, 'index.html'),
-      rewrite(html).replace('</head>', `${styles}\n</head>`)
+      rewrite(html)
+        .replace('<title>NASSAV - AV 資源管理</title>', '<title>Nyxia - 私人媒體管理平台</title>')
+        .replace('<title>NASSAV - 视频资源管理</title>', '<title>Nyxia - 私人媒體管理平台</title>')
+        .replace('</head>', `${styles}\n</head>`)
     )
   }
   console.log(

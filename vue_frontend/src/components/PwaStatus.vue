@@ -91,8 +91,8 @@ function foreground() {
 }
 function updateHelp() {
   installError.value = hasActivePlayback()
-    ? '正在播放媒体。请先停止播放，再关闭所有 NASSAV 标签页和主画面 App，然后重新打开。'
-    : '请关闭所有 NASSAV 标签页和主画面 App，再重新打开以使用新版。更新不会自动刷新播放器。'
+    ? '正在播放媒体。请先停止播放，再关闭所有 Nyxia 标签页和主画面 App，然后重新打开。'
+    : '请关闭所有 Nyxia 标签页和主画面 App，再重新打开以使用新版。更新不会自动刷新播放器。'
 }
 onMounted(async () => {
   syncMode()
@@ -139,7 +139,7 @@ onUnmounted(() => {
       </button>
     </div>
     <div v-else-if="updateAvailable" role="status">
-      <p class="text-sm">新版已就绪，将在所有 NASSAV 窗口关闭后生效。</p>
+      <p class="text-sm">新版已就绪，将在所有 Nyxia 窗口关闭后生效。</p>
       <button class="pwa-button" @click="updateHelp">更新方式</button>
       <p v-if="installError" class="mt-2 text-sm">{{ installError }}</p>
     </div>
@@ -164,7 +164,7 @@ onUnmounted(() => {
   </aside>
   <ConfirmDialog
     v-model:show="showHelp"
-    title="安装 NASSAV"
+    title="安装 Nyxia"
     type="info"
     :message="
       !secure

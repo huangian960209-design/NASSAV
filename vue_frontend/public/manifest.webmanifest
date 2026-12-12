@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "NASSAV 影片库",
-  "short_name": "NASSAV",
-  "description": "个人影片资源管理",
+  "name": "Nyxia",
+  "short_name": "Nyxia",
+  "description": "Your Private Media Universe · 私人媒體管理平台",
   "lang": "zh-CN",
   "start_url": "/",
   "scope": "/",

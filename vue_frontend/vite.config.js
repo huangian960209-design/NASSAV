@@ -3,7 +3,11 @@ import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
 import { pwaPlugin } from './pwa/plugin.js'
 
-const backend = new URL(process.env.NASSAV_VITE_BACKEND_URL || 'http://127.0.0.1:9790')
+const backend = new URL(
+  process.env.NYXIA_VITE_BACKEND_URL ||
+    process.env.NASSAV_VITE_BACKEND_URL ||
+    'http://127.0.0.1:9790'
+)
 if (
   !['http:', 'https:'].includes(backend.protocol) ||
   backend.pathname !== '/' ||
@@ -12,7 +16,7 @@ if (
   backend.username ||
   backend.password
 ) {
-  throw new Error('NASSAV_VITE_BACKEND_URL must be an HTTP(S) origin')
+  throw new Error('NYXIA_VITE_BACKEND_URL / NASSAV_VITE_BACKEND_URL must be an HTTP(S) origin')
 }
 const websocketBackend = new URL(backend)
 websocketBackend.protocol = backend.protocol === 'https:' ? 'wss:' : 'ws:'
@@ -35,7 +39,7 @@ export default defineConfig({
     },
   },
   server: {
-    host: process.env.NASSAV_VITE_HOST || '127.0.0.1',
+    host: process.env.NYXIA_VITE_HOST || process.env.NASSAV_VITE_HOST || '127.0.0.1',
     port: 9780,
     strictPort: true,
     proxy: {
@@ -51,7 +55,7 @@ export default defineConfig({
     },
   },
   preview: {
-    host: process.env.NASSAV_VITE_HOST || '127.0.0.1',
+    host: process.env.NYXIA_VITE_HOST || process.env.NASSAV_VITE_HOST || '127.0.0.1',
     port: 9780,
     strictPort: true,
   },

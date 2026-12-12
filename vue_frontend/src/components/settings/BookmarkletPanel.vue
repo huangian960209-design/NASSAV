@@ -43,7 +43,7 @@ async function copyBookmarklet() {
     <div class="mb-6">
       <h2 class="text-xl font-semibold text-text-primary mb-2">書籤小工具</h2>
       <p class="text-sm text-text-muted">
-        在外部影片頁點一下書籤，會開啟 NASSAV 新增頁並預填 AVID、來源頁網址與可取得的標題。在 JavRate
+        在外部影片頁點一下書籤，會開啟 Nyxia 新增頁並預填 AVID、來源頁網址與可取得的標題。在 JavRate
         女優詳情頁點同一顆書籤，會帶入生日、三圍與罩杯，並打開演員庫裡對應的個人資料。外站不會直接呼叫受保護
         API。
       </p>
@@ -52,7 +52,7 @@ async function copyBookmarklet() {
     <div class="space-y-6">
       <div class="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-4">
         <label for="bookmarklet-origin" class="block text-sm font-medium text-text-primary mb-2">
-          NASSAV 網址（選填）
+          Nyxia 網址（選填）
         </label>
         <p class="text-xs text-text-muted mb-3">
           預設為目前造訪的網址。若您透過其他網域或反向代理開啟前端，請填寫實際入口，例如
@@ -72,7 +72,7 @@ async function copyBookmarklet() {
           安裝方式
         </h3>
         <ol class="list-decimal list-inside space-y-2 text-sm text-text-secondary">
-          <li>將下方「加入 NASSAV」按鈕拖曳到瀏覽器書籤列，或複製連結後新增書籤。</li>
+          <li>將下方「加入 Nyxia」按鈕拖曳到瀏覽器書籤列，或複製連結後新增書籤。</li>
           <li>在外部影片站（如 MissAV、Jable）開啟作品頁，或在 JavRate 開啟女優詳情頁。</li>
           <li>點書籤。影片頁會進入新增頁並預填編號；女優頁會進入演員個人資料，確認後再儲存。</li>
         </ol>
@@ -86,7 +86,7 @@ async function copyBookmarklet() {
             @click.prevent
           >
             <img src="/brand-mark.png" alt="" class="h-5 w-5 rounded-full object-cover" width="20" height="20" />
-            加入 NASSAV
+            加入 Nyxia
           </a>
           <button
             type="button"
