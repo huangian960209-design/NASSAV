@@ -121,10 +121,13 @@ export class LocalGateway {
       safeCandidate && (await isFile(safeCandidate))
         ? safeCandidate
         : path.join(this.staticRoot, 'index.html')
+    const relFromRoot = path.relative(this.staticRoot, filename).replace(/\\/g, '/')
+    const isImmutableAsset =
+      relFromRoot.startsWith('assets/') || relFromRoot.startsWith('insights-addon/assets/')
     response.writeHead(200, {
-      'Cache-Control': filename.endsWith('index.html')
-        ? 'no-cache'
-        : 'public, max-age=31536000, immutable',
+      'Cache-Control': isImmutableAsset
+        ? 'public, max-age=31536000, immutable'
+        : 'no-cache',
       'Content-Type':
         MIME_TYPES[path.extname(filename).toLowerCase()] ?? 'application/octet-stream',
     })

@@ -12,11 +12,13 @@ export const BRAND = Object.freeze({
   description: 'Your Private Media Universe',
   descriptionZh: '私人媒體管理平台',
 
-  // TODO: Replace with dedicated Nyxia logo/icon assets when provided.
   assets: Object.freeze({
     logo: '/brand-mark.png',
+    logoLight: '/logo.svg',
+    logoDark: '/logo-dark.svg',
     icon: '/favicon.svg',
     favicon: '/favicon.ico',
+    faviconDark: '/favicon-dark.svg',
   }),
 
   modules: Object.freeze({

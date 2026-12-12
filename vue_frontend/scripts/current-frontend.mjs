@@ -45,6 +45,12 @@ async function buildCurrent() {
   // Update the old worker naturally, retaining its no-forced-reload playback protection.
   for (const file of [
     'manifest.webmanifest',
+    'brand-mark.png',
+    'favicon.ico',
+    'favicon.svg',
+    'favicon-dark.svg',
+    'logo.svg',
+    'logo-dark.svg',
     'pwa/icon-192.png',
     'pwa/icon-512.png',
     'pwa/maskable-512.png',

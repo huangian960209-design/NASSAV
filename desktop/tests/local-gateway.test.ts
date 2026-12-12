@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import net from 'node:net'
 import os from 'node:os'
@@ -10,6 +10,9 @@ import { LocalGateway } from '../src/main/local-gateway.js'
 test('serves SPA fallback and proxies API requests', async (context) => {
   const staticRoot = await mkdtemp(path.join(os.tmpdir(), 'nassav-gateway-'))
   await writeFile(path.join(staticRoot, 'index.html'), '<html><body>NASSAV shell</body></html>')
+  await writeFile(path.join(staticRoot, 'brand-mark.png'), 'png')
+  await mkdir(path.join(staticRoot, 'assets'), { recursive: true })
+  await writeFile(path.join(staticRoot, 'assets', 'app-123.js'), 'console.log(1)')
   const backendPort = await reservePort()
   const gatewayPort = await reservePort()
   const backend = createServer((request, response) => {
@@ -32,7 +35,16 @@ test('serves SPA fallback and proxies API requests', async (context) => {
 
   const page = await fetch(`http://127.0.0.1:${gatewayPort}/resources/ABC-123`)
   assert.equal(page.status, 200)
+  assert.equal(page.headers.get('cache-control'), 'no-cache')
   assert.match(await page.text(), /NASSAV shell/)
+
+  const brandMark = await fetch(`http://127.0.0.1:${gatewayPort}/brand-mark.png`)
+  assert.equal(brandMark.status, 200)
+  assert.equal(brandMark.headers.get('cache-control'), 'no-cache')
+
+  const hashedAsset = await fetch(`http://127.0.0.1:${gatewayPort}/assets/app-123.js`)
+  assert.equal(hashedAsset.status, 200)
+  assert.equal(hashedAsset.headers.get('cache-control'), 'public, max-age=31536000, immutable')
 
   const api = await fetch(`http://127.0.0.1:${gatewayPort}/nassav/api/auth/session`)
   assert.deepEqual(await api.json(), {
