@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="vue_frontend/public/brand-mark.png" alt="NASSAV Logo" width="84" />
+<img src="vue_frontend/public/brand-mark.png" alt="Nyxia Logo" width="84" />
 
-# NASSAV
+# Nyxia
 
-**Your media. Your library. Your control.**
+**Your Private Media Universe**
 
-新一代自託管個人影音與多媒體管理平台
+私人媒體管理平台（原 NASSAV）
 
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-7C3AED?style=flat-square" alt="License: MIT" /></a>
@@ -35,9 +35,9 @@
 
 ---
 
-**NASSAV** 是一套專為個人自託管場景打造的 AI 驅動影音與多媒體管理平台，結合 **Web、Windows 免 Docker 桌面版、多源刮削與非同步下載、本機 AI 字幕引擎、觀看洞察、照片庫、X 影片庫、WebRTC 遠端存取與唯讀 MCP 介面**。所有資料、媒體與 AI 推論皆保留在你自己的裝置上，由你完全掌控。
+**Nyxia**（原 **NASSAV**）是一套專為個人自託管場景打造的 AI 驅動私人媒體管理平台，結合 **Web、Windows 免 Docker 桌面版、多源刮削與非同步下載、本機 AI 字幕引擎、觀看洞察、照片庫、X 影片庫、WebRTC 遠端存取與唯讀 MCP 介面**。所有資料、媒體與 AI 推論皆保留在你自己的裝置上，由你完全掌控。
 
-![NASSAV 首頁資訊流](vue_frontend/public/preview/home.png)
+![Nyxia 首頁資訊流](vue_frontend/public/preview/home.png)
 
 > *展示截圖取自最新側邊欄介面；為符合開源公開展示規範，影片封面與照片已做高斯模糊處理。*
 

@@ -1,14 +1,20 @@
 # Changelog
 
-本文件記錄 **NASSAV** 的主要版本演進與功能變更。目前主線位於 `v3.0-dev`，GitHub Releases 尚未建立正式二進位發行版。
+本文件記錄 **Nyxia**（原 **NASSAV**）的主要版本演進與功能變更。目前主線位於 `v3.0-dev`，GitHub Releases 尚未建立正式二進位發行版。
 
 ---
 
 ## v3.0-dev（主線開發中）
 
+### 品牌重塑與安全遷移（Nyxia Rebranding Migration）
+
+- **全系統品牌統一為 Nyxia**：建立前端（`vue_frontend/src/config/brand.js`）、桌面端（`desktop/src/main/brand.ts`）與後端（`django_backend/django_project/brand.py`）中央品牌設定，更新前端網頁標題、PWA Manifest、登入頁、設定頁、Electron 啟動畫面、系統匣與安裝程式名稱（`Nyxia-Setup-${version}.exe`），以及保留版側邊欄宿主 AST 文案適配器（`desktop/scripts/brand-text-adapter.mjs`）。
+- **環境變數與 CLI 向下相容**：後端、Vite、Compose 與桌面端腳本全面支援 `NYXIA_*` 優先並保留 `NASSAV_*` fallback；`pyproject.toml` 新增 `nyxia-*` 執行指令同時保留 `nassav-*` 別名。
+- **資料與升級相容保護**：維持原有資料庫結構（`nassav_*` 資料表）、API/WebSocket 路由（`/nassav/api/*`、`/nassav/ws/tasks/`）、瀏覽器儲存鍵值、預設管理員帳號（`nassav`）、Electron `appId`（`io.nassav.desktop`）、`%APPDATA%\NASSAV` `userData` 與 `%LOCALAPPDATA%\NASSAV` 資料目錄。
+
 ### 桌面端與部署體驗（Windows 免 Docker）
 
-- **Electron Windows 桌面版（`desktop/`）**：推出獨立封裝方案（`NASSAV-Setup-0.2.0.exe` 建置流程），內嵌 Redis、Byparr、Django API、三個 Celery Worker、FFmpeg、N_m3u8DL-RE 與新版側邊欄 Vue UI，免安裝 Docker Desktop 即可本機執行。
+- **Electron Windows 桌面版（`desktop/`）**：推出獨立封裝方案（`Nyxia-Setup-0.2.0.exe` / 原 `NASSAV-Setup-0.2.0.exe` 建置流程），內嵌 Redis、Byparr、Django API、三個 Celery Worker、FFmpeg、N_m3u8DL-RE 與新版側邊欄 Vue UI，免安裝 Docker Desktop 即可本機執行。
 - **啟動管理與故障復原**：提供 6 階段視覺化啟動畫面、首次初始化精靈（選擇儲存目錄與設定管理員密碼）、受管理服務監督、區域網路存取開關與一鍵檢視日誌／重試復原機制。
 - **新版側邊欄宿主與增量整合**：統一 `pnpm run dev/build/preview` 至新版側邊欄入口，並提供獨立增量安裝腳本（`install-insights-addon.mjs`、`install-insights-backend.mjs`）。
 

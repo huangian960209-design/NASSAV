@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="vue_frontend/public/brand-mark.png" alt="NASSAV Logo" width="84" />
+<img src="vue_frontend/public/brand-mark.png" alt="Nyxia Logo" width="84" />
 
-# NASSAV
+# Nyxia
 
-**Your media. Your library. Your control.**
+**Your Private Media Universe**
 
-An AI-powered, self-hosted personal media and video library platform
+An AI-powered, self-hosted personal media management platform (formerly NASSAV)
 
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-7C3AED?style=flat-square" alt="License: MIT" /></a>
@@ -35,9 +35,9 @@ An AI-powered, self-hosted personal media and video library platform
 
 ---
 
-**NASSAV** is a self-hosted personal media management platform combining **Web, a Docker-free Windows Electron desktop app, multi-source metadata scraping and async downloads, a local AI subtitle pipeline, viewing insights, a photo library, an X (Twitter) video library, WebRTC P2P remote access, and a read-only MCP server**. Your media, metadata, and AI inference stay strictly on your own hardware.
+**Nyxia** (formerly **NASSAV**) is a self-hosted personal media management platform combining **Web, a Docker-free Windows Electron desktop app, multi-source metadata scraping and async downloads, a local AI subtitle pipeline, viewing insights, a photo library, an X (Twitter) video library, WebRTC P2P remote access, and a read-only MCP server**. Your media, metadata, and AI inference stay strictly on your own hardware.
 
-![NASSAV Home Feed](vue_frontend/public/preview/home.png)
+![Nyxia Home Feed](vue_frontend/public/preview/home.png)
 
 > *Screenshots are captured from the latest sidebar interface. Covers and photos are Gaussian-blurred for public open-source presentation.*
 
@@ -228,7 +228,7 @@ Browse the complete catalog of 50+ guides in **[Documentation Index (`docs/index
 
 - The main project is open-sourced under the **MIT License** — see [LICENSE](LICENSE).
 - `TwitterMediaHarvest/` retains its original **Mozilla Public License 2.0 (MPL-2.0)** — see [TwitterMediaHarvest/LICENSE](TwitterMediaHarvest/LICENSE).
-- NASSAV is designed for **single-user, self-hosted personal use** in private environments. Users are responsible for complying with applicable laws and terms of service for any media they manage.
+- Nyxia is designed for **single-user, self-hosted personal use** in private environments. Users are responsible for complying with applicable laws and terms of service for any media they manage.
 
 ### Upstream Credits
 
