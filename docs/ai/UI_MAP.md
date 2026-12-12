@@ -1,40 +1,34 @@
 # 页面与 UI 定位
 
-照片庫使用新版宿主的 `/photos`、`/photos/favorites`、`/photos/albums`、`/photos/recent`，
-實作位於 `vue_frontend/photo-library/`，由 `desktop/scripts/photo-library-adapter.mjs`
-接入三模式資源按鈕及共用搜尋、選單、分頁、確認元件；見 [照片庫](../photo-library.md)。
+前端已收敛为**单一纯原始码 Vue 3 + Vite 入口**（`vue_frontend/index.html` → `src/main.js` → `src/App.vue` + `src/components/Navbar.vue` 浮动侧边栏），
+預設 `pnpm run dev`、`pnpm run build`、`pnpm run preview` 直接由原始码构建，不再依赖未入库的 `desktop/build/native-runtime/frontend/dist` 或 AST 打包补丁。
 
-**桌面新版入口与本目录的源码入口不同。** 新版侧边栏及完整播放器当前保存在桌面打包资源中。
-洞察更新使用 `vue_frontend/insights-addon/`、`vite.insights.config.js` 及
-`desktop/scripts/install-insights-addon.mjs`，不以旧源码的全量构建覆盖新版。
-默认 dev/build/preview 统一使用 `scripts/current-frontend.mjs` 输出的新版应用，旧源码入口不再默认启动。
-新版首頁資訊流位於 `vue_frontend/home-feed/`，以 `desktop/scripts/home-feed-adapter.mjs` 接回宿主首頁，
-沿用同一份 Vue、store 和操作元件；實作、限制及回退見 [首頁資訊流](../home-feed.md)。
-流程、边界与复原见 [新版桌面洞察整合](../desktop-insights.md)。下表仅列保留的旧源码路由，不代表默认运行入口。
-
-以下路径以 `vue_frontend/` 为基准。入口为 `src/main.js`、`src/App.vue`；样式与色彩先查
-`src/styles/main.css`、`tailwind.config.js`，遵循根规范的语义色彩、SVG 与组件复用要求。
+- 首頁資訊流位於 `vue_frontend/home-feed/`，由原生視圖 `src/views/HomeFeedView.vue` 直接掛載於 `/`（詳見 [首頁資訊流](../home-feed.md)）。
+- 照片庫位於 `vue_frontend/photo-library/`，由原生視圖 `src/views/PhotoLibraryView.vue` 直接掛載於 `/photos`、`/photos/favorites`、`/photos/albums`、`/photos/recent`（詳見 [照片庫](../photo-library.md)）。
+- 觀看洞察（`InsightsView.vue`）、遠端存取設定（`RemoteSettingsPanel.vue`）、本機 AI 字幕管理中心（`SubtitlePanel.vue`）、X 影片詳情（`XVideoDetailView.vue`）及全局劇院／四格／短片流皆已於單一原始碼入口原生掛載。
+- 样式与色彩先查 `src/styles/main.css`、`tailwind.config.js`，遵循根规范的语义色彩、SVG 与组件复用要求。
 
 ## 路由已注册的页面
 
-路由来源：`src/router/index.js`。新增页面文件不等于已注册路由。
+路由来源：`src/router/index.js`（共 31 條原生路由）。
 
-| 路由                                    | `src/views/` 文件                                                                              |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `/`                                     | `HomeView.vue`                                                                                 |
-| `/resources`                            | `ResourcesView.vue`                                                                            |
-| `/resources/actors`、`/actors/:actorId` | `ActorsView.vue`、`ActorDetailView.vue`                                                        |
-| `/resources/genres`、`/genres/:genreId` | `GenresView.vue`、`GenreDetailView.vue`                                                        |
-| `/resource/:avid`                       | `ResourceDetailView.vue`                                                                       |
-| `/insights`                             | `InsightsView.vue`；站内播放 `InsightsVideoPlayer.vue`，收集器 `src/lib/insights-collector.js` |
-| `/add`、`/downloads`                    | `AddResourceView.vue`、`DownloadsView.vue`                                                     |
-| `/recommendations`、`/settings`         | `RecommendationsView.vue`、`SettingsView.vue`                                                  |
+| 路由 | `src/views/` 文件 |
+| --- | --- |
+| `/` | `HomeFeedView.vue`（整合 `home-feed/`） |
+| `/resources` | `ResourcesView.vue`（含地區篩選、盲盒抽選、批次操作） |
+| `/resources/actors`、`/actors/:actorId` | `ActorsView.vue`、`ActorDetailView.vue` |
+| `/resources/genres`、`/genres/:genreId` | `GenresView.vue`、`GenreDetailView.vue` |
+| `/resources/publishers`、`/publishers/:publisherId` | `PublishersView.vue`、`PublisherDetailView.vue` |
+| `/resources/series`、`/series/:seriesId` | `SeriesView.vue`、`SeriesDetailView.vue` |
+| `/resources/collections`、`/collections/:collectionId`、`/collections/queues/:presetId` | `CollectionsView.vue`、`CollectionDetailView.vue`、`SavedQueueDetailView.vue` |
+| `/resource/:avid` | `ResourceDetailView.vue`（含站內播放、字幕中心、評分備註、收藏選單、相關作品） |
+| `/wall` | `PlaybackWallView.vue` |
+| `/insights` | `InsightsView.vue`；站內播放 `InsightsVideoPlayer.vue`，收集器 `src/lib/insights-collector.js` |
+| `/photos`、`/photos/favorites`、`/photos/albums`、`/photos/recent` | `PhotoLibraryView.vue`（整合 `photo-library/`） |
+| `/x`、`/x/creators`、`/x/tags`、`/x/creators/:creatorId`、`/x/tags/:tagId`、`/x/:videoId` | `XVideosView.vue`、`XGroupsView.vue`、`XVideoDetailView.vue` |
+| `/add`、`/downloads`、`/recommendations`、`/focus-training`、`/settings` | `AddResourceView.vue`、`DownloadsView.vue`、`RecommendationsView.vue`、`FocusTrainingView.vue`、`SettingsView.vue` |
 
-`LoginView.vue` 由 `App.vue` 根据会话状态展示。
-`CollectionsView.vue`、`CollectionDetailView.vue`、`PublishersView.vue`、`PublisherDetailView.vue`、
-`SeriesView.vue`、`SeriesDetailView.vue`、`PlaybackWallView.vue`、`SavedQueueDetailView.vue`、
-`FocusTrainingView.vue`、`XVideosView.vue`、`XVideoDetailView.vue`、`XGroupsView.vue`
-存在于工作树，但当前未列入上述路由；修改前检查实际引用方式，不自行补接入口。
+`LoginView.vue` 由 `App.vue` 根據會話狀態展示；全局劇院（`SimpleTheaterMode`、`QuadTheaterMode`、`DownloadedReelTheater`）由 `App.vue` 掛載。
 
 ## 按交互定位
 

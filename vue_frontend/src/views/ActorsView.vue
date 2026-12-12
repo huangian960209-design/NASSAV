@@ -37,7 +37,28 @@
         />
       </div>
 
-      <div class="flex gap-3 items-center">
+      <div class="flex gap-3 items-center flex-wrap">
+        <CustomSelect
+          v-model="cupFilter"
+          :options="cupOptions"
+          class="min-w-[8rem]"
+          @update:model-value="onSortChange"
+        />
+
+        <CustomSelect
+          v-model="ageFilter"
+          :options="ageOptions"
+          class="min-w-[8rem]"
+          @update:model-value="onSortChange"
+        />
+
+        <CustomSelect
+          v-model="heightFilter"
+          :options="heightOptions"
+          class="min-w-[8rem]"
+          @update:model-value="onSortChange"
+        />
+
         <CustomSelect
           v-model="sortBy"
           :options="sortByOptions"
@@ -150,6 +171,7 @@
 import ActorGroupCard from '../components/ActorGroupCard.vue'
 import CustomSelect from '../components/CustomSelect.vue'
 import { useActorGroupsStore } from '../stores/actorGroups'
+import { actorApi } from '../api/index.js'
 import { onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -168,17 +190,46 @@ export default {
     const searchQuery = ref(route.query.search || '')
     const sortBy = ref(route.query.sortBy || 'count')
     const sortOrder = ref(route.query.order || 'desc')
+    const cupFilter = ref(String(route.query.cup || ''))
+    const ageFilter = ref(String(route.query.age || ''))
+    const heightFilter = ref(String(route.query.height || ''))
+    const cupOptions = ref([{ value: '', label: '全部罩杯' }])
+    const ageOptions = ref([{ value: '', label: '全部年齡' }])
+    const heightOptions = ref([{ value: '', label: '全部身高' }])
     const sortByOptions = [
-      { value: 'count', label: '按作品数' },
-      { value: 'name', label: '按演员名称' },
+      { value: 'count', label: '按作品數' },
+      { value: 'name', label: '按演員名稱' },
     ]
     const sortOrderOptions = [
       { value: 'desc', label: '降序' },
       { value: 'asc', label: '升序' },
     ]
 
+    async function loadFacets() {
+      try {
+        const resp = await actorApi.getFilterFacets()
+        const data = resp?.data || {}
+        const cups = Array.isArray(data.cups) ? data.cups : []
+        const ages = Array.isArray(data.age_ranges) ? data.age_ranges : []
+        const heights = Array.isArray(data.height_ranges) ? data.height_ranges : []
+        cupOptions.value = [
+          { value: '', label: '全部罩杯' },
+          ...cups.map((c) => ({ value: String(c), label: `${c} 罩杯` })),
+        ]
+        ageOptions.value = [
+          { value: '', label: '全部年齡' },
+          ...ages.map((a) => ({ value: String(a.value ?? a), label: String(a.label ?? a) })),
+        ]
+        heightOptions.value = [
+          { value: '', label: '全部身高' },
+          ...heights.map((h) => ({ value: String(h.value ?? h), label: String(h.label ?? h) })),
+        ]
+      } catch {
+        /* fallback to default all options */
+      }
+    }
+
     async function loadPage(p = 1) {
-      // ensure we pass plain numbers
       const ps = Number(pageSize.value || 15)
       const pg = Number(p || 1)
       page.value = pg
@@ -188,9 +239,10 @@ export default {
         order_by: sortBy.value || 'count',
         order: sortOrder.value || 'desc',
         search: searchQuery.value || undefined,
+        cup: cupFilter.value || undefined,
+        age_range: ageFilter.value || undefined,
+        height_range: heightFilter.value || undefined,
       })
-      // NOTE: Actors page intentionally does NOT fetch resource lists here.
-      // Thumbnails/sample resources should be fetched on ActorDetail to avoid extra load.
     }
 
     function openActor(a) {
@@ -237,13 +289,13 @@ export default {
     })
 
     onMounted(() => {
-      // 使用 URL 中的页码，而不是硬编码的 1
+      loadFacets()
       loadPage(page.value)
     })
 
     // 状态变化时同步到 URL（延迟触发避免初始化时覆盖）
     watch(
-      [page, pageSize, searchQuery, sortBy, sortOrder],
+      [page, pageSize, searchQuery, sortBy, sortOrder, cupFilter, ageFilter, heightFilter],
       () => {
         const query = {
           page: page.value,
@@ -252,6 +304,9 @@ export default {
         if (searchQuery.value) query.search = searchQuery.value
         if (sortBy.value !== 'count') query.sortBy = sortBy.value
         if (sortOrder.value !== 'desc') query.order = sortOrder.value
+        if (cupFilter.value) query.cup = cupFilter.value
+        if (ageFilter.value) query.age = ageFilter.value
+        if (heightFilter.value) query.height = heightFilter.value
 
         router.replace({ query })
       },
@@ -275,6 +330,12 @@ export default {
       sortByOptions,
       sortOrder,
       sortOrderOptions,
+      cupFilter,
+      cupOptions,
+      ageFilter,
+      ageOptions,
+      heightFilter,
+      heightOptions,
       onSortChange,
     }
   },

@@ -1,6 +1,6 @@
 # NASSAV 前端（Vue 3 + Vite）
 
-預設 `pnpm run dev`、`pnpm run build`、`pnpm run preview` 已統一透過 `scripts/current-frontend.mjs` 輸出新版側邊欄應用。舊 `src/App.vue` 不再作為預設應用入口；新版基底缺失時建置會停止，不回退到舊版。新版宿主與增量模組的整合流程詳見 [新版桌面前端的觀看洞察整合](../docs/desktop-insights.md)。
+前端已收斂為**單一純原始碼 Vue 3 + Vite 入口**（`index.html` → `src/main.js` → `src/App.vue` 浮動毛玻璃側邊欄），`pnpm run dev`、`pnpm run build`、`pnpm run preview` 均可直接從乾淨原始碼建置與啟動，不再依賴本機打包基底或 AST 補丁。
 
 本前端基於 **Vue 3、Vite 5、Pinia、Vue Router 與 Tailwind CSS v4** 構建，預設透過同源 `/nassav/api/` 與 `/nassav/ws/` 與後端通訊。
 

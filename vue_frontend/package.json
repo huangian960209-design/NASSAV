@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node scripts/current-frontend.mjs dev",
-    "build": "node scripts/current-frontend.mjs build",
+    "dev": "vite",
+    "build": "vite build",
     "build:insights": "vite build --config vite.insights.config.js",
-    "preview": "node scripts/current-frontend.mjs preview",
+    "preview": "vite preview",
     "lint": "eslint .",
     "test": "node --test tests/*.test.js",
     "lint:fix": "eslint . --fix",
@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "axios": "^1.6.8",
+    "hls.js": "^1.7.5",
     "pinia": "^2.1.7",
     "qrcode": "1.5.4",
     "vue": "^3.4.21",

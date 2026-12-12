@@ -19,7 +19,7 @@ body {
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
 }
-#app .main-content {
+#app .main-content:not(.sidebar-main-content) {
   padding-top: calc(6rem + var(--safe-top));
   padding-bottom: calc(2rem + var(--safe-bottom));
 }
@@ -27,7 +27,7 @@ html[data-standalone] .app {
   min-height: 100dvh;
 }
 @media (max-width: 640px) {
-  #app .main-content {
+  #app .main-content:not(.sidebar-main-content) {
     padding-top: calc(5rem + var(--safe-top));
   }
 }

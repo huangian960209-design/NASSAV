@@ -9,6 +9,9 @@ import EmptyState from '../components/EmptyState.vue'
 import BatchControls from '../components/BatchControls.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import ResourceSearchBar from '../components/ResourceSearchBar.vue'
+import RegionFilterSelect from '../components/RegionFilterSelect.vue'
+import RandomPickButton from '../components/RandomPickButton.vue'
+import { useRegionOptions } from '../composables/useRegionOptions.js'
 
 const resourceStore = useResourceStore()
 const toastStore = useToastStore()
@@ -110,16 +113,28 @@ const sortBy = ref(route.query.sortBy || 'metadata_create_time')
 const sortOrder = ref(route.query.order || 'desc')
 const actorParam = ref(route.query && route.query.actor ? route.query.actor : '')
 const genreParam = ref(route.query && route.query.genre ? route.query.genre : '')
+const regionFilter = ref(route.query && route.query.region ? String(route.query.region) : '')
+const { regions: regionOptions, loadRegions } = useRegionOptions()
 // 使用 store 中的 pagination（模板中自动解包）
 const refreshing = ref(false)
 
+const currentFilterState = computed(() => ({
+  search: searchQuery.value,
+  status: filterStatus.value,
+  sortBy: sortBy.value,
+  order: sortOrder.value,
+  actor: actorParam.value,
+  genre: genreParam.value,
+  region: regionFilter.value,
+}))
+
 onMounted(async () => {
-  await fetchResourceList()
+  await Promise.all([fetchResourceList(), loadRegions()])
 })
 
 // 状态变化时同步到 URL
 watch(
-  [page, pageSize, searchQuery, filterStatus, sortBy, sortOrder],
+  [page, pageSize, searchQuery, filterStatus, sortBy, sortOrder, regionFilter],
   () => {
     const query = {
       page: page.value,
@@ -131,6 +146,7 @@ watch(
     if (sortOrder.value !== 'desc') query.order = sortOrder.value
     if (actorParam.value) query.actor = actorParam.value
     if (genreParam.value) query.genre = genreParam.value
+    if (regionFilter.value) query.region = regionFilter.value
 
     router.replace({ query })
   },
@@ -145,6 +161,7 @@ async function fetchResourceList() {
     page_size: pageSize.value,
     status: filterStatus.value,
     search: searchQuery.value,
+    region: regionFilter.value,
   })
 
   const params = {
@@ -154,6 +171,7 @@ async function fetchResourceList() {
     page_size: pageSize.value,
     actor: actorParam.value || undefined,
     genre: genreParam.value || undefined,
+    region: regionFilter.value || undefined,
   }
 
   // 添加搜索参数
@@ -221,8 +239,8 @@ watch(searchQuery, () => {
   }, 300)
 })
 
-// trigger when filter status changes
-watch(filterStatus, () => {
+// trigger when filter status or region changes
+watch([filterStatus, regionFilter], () => {
   page.value = 1
   fetchResourceList()
 })
@@ -333,16 +351,27 @@ function onPageSizeChange(newSize) {
     </div>
 
     <!-- Controls -->
-    <ResourceSearchBar
-      v-model:search-query="searchQuery"
-      v-model:filter-status="filterStatus"
-      v-model:sort-by="sortBy"
-      v-model:sort-order="sortOrder"
-      :show-favorite-filter="true"
-      :show-watched-filter="true"
-      :show-metadata-update-sort="true"
-      @sort-change="onSortChange"
-    />
+    <div class="flex flex-wrap items-center gap-3 mb-2">
+      <div class="flex-1 min-w-[280px]">
+        <ResourceSearchBar
+          v-model:search-query="searchQuery"
+          v-model:filter-status="filterStatus"
+          v-model:sort-by="sortBy"
+          v-model:sort-order="sortOrder"
+          :show-favorite-filter="true"
+          :show-watched-filter="true"
+          :show-metadata-update-sort="true"
+          @sort-change="onSortChange"
+        />
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <RegionFilterSelect v-model="regionFilter" :regions="regionOptions" />
+        <RandomPickButton
+          :filter-state="currentFilterState"
+          @error="(msg) => toastStore.error(msg || '盲盒抽選失敗')"
+        />
+      </div>
+    </div>
 
     <!-- Batch controls -->
     <BatchControls

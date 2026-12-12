@@ -5,16 +5,22 @@ import Navbar from './components/Navbar.vue'
 import LoginView from './views/LoginView.vue'
 import Toast from './components/Toast.vue'
 import PwaStatus from './components/PwaStatus.vue'
-import { useWebSocketStore } from './stores/websocket'
-import { useSettingsStore } from './stores/settings'
-import { useResourceStore } from './stores/resource'
-import { useSessionStore } from './stores/session'
+import SimpleTheaterMode from './components/theater/SimpleTheaterMode.vue'
+import QuadTheaterMode from './components/theater/QuadTheaterMode.vue'
+import { useWebSocketStore } from './stores/websocket.js'
+import { useSettingsStore } from './stores/settings.js'
+import { useResourceStore } from './stores/resource.js'
+import { useSessionStore } from './stores/session.js'
+import { usePlaybackQueueStore } from './stores/playbackQueue.js'
+import { useDesktopWindowStore } from './stores/desktopWindow.js'
 import { useInsightsConnection } from './composables/useInsightsConnection.js'
 
 const wsStore = useWebSocketStore()
 const settingsStore = useSettingsStore()
 const resourceStore = useResourceStore()
 const sessionStore = useSessionStore()
+const playbackQueueStore = usePlaybackQueueStore()
+const desktopWindowStore = useDesktopWindowStore()
 useInsightsConnection(sessionStore)
 
 function refreshVisibleJobs() {
@@ -26,6 +32,8 @@ function refreshVisibleJobs() {
 onMounted(() => {
   document.addEventListener('visibilitychange', refreshVisibleJobs)
   window.addEventListener('nassav:reconnected', refreshVisibleJobs)
+  desktopWindowStore.initialize?.()
+  playbackQueueStore.restore()
   sessionStore.initialize()
 })
 
@@ -50,18 +58,15 @@ onUnmounted(() => {
   wsStore.disconnect()
 })
 
-// 监听字体设置变化，应用到 body（仅在保存后触发）
 watch(
   () => settingsStore.fontFamily,
   (newFont) => {
     if (newFont) {
-      // 添加字体回退链，使用系统字体作为兜底方案
       document.body.style.fontFamily = `'${newFont}', 'Mplus2', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', Roboto, 'Noto Sans CJK', sans-serif`
     }
   }
 )
 
-// 监听主题模式变化，应用到 body
 watch(
   () => settingsStore.colorMode,
   (newMode) => {
@@ -87,21 +92,23 @@ watch(
       role="status"
     >
       <div class="flex flex-col items-center gap-3">
-        <img src="/pwa/icon-192.png" alt="" class="w-20 h-20 rounded-2xl" />
-        <span class="text-primary">NASSAV</span>
-        <span>正在连接影片库…</span>
+        <img src="/brand-mark.png" alt="NASSAV" class="w-16 h-16 rounded-2xl object-contain" />
+        <span class="text-primary font-semibold">NASSAV</span>
+        <span>正在連線影片庫…</span>
       </div>
     </div>
     <LoginView v-else-if="sessionStore.status !== 'authenticated'" />
     <template v-else>
       <Navbar />
-      <main class="main-content">
+      <main class="main-content sidebar-main-content">
         <RouterView v-slot="{ Component }">
           <transition name="page" mode="out-in">
             <component :is="Component" />
           </transition>
         </RouterView>
       </main>
+      <SimpleTheaterMode />
+      <QuadTheaterMode />
       <Toast />
     </template>
   </div>
@@ -115,46 +122,44 @@ watch(
 
 .background-pattern {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   background:
-    radial-gradient(ellipse at 20% 20%, rgba(120, 119, 198, 0.15) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 80%, rgba(255, 119, 115, 0.1) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 50%, rgba(78, 205, 196, 0.08) 0%, transparent 70%);
+    radial-gradient(ellipse at 18% 15%, rgba(124, 58, 237, 0.14) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 82%, rgba(255, 107, 107, 0.1) 0%, transparent 52%),
+    radial-gradient(ellipse at 50% 50%, rgba(78, 205, 196, 0.06) 0%, transparent 70%);
   pointer-events: none;
   z-index: 0;
 }
 
-.main-content {
+.sidebar-main-content {
   position: relative;
   z-index: 1;
-  padding: 2rem;
-  padding-top: calc(4rem + 2rem);
-  max-width: 1400px;
-  margin: 0 auto;
+  margin-left: 236px;
+  padding: 1.5rem 2rem 2.5rem;
+  max-width: 1480px;
 }
 
-@media (max-width: 640px) {
-  .main-content {
-    padding: 1rem;
-    padding-top: calc(4rem + 1rem);
+@media (max-width: 900px) {
+  .sidebar-main-content {
+    margin-left: 0;
+    padding: calc(3.5rem + 1rem) 1rem 2rem;
   }
 }
 
 .page-enter-active,
 .page-leave-active {
-  transition: all 0.3s ease;
+  transition:
+    opacity var(--duration-normal) var(--ease-standard),
+    transform var(--duration-normal) var(--ease-standard);
 }
 
 .page-enter-from {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(10px);
 }
 
 .page-leave-to {
   opacity: 0;
-  transform: translateY(-20px);
+  transform: translateY(-10px);
 }
 </style>

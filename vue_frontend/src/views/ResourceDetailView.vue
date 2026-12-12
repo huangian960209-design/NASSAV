@@ -8,6 +8,11 @@ import { useSettingsStore } from '../stores/settings'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import InsightsVideoPlayer from '../components/InsightsVideoPlayer.vue'
+import AddToCollectionMenu from '../components/AddToCollectionMenu.vue'
+import StarRatingInput from '../components/StarRatingInput.vue'
+import NoteText from '../components/NoteText.vue'
+import ResourceRelatedWorks from '../components/ResourceRelatedWorks.vue'
+import { usePlaybackQueueStore } from '../stores/playbackQueue.js'
 import { recordInsight } from '../lib/insights-collector.js'
 
 const route = useRoute()
@@ -15,6 +20,12 @@ const router = useRouter()
 const resourceStore = useResourceStore()
 const toastStore = useToastStore()
 const settingsStore = useSettingsStore()
+const playbackQueue = usePlaybackQueueStore()
+
+const userRating = ref(0)
+const userNote = ref('')
+const savingNote = ref(false)
+const relatedRevision = ref(0)
 
 const avid = computed(() => route.params.avid)
 const metadata = ref(null)
@@ -120,6 +131,53 @@ const fileSize = computed(() => {
   if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`
   return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`
 })
+
+watch(
+  metadata,
+  (val) => {
+    if (!val) return
+    userRating.value = Number(val.rating || 0)
+    userNote.value = String(val.user_note || '')
+  },
+  { immediate: true }
+)
+
+async function updateRating(star) {
+  if (!metadata.value) return
+  try {
+    await resourceApi.updateStatus(avid.value, { rating: star })
+    userRating.value = star
+    metadata.value.rating = star
+    toastStore.success(star > 0 ? `已評分 ${star} 星` : '已清除評分')
+  } catch {
+    toastStore.error('更新評分失敗')
+  }
+}
+
+async function saveNote() {
+  if (!metadata.value || savingNote.value) return
+  savingNote.value = true
+  try {
+    await resourceApi.updateStatus(avid.value, { user_note: userNote.value })
+    metadata.value.user_note = userNote.value
+    toastStore.success('已儲存備註')
+  } catch {
+    toastStore.error('儲存備註失敗')
+  } finally {
+    savingNote.value = false
+  }
+}
+
+function enqueueCurrent() {
+  if (!metadata.value) return
+  playbackQueue.enqueue({
+    avid: metadata.value.avid,
+    title: displayedTitle.value,
+    file_exists: Boolean(metadata.value.file_exists),
+    duration: metadata.value.duration,
+  })
+  toastStore.success(`已將 ${metadata.value.avid} 加入播放佇列`)
+}
 
 // 切换收藏状态
 async function toggleFavorite() {
@@ -606,8 +664,17 @@ async function navigateToGenre(genreName) {
               class="rounded-lg bg-accent-primary px-4 py-3 text-text-primary transition-colors duration-200 hover:bg-opacity-80"
               @click="showInlinePlayer = !showInlinePlayer"
             >
-              {{ showInlinePlayer ? '收起站內播放' : '站內播放與觀看洞察' }}
+              {{ showInlinePlayer ? '收起站內播放與字幕' : '站內播放與字幕中心' }}
             </button>
+            <button
+              type="button"
+              class="inline-flex items-center justify-center px-4 py-3 rounded-[10px] text-sm font-medium cursor-pointer transition-colors duration-200 bg-[var(--bg-white-8)] text-[var(--text-primary)] hover:bg-[var(--bg-white-12)]"
+              style="border: 1px solid var(--border-color)"
+              @click="enqueueCurrent"
+            >
+              加入佇列
+            </button>
+            <AddToCollectionMenu :avid="String(avid)" />
             <InsightsVideoPlayer
               v-if="showInlinePlayer && metadata.file_exists"
               :key="String(avid)"
@@ -644,6 +711,48 @@ async function navigateToGenre(genreName) {
           </div>
         </div>
       </div>
+
+      <!-- 我的評價與備註 -->
+      <section
+        class="rounded-2xl p-6 mb-8"
+        style="background: var(--bg-overlay); border: 1px solid var(--border-color)"
+      >
+        <h2
+          class="text-[1.1rem] font-semibold text-[var(--text-primary)] mb-4 pb-3"
+          style="border-bottom: 1px solid var(--border-color)"
+        >
+          我的評價與備註
+        </h2>
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center gap-3">
+            <span class="text-sm text-[var(--text-muted)]">評價</span>
+            <StarRatingInput :model-value="userRating" @update:model-value="updateRating" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm text-[var(--text-muted)]">備註（支援時間戳如 [12:34] 或區段 [12:34-15:00]）</label>
+            <textarea
+              v-model="userNote"
+              rows="3"
+              placeholder="可記錄心得：單點 [12:34] 或 1:05:10，區段 [12:34-15:00]"
+              class="w-full rounded-xl p-3 text-sm text-[var(--text-primary)] focus:outline-none resize-y"
+              style="background: var(--bg-secondary); border: 1px solid var(--border-color)"
+            />
+            <div class="flex items-center justify-between gap-3">
+              <div v-if="metadata.user_note" class="text-sm text-[var(--text-secondary)]">
+                <NoteText :text="metadata.user_note" />
+              </div>
+              <button
+                type="button"
+                class="tw-btn-primary ml-auto"
+                :disabled="savingNote"
+                @click="saveNote"
+              >
+                {{ savingNote ? '儲存中…' : '儲存備註' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <!-- 详细信息区域 -->
       <div class="flex flex-col gap-8">
@@ -720,6 +829,10 @@ async function navigateToGenre(genreName) {
             </div>
           </div>
         </section>
+      </div>
+      <!-- 相關作品推薦 -->
+      <div class="mt-8">
+        <ResourceRelatedWorks :avid="String(avid)" :revision="relatedRevision" />
       </div>
     </template>
 

@@ -22,7 +22,16 @@ export async function applyDesktopSavedQueueImport(current) {
   if (!response.ok) {
     throw new Error('無法讀取待匯入的收藏佇列')
   }
-  const imported = await response.json()
+  const contentType = response.headers?.get?.('content-type') || ''
+  if (contentType && !contentType.includes('json')) {
+    return null
+  }
+  let imported
+  try {
+    imported = await response.json()
+  } catch {
+    return null
+  }
   if (!Array.isArray(imported) || !imported.length) {
     await acknowledgeDesktopSavedQueueImport()
     return null

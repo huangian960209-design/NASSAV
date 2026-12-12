@@ -14,7 +14,7 @@
 | `vue_frontend/`   | `pnpm run lint`、`pnpm run lint:fix`                                                                   | ESLint 检查 / 自动修复；遵循子项目要求并复查修改                                                   |
 | `vue_frontend/`   | `node --test tests/playback-progress.test.js`                                                          | 定向前端测试示例                                                                                   |
 | `vue_frontend/`   | `pnpm run test`                                                                                        | 执行 `tests/*.test.js`；不包含 `.test.ts`                                                          |
-| `vue_frontend/`   | `pnpm run build`、`pnpm run check`                                                                     | 构建新版侧边栏应用（含洞察）/ lint + JS 测试 + 构建；基底缺失直接停止                              |
+| `vue_frontend/`   | `pnpm run build`、`pnpm run check`                                                                     | 纯原始码构建新版侧边栏应用（含洞察、首页资讯流与照片库）/ lint + JS 测试 + 构建                 |
 | `vue_frontend/`   | `corepack pnpm run build:insights`                                                                     | 仅构建新版桌面的洞察增量模块，不替换现有侧边栏                                                     |
 | 仓库根            | `node desktop/scripts/install-insights-addon.mjs`、`node desktop/scripts/install-insights-backend.mjs` | 默认仅检查；`--apply` 更新工作区打包副本，`--target` 指定已安装副本；见 `docs/desktop-insights.md` |
 | `desktop/`        | `corepack pnpm run test`、`corepack pnpm run typecheck`                                                | 桌面测试与类型检查                                                                                 |

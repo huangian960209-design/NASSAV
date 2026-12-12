@@ -1,8 +1,7 @@
 import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
-import { assertCurrentFrontend } from '../desktop/scripts/frontend-replacement-guard.mjs'
-
-const currentFrontend = fileURLToPath(new URL('./dist', import.meta.url))
+import { pwaPlugin } from './pwa/plugin.js'
 
 const backend = new URL(process.env.NASSAV_VITE_BACKEND_URL || 'http://127.0.0.1:9790')
 if (
@@ -19,28 +18,22 @@ const websocketBackend = new URL(backend)
 websocketBackend.protocol = backend.protocol === 'https:' ? 'wss:' : 'ws:'
 
 export default defineConfig({
-  root: currentFrontend,
-  publicDir: false,
-  plugins: [
-    {
-      name: 'current-frontend-only',
-      buildStart() {
-        throw new Error(
-          'Use pnpm run build; directly rebuilding the packaged UI with Vite is disabled.'
-        )
-      },
-      apply: 'build',
+  plugins: [vue(), pwaPlugin()],
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
-    {
-      name: 'validate-current-frontend',
-      async configureServer() {
-        await assertCurrentFrontend(currentFrontend)
-      },
-      async configurePreviewServer() {
-        await assertCurrentFrontend(currentFrontend)
+  },
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        remote: fileURLToPath(new URL('./insights-addon/remote.html', import.meta.url)),
       },
     },
-  ],
+  },
   server: {
     host: process.env.NASSAV_VITE_HOST || '127.0.0.1',
     port: 9780,
@@ -56,5 +49,10 @@ export default defineConfig({
         changeOrigin: false,
       },
     },
+  },
+  preview: {
+    host: process.env.NASSAV_VITE_HOST || '127.0.0.1',
+    port: 9780,
+    strictPort: true,
   },
 })

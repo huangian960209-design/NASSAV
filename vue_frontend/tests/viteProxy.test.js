@@ -76,7 +76,8 @@ test('Vite proxies HTTP and WebSocket under the page host with session cookie an
     vite = await createViteServer({
       ...config,
       configFile: false,
-      server: { ...config.server, port: 0 },
+      optimizeDeps: { noDiscovery: true },
+      server: { ...config.server, port: 0, watch: null },
     })
     await vite.listen()
     const port = vite.httpServer.address().port
@@ -85,12 +86,7 @@ test('Vite proxies HTTP and WebSocket under the page host with session cookie an
     const headers = { Host: host, Origin: origin, Cookie: 'sessionid=test-session' }
     const page = await httpGet(port, headers, '/')
     assert.equal(page.status, 200)
-    assert.ok(!page.body.includes('/src/main.js'), 'legacy source entry must not be served')
-    const entry = page.body.match(/src="(\/assets\/[^"?]+\.js)/)?.[1]
-    assert.ok(entry, 'expected the current packaged application entry')
-    const script = await httpGet(port, headers, entry)
-    assert.ok(script.body.includes('sidebar-drag desktop-window-drag'))
-    assert.ok(script.body.includes('/insights-addon/'))
+    assert.ok(page.body.includes('/src/main.js'), 'single-source Vue entry should be served')
     const http = await httpGet(port, headers)
     assert.equal(http.status, 200)
     assert.equal(http.body, 'backend-ok')

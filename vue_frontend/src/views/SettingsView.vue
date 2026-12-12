@@ -1,5 +1,6 @@
 <script setup>
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { sourceApi } from '../api'
 import { useToastStore } from '../stores/toast'
 import { useSettingsStore } from '../stores/settings'
@@ -9,31 +10,51 @@ import SettingsSidebarMenu from '../components/settings/SettingsSidebarMenu.vue'
 import SettingsModal from '../components/settings/SettingsModal.vue'
 import CookieManagementPanel from '../components/settings/CookieManagementPanel.vue'
 import GeneralSettingsPanel from '../components/settings/GeneralSettingsPanel.vue'
+import FocusTrainingPanel from '../components/settings/FocusTrainingPanel.vue'
+import BookmarkletPanel from '../components/settings/BookmarkletPanel.vue'
+import ExtensionDownloadPanel from '../components/settings/ExtensionDownloadPanel.vue'
+import StorageDataPanel from '../components/settings/StorageDataPanel.vue'
+import DesktopWindowSettingsPanel from '../components/settings/DesktopWindowSettingsPanel.vue'
 import RemoteSettingsPanel from '../components/settings/RemoteSettingsPanel.vue'
 
+const route = useRoute()
+const router = useRouter()
 const toastStore = useToastStore()
 const settingsStore = useSettingsStore()
 
-// 当前选中的设置菜单项
-const activeMenu = ref('general')
+// 設定選單項目（對應完整新版 7 大設定分頁）
+const menuItems = [
+  { id: 'general', name: '通用設定' },
+  { id: 'focus-training', name: '時間訓練' },
+  { id: 'bookmarklet', name: '書籤小工具' },
+  { id: 'extension', name: '擴充功能' },
+  { id: 'cookies', name: 'Cookie 管理' },
+  { id: 'storage', name: '儲存資料' },
+  { id: 'remote-access', name: '遠端存取' },
+]
+
+const validMenuIds = new Set(menuItems.map((item) => item.id))
+const initialPanel = String(route.query.panel || route.query.tab || 'general')
+const activeMenu = ref(validMenuIds.has(initialPanel) ? initialPanel : 'general')
+
+watch(
+  () => route.query.panel || route.query.tab,
+  (panel) => {
+    const id = String(panel || '')
+    if (id && validMenuIds.has(id)) activeMenu.value = id
+  }
+)
 
 // 字体预览（临时变量，用于预览效果）
 const previewFont = ref('Mplus2')
 const displayTitleOptions = [
-  { value: 'translated_title', label: '翻译标题' },
-  { value: 'source_title', label: '源站标题' },
-  { value: 'original_title', label: '原始标题' },
+  { value: 'translated_title', label: '翻譯標題' },
+  { value: 'source_title', label: '源站標題' },
+  { value: 'original_title', label: '原始標題' },
 ]
 const searchResultDisplayOptions = [
-  { value: 'grid', label: '标准网格' },
-  { value: 'masonry', label: '两列瀑布流' },
-]
-
-// 设置菜单项
-const menuItems = [
-  { id: 'general', name: '通用设置', icon: '⚙️' },
-  { id: 'cookies', name: 'Cookie 管理', icon: '🍪' },
-  { id: 'remote-access', name: '遠端存取', icon: '' },
+  { value: 'grid', label: '標準網格' },
+  { value: 'masonry', label: '兩列瀑布流' },
 ]
 
 // 下载源列表数据
@@ -48,9 +69,10 @@ const currentSource = ref(null)
 const editCookieValue = ref('')
 const viewCookieValue = ref('')
 
-// 选择菜单项
+// 選擇選單項目並同步 URL query
 const selectMenu = (menuId) => {
   activeMenu.value = menuId
+  router.replace({ query: { ...route.query, panel: menuId } })
 }
 
 // 格式化时间
@@ -260,11 +282,14 @@ const copyCookie = async () => {
       </div>
 
       <!-- Right Content Panel -->
-      <div class="flex-1">
+      <div class="flex-1 min-w-0">
         <transition name="settings-panel-fade" mode="out-in">
           <div :key="activeMenu" class="tw-surface-overlay rounded-xl p-6">
-            <!-- Cookie 管理面板 -->
             <RemoteSettingsPanel v-if="activeMenu === 'remote-access'" />
+            <FocusTrainingPanel v-else-if="activeMenu === 'focus-training'" />
+            <BookmarkletPanel v-else-if="activeMenu === 'bookmarklet'" />
+            <ExtensionDownloadPanel v-else-if="activeMenu === 'extension'" />
+            <StorageDataPanel v-else-if="activeMenu === 'storage'" />
             <CookieManagementPanel
               v-else-if="activeMenu === 'cookies'"
               :loading="loading"
@@ -273,18 +298,18 @@ const copyCookie = async () => {
               @edit="openEditModal"
               @delete="confirmDelete"
             />
-
-            <!-- 通用设置面板 -->
-            <GeneralSettingsPanel
-              v-else-if="activeMenu === 'general'"
-              :settings="settingsStore"
-              :preview-font="previewFont"
-              :display-title-options="displayTitleOptions"
-              :search-result-display-options="searchResultDisplayOptions"
-              :available-fonts="AVAILABLE_FONTS"
-              @update:preview-font="previewFont = $event"
-              @save="handleSaveSettings"
-            />
+            <div v-else-if="activeMenu === 'general'" class="space-y-6">
+              <GeneralSettingsPanel
+                :settings="settingsStore"
+                :preview-font="previewFont"
+                :display-title-options="displayTitleOptions"
+                :search-result-display-options="searchResultDisplayOptions"
+                :available-fonts="AVAILABLE_FONTS"
+                @update:preview-font="previewFont = $event"
+                @save="handleSaveSettings"
+              />
+              <DesktopWindowSettingsPanel />
+            </div>
           </div>
         </transition>
       </div>

@@ -18,15 +18,15 @@
 
 ## 3. 已知技術風險與邊界
 
-- **前端雙入口差異**：預設 `pnpm run dev/build/preview` 已透過 `vue_frontend/scripts/current-frontend.mjs` 輸出新版側邊欄應用；部分新增 `vue_frontend/src/views/` 頁面（如 `CollectionsView.vue`、`PublishersView.vue`、`SeriesView.vue`、`PlaybackWallView.vue`、`FocusTrainingView.vue`、`XVideosView.vue` 等）存在於工作樹但未註冊於舊版 `src/router/index.js`，修改前須確認實際掛載入口（見 [UI_MAP.md](UI_MAP.md)）。
+- **前端已收斂為單一純原始碼入口**（分支 `feat/single-source-frontend`）：`vue_frontend/` 預設 `dev / build / preview` 已改由標準 Vite 從純原始碼建置全部 31 條側邊欄路由（含首頁資訊流、照片庫、觀看洞察、X 影片庫、字幕管理中心、遠端存取設定與劇院模式）；舊 `desktop/scripts/*-adapter.mjs` 暫保留供既有測試與回退參考。
 - **SQLite 單寫入邊界**：本機開發、Docker Compose 與 Electron 桌面版不可同時寫入同一份 SQLite 資料庫。
-- **前後端與桌面打包非自動同步**：原始碼、前端 `dist/` 與桌面內嵌執行期需按 `docs/desktop-windows.md` 與 `docs/desktop-insights.md` 流程同步。
+- **前後端與桌面打包同步**：修改原始碼後需透過 `desktop/` 的 `sync:frontend` / `sync:backend` 同步至桌面執行期。
 - **測試覆蓋邊界**：
   - `pre-commit run -a` 預設不包含完整後端 `pytest` 或 `desktop/` 檢查，需按修改範圍補跑。
-  - `vue_frontend` 的 `pnpm run test` 只執行 `tests/*.test.js`，不包含 `tests/focus-training.test.ts`。
+  - `vue_frontend` 的 `pnpm run test` 只執行 `tests/*.test.js`，不包含 `tests/focus-training.test.ts`（可用 `tsx --test` 單獨執行）。
   - 既有翻譯測試依賴本機 Ollama 服務（未啟動時會失敗）；線上外站抓取測試預設關閉。
 
 ## 4. 尚未確認項目
 
-- 當前基線是否全數通過後端完整 `uv run pytest tests/ -v`、前端 `pnpm run check`、`desktop` `check`、`remote-access` 測試及 `pre-commit run -a`。
+- `feat/single-source-frontend` 經人工檢視後合併回 `main` 與同步至桌面版執行期（`pnpm run sync:frontend`）的時機。
 - 宿主机實際運行中資料庫（`django_backend/db.sqlite3` 與 `deploy-data/db/db.sqlite3`）與桌面版資料目錄的對應狀態。

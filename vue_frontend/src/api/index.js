@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { recordLibraryResponse } from '../lib/insights-library-events.js'
+import { releaseVideoPlaybackForAvid } from '../lib/release-video-playback.js'
 import { installApiTransport } from '../transport/api-transport.js'
 
 export const api = installApiTransport(
@@ -161,13 +162,40 @@ export const recommendationApi = {
 export const actorApi = {
   // 获取演员列表（聚合统计）
   getList: (params = {}) => api.get('/actors', { params }),
+  // 获取演员筛选维度（罩杯/年龄/身高）
+  getFilterFacets: () => api.get('/actors/facets'),
+  // 依中英文名比对演员
+  matchNames: ({ name, name_en } = {}) =>
+    api.get('/actors/match', { params: { name: name || undefined, name_en: name_en || undefined } }),
   // 获取演员详情（包括外部搜索）
-  getDetail: (actorId, params = {}) => api.get(`/actors/${actorId}/detail`, { params }),
+  getDetail: (actorId, params = {}) =>
+    api.get(`/actors/${actorId}/detail`, { params, timeout: RECOMMENDATION_REQUEST_TIMEOUT }),
   // 获取演员头像图片URL
-  getAvatarUrl: (actorId) => {
+  getAvatarUrl: (actorId, { cacheBust } = {}) => {
     const base = api.defaults.baseURL.replace(/\/$/, '')
-    return `${base}/actors/${actorId}/avatar`
+    const url = `${base}/actors/${actorId}/avatar`
+    return cacheBust != null && cacheBust !== ''
+      ? `${url}?v=${encodeURIComponent(String(cacheBust))}`
+      : url
   },
+  // 上传自订演员头像
+  uploadAvatar: (actorId, file) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    return api.post(`/actors/${actorId}/avatar`, formData, {
+      transformRequest: [
+        (data, headers) => {
+          if (headers && typeof headers.set === 'function') headers.set('Content-Type', undefined)
+          else if (headers) delete headers['Content-Type']
+          return data
+        },
+      ],
+    })
+  },
+  // 删除自订演员头像
+  deleteAvatar: (actorId) => api.delete(`/actors/${actorId}/avatar`),
+  // 更新演员资料
+  updateProfile: (actorId, payload) => api.put(`/actors/${actorId}/profile`, payload),
 }
 
 // 类别管理
@@ -175,13 +203,56 @@ export const genreApi = {
   // 获取类别列表（聚合统计）
   getList: (params = {}) => api.get('/genres', { params }),
   // 获取类别详情（包括外部搜索）
-  getDetail: (genreId, params = {}) => api.get(`/genres/${genreId}/detail`, { params }),
+  getDetail: (genreId, params = {}) =>
+    api.get(`/genres/${genreId}/detail`, { params, timeout: RECOMMENDATION_REQUEST_TIMEOUT }),
+}
+
+// 发行商管理
+export const publisherApi = {
+  getList: (params = {}) => api.get('/publishers', { params }),
+}
+
+// 系列管理
+export const seriesApi = {
+  getList: (params = {}) => api.get('/series', { params }),
+}
+
+// 自订收藏清单与精华片段
+export const collectionsApi = {
+  getList: () => api.get('/collections'),
+  create: (payload) => api.post('/collections', payload),
+  getDetail: (collectionId) => api.get(`/collections/${collectionId}`),
+  update: (collectionId, payload) => api.patch(`/collections/${collectionId}`, payload),
+  delete: (collectionId) => api.delete(`/collections/${collectionId}`),
+  addItem: (collectionId, avid, clip) =>
+    api.post(`/collections/${collectionId}/items`, {
+      avid,
+      ...(clip?.clipStart != null && clip?.clipEnd != null
+        ? { clip_start: clip.clipStart, clip_end: clip.clipEnd }
+        : {}),
+    }),
+  removeItem: (collectionId, avid, clip) =>
+    api.delete(`/collections/${collectionId}/items`, {
+      data: {
+        avid,
+        ...(clip?.clipStart != null && clip?.clipEnd != null
+          ? { clip_start: clip.clipStart, clip_end: clip.clipEnd }
+          : {}),
+      },
+    }),
+  reorderItems: (collectionId, avids) =>
+    api.put(`/collections/${collectionId}/items/reorder`, { avids }),
+  getMembership: (avid) => api.get('/resource/collection-membership', { params: { avid } }),
 }
 
 // 资源管理
 export const resourceApi = {
   // 获取所有已保存资源列表（推荐使用新的 /resources 统一入口）
   getList: (params = {}) => api.get('/resources', { params }),
+  // 在目前筛选范围内加权随机抽选一部资源
+  randomPick: (params = {}) => api.get('/resources/random-pick', { params }),
+  // 取得目前可用的地区筛选清单
+  listRegions: (params = {}) => api.get('/resources/regions', { params }),
 
   // 获取资源预览信息（首屏快速渲染）
   getPreview: (avid) => api.get(`/resource/${encodeURIComponent(avid)}/preview`),
@@ -195,6 +266,10 @@ export const resourceApi = {
     }
     return api.get('/resource/metadata', { params })
   },
+
+  // 获取相关作品推荐
+  getRelated: (avid, params = {}) =>
+    api.get(`/resource/${encodeURIComponent(avid)}/related`, { params }),
 
   // 获取封面图片URL（基于 axios 实例的 baseURL）
   // size: 'small'|'medium'|'large' or undefined for original
@@ -274,15 +349,23 @@ export const resourceApi = {
     }),
 
   // 删除资源
-  delete: (avid) => api.delete(`/resource/${encodeURIComponent(avid)}`),
+  delete: async (avid) => {
+    await releaseVideoPlaybackForAvid(avid)
+    return api.delete(`/resource/${encodeURIComponent(avid)}`)
+  },
 
   // 更新资源状态（观看状态和收藏状态）
   updateStatus: (avid, payload) =>
     api.patch(`/resource/${encodeURIComponent(avid)}/status`, payload),
 
   // 批量操作：body 应包含 { actions: [ {action, avid, ...}, ... ] }
-  batch: (payload) => {
+  batch: async (payload) => {
     const actions = payload.actions || []
+    for (const item of actions) {
+      if (item?.action === 'delete-video' && item.avid) {
+        await releaseVideoPlaybackForAvid(item.avid)
+      }
+    }
     let baseTimeout = 15000 // 基础 15 秒
     let timeoutPerItem = 3000 // 每个资源 3 秒
 
@@ -315,12 +398,31 @@ export const storageApi = {
 export const downloadApi = {
   // 获取视频文件路径
   getFilePath: (avid) => api.get('/downloads/abspath', { params: { avid } }),
+  // 获取本机串流 URL
+  getStreamUrl: (avid) =>
+    `${api.defaults.baseURL.replace(/\/$/, '')}/downloads/${encodeURIComponent(avid)}/stream`,
+  // 设定预读视窗
+  setLookahead: (avid, positionSeconds, cueSeconds = 0, lookaheadSeconds = 60) =>
+    api.post(`/downloads/${encodeURIComponent(avid)}/lookahead`, {
+      position_seconds: positionSeconds,
+      cue_seconds: cueSeconds,
+      lookahead_seconds: lookaheadSeconds,
+    }),
+  // 释放预读视窗
+  releaseLookahead: (avid, cueSeconds = 0) =>
+    api.post(`/downloads/${encodeURIComponent(avid)}/lookahead`, {
+      release: true,
+      cue_seconds: cueSeconds,
+    }),
 
   // 提交下载任务
   submitDownload: (avid) => api.post(`/downloads/${encodeURIComponent(avid)}`),
 
   // 删除下载的视频
-  deleteFile: (avid) => api.delete(`/downloads/${encodeURIComponent(avid)}`),
+  deleteFile: async (avid) => {
+    await releaseVideoPlaybackForAvid(avid)
+    return api.delete(`/downloads/${encodeURIComponent(avid)}`)
+  },
   // 批量提交下载任务（动态超时）
   batchSubmit: (avids) => {
     // 基础超时 10 秒，每个任务增加 2 秒
@@ -334,4 +436,44 @@ export const downloadApi = {
 export const taskApi = {
   // 获取任务队列状态
   getQueueStatus: () => api.get('/tasks/queue/status'),
+}
+
+function buildApiUrl(path, cacheBust) {
+  const base = api.defaults.baseURL.replace(/\/$/, '')
+  const query = cacheBust ? `?t=${encodeURIComponent(cacheBust)}` : ''
+  return `${base}${path}${query}`
+}
+
+// X (Twitter) 影片库
+export const xVideoApi = {
+  scan: () => api.post('/xvideos/scan', {}, { timeout: 300000 }),
+  list: (params = {}) => api.get('/xvideos', { params }),
+  get: (videoId) => api.get(`/xvideos/${videoId}`),
+  update: (videoId, payload) => api.patch(`/xvideos/${videoId}`, payload),
+  remove: (videoId) => api.delete(`/xvideos/${videoId}`),
+  coverUrl: (videoId, cacheBust) => buildApiUrl(`/xvideos/${videoId}/cover`, cacheBust),
+  uploadCover: (videoId, file) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    return api.post(`/xvideos/${videoId}/cover`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+  },
+  deleteCover: (videoId) => api.delete(`/xvideos/${videoId}/cover`),
+  streamUrl: (videoId) => buildApiUrl(`/xvideos/${videoId}/stream`),
+  progress: (videoId, payload) => api.post(`/xvideos/${videoId}/progress`, payload),
+  creators: (params = {}) => api.get('/xvideos/creators', { params }),
+  creator: (creatorId) => api.get(`/xvideos/creators/${creatorId}`),
+  avatarUrl: (creatorId, cacheBust) =>
+    buildApiUrl(`/xvideos/creators/${creatorId}/avatar`, cacheBust),
+  uploadAvatar: (creatorId, file) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    return api.post(`/xvideos/creators/${creatorId}/avatar`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+  },
+  deleteAvatar: (creatorId) => api.delete(`/xvideos/creators/${creatorId}/avatar`),
+  tags: (params = {}) => api.get('/xvideos/tags', { params }),
+  tag: (tagId) => api.get(`/xvideos/tags/${tagId}`),
 }

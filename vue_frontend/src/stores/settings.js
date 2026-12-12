@@ -2,25 +2,64 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { settingsApi } from '../api/index.js'
 
+const LOCAL_PREFS_KEY = 'nassav_ui_extra_settings_v1'
+
+function readLocalPrefs() {
+  if (typeof localStorage === 'undefined') return {}
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_PREFS_KEY) || '{}') || {}
+  } catch {
+    return {}
+  }
+}
+
+function writeLocalPrefs(prefs) {
+  if (typeof localStorage === 'undefined') return
+  try {
+    localStorage.setItem(LOCAL_PREFS_KEY, JSON.stringify(prefs))
+  } catch {
+    /* ignore storage quota errors */
+  }
+}
+
 export const useSettingsStore = defineStore('settings', () => {
-  // 是否显示女优头像
+  const local = readLocalPrefs()
+
+  // 是否顯示女優頭像
   const showActorAvatar = ref(true)
 
-  // 显示哪个标题字段：original_title | source_title | translated_title
+  // 顯示哪個標題欄位：original_title | source_title | translated_title
   const displayTitle = ref('source_title')
 
-  // 字体样式：Mplus2 | TheWriteRight | ZenKakuGothicNew
+  // 字型樣式：Mplus2 | TheWriteRight | ZenKakuGothicNew
   const fontFamily = ref('Mplus2')
 
-  // 主题模式：light | dark
+  // 主題模式：light | dark
   const colorMode = ref('dark')
 
-  // 推荐搜索结果展示样式：grid | masonry
+  // 推薦搜尋結果展示樣式：grid | masonry
   const searchResultDisplayStyle = ref('grid')
+
+  // 演員名字顯示語言：ja | zh | en
+  const actorNameLanguage = ref(local.actorNameLanguage || 'ja')
+
+  // 隨機播放精華片段秒數：'300' | '180' | '600' | 'full'
+  const reelHighlightSeconds = ref(local.reelHighlightSeconds || '300')
+
+  // 短片流時間顯示：elapsed | remaining
+  const reelTimeDisplay = ref(local.reelTimeDisplay || 'remaining')
+
+  // 短片流來源：all | av | x
+  const reelFeedSource = ref(local.reelFeedSource || 'all')
+
+  // 短片流自動播放下一段
+  const reelAutoAdvance = ref(
+    local.reelAutoAdvance !== undefined ? Boolean(local.reelAutoAdvance) : true
+  )
+
   const loaded = ref(false)
   let loadPromise = null
 
-  // 从后端加载设置（仅在应用启动时调用一次）
   async function loadSettings(force = false) {
     if (loaded.value && !force) {
       return { success: true, cached: true }
@@ -34,7 +73,6 @@ export const useSettingsStore = defineStore('settings', () => {
         const response = await settingsApi.get()
         const data = response.data || {}
 
-        // 后端返回的 enable_avatar 是字符串 "true"/"false"
         if (data.enable_avatar !== undefined) {
           showActorAvatar.value = data.enable_avatar === 'true'
         }
@@ -50,10 +88,25 @@ export const useSettingsStore = defineStore('settings', () => {
         if (data.search_result_display_style !== undefined) {
           searchResultDisplayStyle.value = data.search_result_display_style
         }
+        if (data.actor_name_language !== undefined) {
+          actorNameLanguage.value = data.actor_name_language
+        }
+        if (data.reel_highlight_seconds !== undefined) {
+          reelHighlightSeconds.value = String(data.reel_highlight_seconds)
+        }
+        if (data.reel_time_display !== undefined) {
+          reelTimeDisplay.value = data.reel_time_display
+        }
+        if (data.reel_feed_source !== undefined) {
+          reelFeedSource.value = data.reel_feed_source
+        }
+        if (data.reel_auto_advance !== undefined) {
+          reelAutoAdvance.value = data.reel_auto_advance === 'true' || data.reel_auto_advance === true
+        }
         loaded.value = true
         return { success: true }
       } catch (err) {
-        console.error('加载用户设置失败:', err)
+        console.error('載入使用者設定失敗:', err)
         throw err
       } finally {
         loadPromise = null
@@ -67,8 +120,14 @@ export const useSettingsStore = defineStore('settings', () => {
     }
   }
 
-  // 保存设置到后端（仅在用户手动点击保存按钮时调用）
   async function saveSettings() {
+    writeLocalPrefs({
+      actorNameLanguage: actorNameLanguage.value,
+      reelHighlightSeconds: reelHighlightSeconds.value,
+      reelTimeDisplay: reelTimeDisplay.value,
+      reelFeedSource: reelFeedSource.value,
+      reelAutoAdvance: reelAutoAdvance.value,
+    })
     try {
       await settingsApi.update({
         enable_avatar: showActorAvatar.value ? 'true' : 'false',
@@ -79,7 +138,7 @@ export const useSettingsStore = defineStore('settings', () => {
       })
       return { success: true }
     } catch (err) {
-      console.error('保存用户设置失败:', err)
+      console.error('儲存使用者設定失敗:', err)
       throw err
     }
   }
@@ -90,6 +149,11 @@ export const useSettingsStore = defineStore('settings', () => {
     fontFamily,
     colorMode,
     searchResultDisplayStyle,
+    actorNameLanguage,
+    reelHighlightSeconds,
+    reelTimeDisplay,
+    reelFeedSource,
+    reelAutoAdvance,
     loaded,
     loadSettings,
     saveSettings,
