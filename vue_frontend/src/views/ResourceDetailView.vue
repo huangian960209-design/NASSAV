@@ -225,6 +225,7 @@ onMounted(async () => {
 
 onUnmounted(() => {
   document.removeEventListener('click', closeMenuOnOutsideClick)
+  if (deleteRedirectTimer) clearTimeout(deleteRedirectTimer)
 })
 
 async function fetchMetadata(bypassCache = false) {
@@ -307,6 +308,8 @@ function handleDeleteOption(option) {
   showConfirmDialog.value = true
 }
 
+let deleteRedirectTimer = null
+
 // 确认删除操作
 async function confirmDelete() {
   const action = pendingDeleteAction.value
@@ -321,7 +324,8 @@ async function confirmDelete() {
       await resourceApi.delete(avid.value)
       toastStore.success('资源已删除')
       // 删除后返回上一页
-      setTimeout(() => router.back(), 500)
+      if (deleteRedirectTimer) clearTimeout(deleteRedirectTimer)
+      deleteRedirectTimer = setTimeout(() => router.back(), 500)
     }
   } catch (err) {
     toastStore.error(err.message || `删除${action.action === 'deleteFile' ? '视频' : '资源'}失败`)

@@ -172,7 +172,7 @@ import ActorGroupCard from '../components/ActorGroupCard.vue'
 import CustomSelect from '../components/CustomSelect.vue'
 import { useActorGroupsStore } from '../stores/actorGroups'
 import { actorApi } from '../api/index.js'
-import { onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 export default {
@@ -286,6 +286,10 @@ export default {
         page.value = 1
         loadPage(1)
       }, 300)
+    })
+
+    onBeforeUnmount(() => {
+      if (_searchTimer) clearTimeout(_searchTimer)
     })
 
     onMounted(() => {

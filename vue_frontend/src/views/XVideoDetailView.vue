@@ -265,7 +265,12 @@ watch(
 
 onBeforeUnmount(() => {
   clearInterval(progressTimer)
-  if (player.value) sendProgress()
+  if (player.value) {
+    sendProgress()
+    player.value.pause()
+    player.value.removeAttribute('src')
+    player.value.load()
+  }
 })
 </script>
 

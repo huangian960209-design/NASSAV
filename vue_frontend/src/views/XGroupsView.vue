@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import ResourcePagination from '../components/ResourcePagination.vue'
 import { xVideoApi } from '../api'
@@ -50,6 +50,10 @@ function onSearchInput() {
     load()
   }, 300)
 }
+
+onBeforeUnmount(() => {
+  clearTimeout(searchTimer)
+})
 
 function openItem(item) {
   if (isCreators.value) {

@@ -870,7 +870,7 @@ def batch_translate_titles_task(
             query = Q()
 
         # 只翻译有标题的记录
-        query &= (Q(title__isnull=False) & ~Q(title="")) | (
+        query &= (Q(original_title__isnull=False) & ~Q(original_title="")) | (
             Q(source_title__isnull=False) & ~Q(source_title="")
         )
 

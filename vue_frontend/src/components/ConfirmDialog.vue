@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 
 const props = defineProps({
   show: {
@@ -68,6 +68,11 @@ watch(isVisible, (val) => {
     document.body.style.overflow = ''
     document.removeEventListener('keydown', handleKeydown)
   }
+})
+
+onBeforeUnmount(() => {
+  document.body.style.overflow = ''
+  document.removeEventListener('keydown', handleKeydown)
 })
 </script>
 

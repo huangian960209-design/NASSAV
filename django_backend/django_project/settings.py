@@ -39,12 +39,6 @@ validate_yaml(CONFIG, CONFIG_PATH)
 ENV_PATH = Path(os.getenv("NASSAV_ENV_PATH", str(BASE_DIR / ".env")))
 load_env(ENV_PATH)
 
-# SECURITY WARNING: keep the secret key used in production secret!
-# Load from environment first, fallback to insecure default for development only
-SECRET_KEY = os.getenv(
-    "SECRET_KEY", "django-insecure-nassav-backend-secret-key-change-in-production"
-)
-
 # SECURITY WARNING: don't run with debug turned on in production!
 # Accept common truthy values from env vars
 DEBUG = boolean(os.getenv("DEBUG", "false"), "DEBUG")
@@ -55,6 +49,29 @@ if allowed_hosts_env:
     ALLOWED_HOSTS = [h.strip() for h in allowed_hosts_env.split(",") if h.strip()]
 else:
     ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+
+# SECURITY WARNING: keep the secret key used in production secret!
+_LOCAL_ONLY_HOSTS = {"localhost", "127.0.0.1", "testserver"}
+_EXPOSED_BEYOND_LOCALHOST = any(h not in _LOCAL_ONLY_HOSTS for h in ALLOWED_HOSTS)
+_raw_secret_key = os.getenv("SECRET_KEY", "").strip()
+if not _raw_secret_key:
+    if not DEBUG and _EXPOSED_BEYOND_LOCALHOST:
+        raise RuntimeError(
+            "SECRET_KEY must be set when exposing NASSAV beyond localhost"
+        )
+    import secrets
+
+    SECRET_KEY = secrets.token_urlsafe(50)
+elif (
+    not DEBUG
+    and _EXPOSED_BEYOND_LOCALHOST
+    and _raw_secret_key.startswith("django-insecure-")
+):
+    raise RuntimeError(
+        "SECRET_KEY must not use a django-insecure-* value when exposing NASSAV beyond localhost"
+    )
+else:
+    SECRET_KEY = _raw_secret_key
 
 NASSAV_OPERATOR_USERNAME = os.getenv("NASSAV_OPERATOR_USERNAME", "nassav").strip()
 if not NASSAV_OPERATOR_USERNAME:

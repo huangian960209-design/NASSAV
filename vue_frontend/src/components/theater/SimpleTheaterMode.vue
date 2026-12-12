@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { downloadApi, resourceApi } from '../../api/index.js'
 import { usePlaybackProgress } from '../../composables/usePlaybackProgress.js'
@@ -427,7 +427,7 @@ watch(savedPresetsPanelOpen, (open) => {
   }
 })
 
-onUnmounted(() => {
+onBeforeUnmount(() => {
   document.removeEventListener('keydown', onKeydown)
   document.removeEventListener('pointerdown', onDocumentPointerDownForPresets)
   document.body.classList.remove('theater-mode-open')

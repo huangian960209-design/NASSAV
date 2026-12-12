@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, dialog, ipcMain, Menu, shell, Tray, powerMonitor } from 'electron'
 import {
   createDesktopRemote,
@@ -148,6 +149,18 @@ app.on('window-all-closed', () => {
   app.quit()
 })
 
+function isTrustedWindowSender(
+  event: Electron.IpcMainInvokeEvent,
+  win: BrowserWindow | null
+): boolean {
+  return Boolean(
+    win &&
+      !win.isDestroyed() &&
+      event.sender === win.webContents &&
+      event.senderFrame === win.webContents.mainFrame
+  )
+}
+
 function registerIpcHandlers(): void {
   ipcMain.handle('desktop:remote', async (event, action: unknown, payload: unknown = {}) => {
     if (!trustedRemoteSender(event, mainWindow)) throw new Error('遠端設定只能從桌面主視窗操作')
@@ -170,7 +183,10 @@ function registerIpcHandlers(): void {
       throw new Error('已取消操作')
     return remoteManager.request(action, parameters)
   })
-  ipcMain.handle('desktop:select-video-directory', async () => {
+  ipcMain.handle('desktop:select-video-directory', async (event) => {
+    if (!isTrustedWindowSender(event, splashWindow) && !isTrustedWindowSender(event, mainWindow)) {
+      throw new Error('未授權的視窗請求')
+    }
     const result = await dialog.showOpenDialog({
       properties: ['openDirectory', 'createDirectory'],
       title: '選擇 NASSAV 影片儲存目錄',
@@ -178,7 +194,10 @@ function registerIpcHandlers(): void {
     return result.canceled ? null : (result.filePaths[0] ?? null)
   })
 
-  ipcMain.handle('desktop:select-data-directory', async () => {
+  ipcMain.handle('desktop:select-data-directory', async (event) => {
+    if (!isTrustedWindowSender(event, splashWindow) && !isTrustedWindowSender(event, mainWindow)) {
+      throw new Error('未授權的視窗請求')
+    }
     const result = await dialog.showOpenDialog({
       properties: ['openDirectory'],
       title: '選擇既有 NASSAV 資料目錄（含 db/db.sqlite3）',
@@ -186,9 +205,22 @@ function registerIpcHandlers(): void {
     return result.canceled ? null : (result.filePaths[0] ?? null)
   })
 
-  ipcMain.handle('desktop:submit-setup', async (_event, input: SetupInput) => {
-    activeConfig = await makeDesktopConfig(input)
-    pendingPassword = input.password.trim() ? input.password : undefined
+  ipcMain.handle('desktop:submit-setup', async (event, input: unknown) => {
+    if (!isTrustedWindowSender(event, splashWindow)) {
+      throw new Error('初始化設定只能從啟動畫面提交')
+    }
+    if (
+      !input ||
+      typeof input !== 'object' ||
+      Array.isArray(input) ||
+      typeof (input as Record<string, unknown>).videoDir !== 'string' ||
+      typeof (input as Record<string, unknown>).password !== 'string'
+    ) {
+      throw new Error('設定格式不正確')
+    }
+    const validatedInput = input as SetupInput
+    activeConfig = await makeDesktopConfig(validatedInput)
+    pendingPassword = validatedInput.password.trim() ? validatedInput.password : undefined
     persistConfigAfterStart = true
     await startServices()
   })
@@ -201,7 +233,10 @@ function registerIpcHandlers(): void {
     if (error) throw new Error(error)
   })
 
-  ipcMain.handle('desktop:retry', async () => {
+  ipcMain.handle('desktop:retry', async (event) => {
+    if (!isTrustedWindowSender(event, splashWindow)) {
+      throw new Error('重試啟動只能從啟動畫面觸發')
+    }
     if (starting) return
     // Re-read configuration after an initial load failure so a corrected file can be retried.
     if (!activeConfig) activeConfig = await loadDesktopConfig(settingsFile)
@@ -212,7 +247,10 @@ function registerIpcHandlers(): void {
     await startServices(true)
   })
 
-  ipcMain.handle('desktop:restart', () => {
+  ipcMain.handle('desktop:restart', (event) => {
+    if (!isTrustedWindowSender(event, splashWindow) && !isTrustedWindowSender(event, mainWindow)) {
+      throw new Error('未授權的視窗請求')
+    }
     if (shutdown.started) {
       return
     }
@@ -225,8 +263,16 @@ function registerIpcHandlers(): void {
     }
   })
 
-  ipcMain.handle('desktop:lan-get', () => currentLanAccessState())
-  ipcMain.handle('desktop:lan-set', async (_event, enabled: unknown) => {
+  ipcMain.handle('desktop:lan-get', (event) => {
+    if (!isTrustedWindowSender(event, splashWindow) && !isTrustedWindowSender(event, mainWindow)) {
+      throw new Error('未授權的視窗請求')
+    }
+    return currentLanAccessState()
+  })
+  ipcMain.handle('desktop:lan-set', async (event, enabled: unknown) => {
+    if (!isTrustedWindowSender(event, splashWindow) && !isTrustedWindowSender(event, mainWindow)) {
+      throw new Error('未授權的視窗請求')
+    }
     if (!activeConfig || !settingsFile) {
       throw new Error('桌面設定尚未就緒')
     }
@@ -234,9 +280,17 @@ function registerIpcHandlers(): void {
     await saveDesktopConfig(settingsFile, activeConfig)
     return currentLanAccessState()
   })
-  ipcMain.handle('desktop:window-get-state', () => publishWindowChromeState())
+  ipcMain.handle('desktop:window-get-state', (event) => {
+    if (!isTrustedWindowSender(event, mainWindow)) {
+      throw new Error('未授權的視窗請求')
+    }
+    return publishWindowChromeState()
+  })
 
-  ipcMain.handle('desktop:window-set-fullscreen', (_event, enabled: unknown) => {
+  ipcMain.handle('desktop:window-set-fullscreen', (event, enabled: unknown) => {
+    if (!isTrustedWindowSender(event, mainWindow)) {
+      throw new Error('未授權的視窗請求')
+    }
     if (!mainWindow || mainWindow.isDestroyed()) {
       return publishWindowChromeState()
     }
@@ -245,7 +299,10 @@ function registerIpcHandlers(): void {
     return readWindowChromeState(mainWindow, mainWindowBorderless)
   })
 
-  ipcMain.handle('desktop:window-set-borderless', (_event, enabled: unknown) => {
+  ipcMain.handle('desktop:window-set-borderless', (event, enabled: unknown) => {
+    if (!isTrustedWindowSender(event, mainWindow)) {
+      throw new Error('未授權的視窗請求')
+    }
     const wantBorderless = enabled === true
     if (!mainWindow || mainWindow.isDestroyed()) {
       return publishWindowChromeState()
@@ -464,6 +521,10 @@ async function createMainWindow(frontendPort: number): Promise<void> {
 }
 
 function hardenWindow(window: BrowserWindow, allowedOrigin: string | null): void {
+  const splashFileUrl = pathToFileURL(path.join(__dirname, '..', 'renderer', 'splash.html')).href
+  window.webContents.session.setPermissionRequestHandler((_wc, _permission, callback) =>
+    callback(false)
+  )
   window.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://') || url.startsWith('http://')) {
       void shell.openExternal(url)
@@ -477,7 +538,7 @@ function hardenWindow(window: BrowserWindow, allowedOrigin: string | null): void
     if (allowedOrigin && url === allowedOrigin) {
       return
     }
-    if (!allowedOrigin && url.startsWith('file:')) {
+    if (!allowedOrigin && url === splashFileUrl) {
       return
     }
     event.preventDefault()

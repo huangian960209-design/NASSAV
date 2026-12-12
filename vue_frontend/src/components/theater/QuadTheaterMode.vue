@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { downloadApi, resourceApi } from '../../api/index.js'
 import { usePlaybackProgress } from '../../composables/usePlaybackProgress.js'
@@ -145,11 +145,17 @@ onMounted(() => {
   document.addEventListener('keydown', onKeydown)
 })
 
-onUnmounted(() => {
+onBeforeUnmount(() => {
   document.removeEventListener('keydown', onKeydown)
   document.body.classList.remove('theater-mode-open')
   clearAllSegmentPlaybacks()
   pauseAllVideos()
+  for (const video of videoRefs.value) {
+    if (!video) continue
+    video.pause()
+    video.removeAttribute('src')
+    video.load()
+  }
 })
 
 watch(

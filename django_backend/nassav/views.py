@@ -725,7 +725,14 @@ class ActorAvatarView(SchemaAPIView):
         if not actor.avatar_filename:
             return HttpResponse("演员头像不存在", status=404)
 
-        avatar_path = Path(settings.AVATAR_DIR) / actor.avatar_filename
+        from nassav.path_safety import resolve_within_root
+
+        try:
+            avatar_path = resolve_within_root(
+                Path(settings.AVATAR_DIR), actor.avatar_filename
+            )
+        except ValueError:
+            return HttpResponse("头像文件不存在", status=404)
         if not avatar_path.exists():
             return HttpResponse("头像文件不存在", status=404)
 
@@ -1228,9 +1235,14 @@ class ResourceCoverView(SchemaAPIView):
     """
 
     def get(self, request):
-        avid = request.query_params.get("avid", "").upper()
-        if not avid:
+        from nassav.path_safety import normalize_safe_avid, resolve_within_root
+
+        raw_avid = request.query_params.get("avid", "")
+        if not raw_avid:
             return build_response(400, "avid参数缺失", None)
+        avid = normalize_safe_avid(raw_avid)
+        if not avid:
+            return build_response(400, "avid参数无效", None)
         # 支持 size 参数：small|medium|large（保存到 COVER_DIR/thumbnails/{size}/{avid}.jpg）
         import mimetypes
         from pathlib import Path
@@ -1300,7 +1312,10 @@ class ResourceCoverView(SchemaAPIView):
         thumb_dir = Path(
             getattr(settings, "THUMBNAIL_DIR", settings.COVER_DIR / "thumbnails")
         )
-        thumb_path = thumb_dir / size / f"{avid}.jpg"
+        try:
+            thumb_path = resolve_within_root(thumb_dir, size, f"{avid}.jpg")
+        except ValueError:
+            return build_response(400, "avid参数无效", None)
 
         # if thumbnail exists and up-to-date, serve it
         try:
@@ -1422,10 +1437,18 @@ class DownloadAbspathView(SchemaAPIView):
     """
 
     def get(self, request):
-        avid = request.query_params.get("avid", "").upper()
-        if not avid:
+        from nassav.path_safety import normalize_safe_avid
+
+        raw_avid = request.query_params.get("avid", "")
+        if not raw_avid:
             return Response(
                 {"code": 400, "message": "avid参数缺失", "data": None},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        avid = normalize_safe_avid(raw_avid)
+        if not avid:
+            return Response(
+                {"code": 400, "message": "avid参数无效", "data": None},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -1475,10 +1498,18 @@ class ResourceMetadataView(SchemaAPIView):
     """
 
     def get(self, request):
-        avid = request.query_params.get("avid", "").upper()
-        if not avid:
+        from nassav.path_safety import normalize_safe_avid
+
+        raw_avid = request.query_params.get("avid", "")
+        if not raw_avid:
             return Response(
                 {"code": 400, "message": "avid参数缺失", "data": None},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        avid = normalize_safe_avid(raw_avid)
+        if not avid:
+            return Response(
+                {"code": 400, "message": "avid参数无效", "data": None},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -1736,8 +1767,13 @@ class DownloadView(SchemaAPIView):
         DELETE /api/downloads/{avid}
         删除已下载的视频文件
         """
-        avid = avid.upper()
         from pathlib import Path
+
+        from nassav.path_safety import normalize_safe_avid
+
+        avid = normalize_safe_avid(avid)
+        if not avid:
+            return build_response(400, "avid参数无效", None)
 
         mp4_path = Path(settings.VIDEO_DIR) / f"{avid}.mp4"
 
@@ -1870,9 +1906,13 @@ class DeleteResourceView(SchemaAPIView):
 
     def delete(self, request, avid):
         import shutil
-
-        avid = avid.upper()
         from pathlib import Path
+
+        from nassav.path_safety import normalize_safe_avid
+
+        avid = normalize_safe_avid(avid)
+        if not avid:
+            return build_response(400, "avid参数无效", None)
 
         cover_root = Path(settings.COVER_DIR)
         video_root = Path(settings.VIDEO_DIR)
@@ -1928,13 +1968,6 @@ class DeleteResourceView(SchemaAPIView):
                 deleted_files.append(f"thumbnail/{p.parent.name}/{p.name}")
                 try:
                     p.unlink()
-                except Exception:
-                    pass
-
-            if mp4_path.exists():
-                deleted_files.append(mp4_path.name)
-                try:
-                    unlink_video_file(mp4_path)
                 except Exception:
                     pass
 
@@ -2029,14 +2062,28 @@ class ResourcesBatchView(SchemaAPIView):
 
         for act in actions:
             action = (act.get("action") or "").lower()
-            avid = (act.get("avid") or "").upper()
-            if not avid:
+            raw_avid = act.get("avid")
+            if not raw_avid:
                 results.append(
                     {
                         "action": action,
                         "avid": None,
                         "code": 400,
                         "message": "avid 缺失",
+                        "resource": None,
+                    }
+                )
+                continue
+            from nassav.path_safety import normalize_safe_avid
+
+            avid = normalize_safe_avid(raw_avid)
+            if not avid:
+                results.append(
+                    {
+                        "action": action,
+                        "avid": raw_avid,
+                        "code": 400,
+                        "message": "avid 参数无效",
                         "resource": None,
                     }
                 )

@@ -34,6 +34,7 @@ export async function startRemoteHost(control, { onState = () => {} } = {}) {
     const entry = peers.get(peer)
     if (!entry) return
     peers.delete(peer)
+    if (entry.handshakeTimer) clearTimeout(entry.handshakeTimer)
     entry.controller.abort()
     entry.rpc?.close()
     entry.pc?.close()
@@ -101,7 +102,11 @@ export async function startRemoteHost(control, { onState = () => {} } = {}) {
         try {
           if (message.type === 'join') {
             if (peers.size >= 4 || peers.has(message.peer)) return
-            peers.set(message.peer, { controller: new AbortController() })
+            const entry = {
+              controller: new AbortController(),
+              handshakeTimer: setTimeout(() => disconnect(message.peer), 65000),
+            }
+            peers.set(message.peer, entry)
             const challenge = await control('challenge', { peer: message.peer })
             signaling.send({ peer: message.peer, data: { type: 'challenge', challenge } })
           } else if (message.type === 'leave') disconnect(message.peer)
@@ -112,7 +117,12 @@ export async function startRemoteHost(control, { onState = () => {} } = {}) {
               peers.get(message.peer).offerReceived
             )
               throw new Error('Unexpected peer offer')
-            peers.get(message.peer).offerReceived = true
+            const peerEntry = peers.get(message.peer)
+            peerEntry.offerReceived = true
+            if (peerEntry.handshakeTimer) {
+              clearTimeout(peerEntry.handshakeTimer)
+              peerEntry.handshakeTimer = null
+            }
             const result = await control('offer', message.data.proof)
             if (result.session) await accept(result)
           }

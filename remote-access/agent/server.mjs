@@ -256,7 +256,10 @@ export async function createAgent(options = {}) {
               bridge.closeStream(body.session, body.request.stream)
               result = { ok: true }
             } else result = await bridge.request(body.session, body.request, controller.signal)
-            if (body.request?.path === '/nassav/api/auth/logout')
+            const requestPath = String(body.request?.path || '')
+              .split('?')[0]
+              .replace(/\/+$/, '')
+            if (requestPath === '/nassav/api/auth/logout')
               tasks.revoke(authority.requireSession(body.session).device)
             return reply(result)
           }

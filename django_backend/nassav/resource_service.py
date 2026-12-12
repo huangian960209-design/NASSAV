@@ -455,7 +455,12 @@ class ResourceService:
         # Step 1: 保存HTML原始页面
         # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
         if html:
-            html_path = Path(settings.COVER_DIR) / f"{avid}.html"
+            from nassav.path_safety import normalize_safe_avid
+
+            safe_avid = normalize_safe_avid(avid)
+            if not safe_avid:
+                raise ValueError(f"Invalid avid: {avid}")
+            html_path = Path(settings.COVER_DIR) / f"{safe_avid}.html"
             html_path.parent.mkdir(parents=True, exist_ok=True)
             html_path.write_text(html, encoding="utf-8")
 
@@ -579,7 +584,14 @@ class ResourceService:
         """
         logger.info(f"[ResourceService] 开始下载封面: {avid}")
 
-        cover_path = Path(settings.COVER_DIR) / f"{avid}.jpg"
+        from nassav.path_safety import normalize_safe_avid
+
+        safe_avid = normalize_safe_avid(avid)
+        if not safe_avid:
+            logger.warning(f"[ResourceService] 无效 avid，跳过下载封面: {avid}")
+            return False
+
+        cover_path = Path(settings.COVER_DIR) / f"{safe_avid}.jpg"
         cover_path.parent.mkdir(parents=True, exist_ok=True)
 
         # 策略1: 尝试Javbus封面
@@ -641,8 +653,15 @@ class ResourceService:
             if not actor_name or not avatar_url:
                 continue
 
+            from nassav.path_safety import safe_filename_part
+
+            safe_actor_name = safe_filename_part(actor_name)
+            if not safe_actor_name:
+                logger.warning(f"跳过不安全的演员头像文件名: {actor_name}")
+                continue
+
             # 下载头像
-            avatar_path = Path(settings.AVATAR_DIR) / f"{actor_name}.jpg"
+            avatar_path = Path(settings.AVATAR_DIR) / f"{safe_actor_name}.jpg"
             avatar_path.parent.mkdir(parents=True, exist_ok=True)
 
             try:
@@ -689,10 +708,17 @@ class ResourceService:
         """
         logger.info(f"[ResourceService] 开始删除资源文件: {avid}")
 
+        from nassav.path_safety import normalize_safe_avid
+
+        safe_avid = normalize_safe_avid(avid)
+        if not safe_avid:
+            logger.warning(f"[ResourceService] 无效 avid，跳过删除文件: {avid}")
+            return
+
         files_to_delete = [
-            Path(settings.COVER_DIR) / f"{avid}.jpg",  # 封面
-            Path(settings.COVER_DIR) / f"{avid}.html",  # HTML
-            Path(settings.VIDEO_DIR) / f"{avid}.mp4",  # 视频
+            Path(settings.COVER_DIR) / f"{safe_avid}.jpg",  # 封面
+            Path(settings.COVER_DIR) / f"{safe_avid}.html",  # HTML
+            Path(settings.VIDEO_DIR) / f"{safe_avid}.mp4",  # 视频
         ]
 
         for file_path in files_to_delete:

@@ -1,4 +1,4 @@
-import { computed, nextTick, onUnmounted, ref, unref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, unref, watch } from 'vue'
 import { downloadApi } from '../api/index.js'
 import {
   CARD_PREVIEW_MAX_CONCURRENT,
@@ -371,7 +371,7 @@ export function useCardHoverPreview({
     { immediate: true }
   )
 
-  onUnmounted(() => {
+  onBeforeUnmount(() => {
     unregisterPreviewEvictionHandler(previewId.value)
     stopPreview()
     if (intersectionObserver && rootRef.value) {

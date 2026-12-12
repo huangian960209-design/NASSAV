@@ -86,8 +86,11 @@ export class SignalRoom {
     if (!credentials || credentials.expires < Date.now())
       return json({ error: 'Room expired' }, 410)
     if (path === '/access' && request.method === 'POST') {
-      if ((await hash(bearer(request) || '')) !== credentials.host)
+      if (!(await this.allowAuthAttempt())) return json({ error: 'Rate limit' }, 429)
+      if ((await hash(bearer(request) || '')) !== credentials.host) {
+        await this.recordAuthFailure()
         return json({ error: 'Unauthorized' }, 401)
+      }
       const { action, device, enabled } = await request.json()
       if (action === 'turn') {
         if (typeof enabled !== 'boolean') return json({ error: 'Invalid TURN setting' }, 400)
@@ -133,12 +136,17 @@ export class SignalRoom {
       return json({ token })
     }
     if (path === '/ice') {
+      if (!(await this.allowAuthAttempt())) return json({ error: 'Rate limit' }, 429)
       const token = await hash(bearer(request) || '')
       const devices = (await this.state.storage.get('devices')) || {}
-      if (token === credentials.client && credentials.guestExpires < Date.now())
+      if (token === credentials.client && credentials.guestExpires < Date.now()) {
+        await this.recordAuthFailure()
         return json({ error: 'Invitation expired' }, 401)
-      if (![credentials.host, credentials.client, ...Object.values(devices)].includes(token))
+      }
+      if (![credentials.host, credentials.client, ...Object.values(devices)].includes(token)) {
+        await this.recordAuthFailure()
         return json({ error: 'Unauthorized' }, 401)
+      }
       if (
         credentials.allowTurn === false ||
         token === credentials.client ||
@@ -172,7 +180,9 @@ export class SignalRoom {
     }
     if (path !== '/signal' || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket')
       return json({ error: 'WebSocket required' }, 426)
-    if (this.state.getWebSockets().length >= 12) return json({ error: 'Connection limit' }, 429)
+    const sockets = this.state.getWebSockets()
+    const unauthCount = sockets.filter((ws) => !ws.deserializeAttachment()?.role).length
+    if (sockets.length >= 12 || unauthCount >= 4) return json({ error: 'Connection limit' }, 429)
     const pair = new WebSocketPair()
     const [client, server] = Object.values(pair)
     this.state.acceptWebSocket(server)
@@ -205,6 +215,7 @@ export class SignalRoom {
       if (!attachment.role) {
         if (now - attachment.created > 10000 || data.type !== 'auth')
           throw new Error('Authentication required')
+        if (!(await this.allowAuthAttempt())) throw new Error('Rate limit')
         const token = await hash(data.token || '')
         const devices = (await this.state.storage.get('devices')) || {}
         const device = Object.keys(devices).find((id) => devices[id] === token)
@@ -214,7 +225,10 @@ export class SignalRoom {
             : (token === credentials.client && credentials.guestExpires >= now) || device
               ? 'client'
               : null
-        if (!role) throw new Error('Unauthorized')
+        if (!role) {
+          await this.recordAuthFailure()
+          throw new Error('Unauthorized')
+        }
         if (role === 'host')
           for (const previous of this.state.getWebSockets()) {
             if (previous !== socket && previous.deserializeAttachment()?.role === 'host')
@@ -252,6 +266,21 @@ export class SignalRoom {
     }
   }
 
+  async allowAuthAttempt() {
+    const quota = await this.state.storage.get('auth-failures')
+    return !quota || quota.expires < Date.now() || quota.count < 20
+  }
+
+  async recordAuthFailure() {
+    await this.state.storage.transaction(async (tx) => {
+      const now = Date.now()
+      let quota = await tx.get('auth-failures')
+      if (!quota || quota.expires < now) quota = { expires: now + 60000, count: 0 }
+      quota.count += 1
+      await tx.put('auth-failures', quota)
+    })
+  }
+
   host() {
     return this.state
       .getWebSockets()
@@ -260,8 +289,13 @@ export class SignalRoom {
 
   webSocketClose(socket, code) {
     const attachment = socket.deserializeAttachment()
-    if (attachment?.role === 'client')
-      this.host()?.send(JSON.stringify({ type: 'leave', peer: attachment.peer }))
+    if (attachment?.role === 'client') {
+      try {
+        this.host()?.send(JSON.stringify({ type: 'leave', peer: attachment.peer }))
+      } catch {
+        /* host closed */
+      }
+    }
     try {
       socket.close(code === 1006 ? 1000 : code)
     } catch {

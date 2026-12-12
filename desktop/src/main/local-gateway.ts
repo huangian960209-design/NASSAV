@@ -105,7 +105,14 @@ export class LocalGateway {
       return
     }
 
-    const requested = decodeURIComponent(pathname)
+    let requested: string
+    try {
+      requested = decodeURIComponent(pathname)
+    } catch {
+      response.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' })
+      response.end('無效的路徑編碼')
+      return
+    }
     const relative = requested === '/' ? 'index.html' : requested.slice(1)
     const candidate = path.resolve(this.staticRoot, relative)
     const root = `${path.resolve(this.staticRoot)}${path.sep}`
@@ -147,6 +154,11 @@ export class LocalGateway {
       response.end()
       return
     }
+    if (!isLoopbackRemoteAddress(request.socket.remoteAddress)) {
+      response.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' })
+      response.end('僅允許本機存取桌面匯入端點')
+      return
+    }
     if (!this.savedQueuesImportFile) {
       response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' })
       response.end('桌面匯入僅在 NASSAV Desktop 可用')
@@ -165,7 +177,17 @@ export class LocalGateway {
       return
     }
     if (request.method === 'PUT') {
-      const body = await readRequestBody(request)
+      let body: string
+      try {
+        body = await readRequestBody(request)
+      } catch (error) {
+        if (error instanceof PayloadTooLargeError) {
+          response.writeHead(413, { 'Content-Type': 'text/plain; charset=utf-8' })
+          response.end('請求內容過大')
+          return
+        }
+        throw error
+      }
       try {
         const parsed = JSON.parse(body)
         if (!Array.isArray(parsed)) {
@@ -201,12 +223,41 @@ export class LocalGateway {
   }
 }
 
-function readRequestBody(request: IncomingMessage): Promise<string> {
+const MAX_IMPORT_BODY_BYTES = 5 * 1024 * 1024
+
+class PayloadTooLargeError extends Error {}
+
+function isLoopbackRemoteAddress(address: string | undefined): boolean {
+  if (!address) return false
+  return address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1'
+}
+
+function readRequestBody(
+  request: IncomingMessage,
+  maxBytes = MAX_IMPORT_BODY_BYTES
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = []
-    request.on('data', (chunk) => chunks.push(Buffer.from(chunk)))
-    request.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')))
-    request.on('error', reject)
+    let total = 0
+    let settled = false
+    request.on('data', (chunk) => {
+      if (settled) return
+      const buf = Buffer.from(chunk)
+      total += buf.length
+      if (total > maxBytes) {
+        settled = true
+        request.resume()
+        reject(new PayloadTooLargeError())
+        return
+      }
+      chunks.push(buf)
+    })
+    request.on('end', () => {
+      if (!settled) resolve(Buffer.concat(chunks).toString('utf8'))
+    })
+    request.on('error', (error) => {
+      if (!settled) reject(error)
+    })
   })
 }
 

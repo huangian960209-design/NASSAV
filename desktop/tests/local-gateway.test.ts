@@ -69,6 +69,19 @@ test('serves SPA fallback and proxies API requests', async (context) => {
   assert.equal(imported.status, 200)
   const payload = await imported.json()
   assert.equal(payload[0].name, '測試')
+
+  const malformed = await fetch(`http://127.0.0.1:${gatewayPort}/%E0%A4%A`)
+  assert.equal(malformed.status, 400)
+
+  const oversized = await fetch(
+    `http://127.0.0.1:${gatewayPort}/nassav/desktop/import/saved-playback-queues.json`,
+    {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: 'a'.repeat(5 * 1024 * 1024 + 64),
+    }
+  )
+  assert.equal(oversized.status, 413)
 })
 
 test('stop returns while a client connection is still open', async () => {

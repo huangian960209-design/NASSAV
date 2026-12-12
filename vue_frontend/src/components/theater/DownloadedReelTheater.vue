@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { resourceApi, downloadApi, collectionsApi, actorApi, xVideoApi } from '../../api/index.js'
 import ReelClipCollectionSheet from './ReelClipCollectionSheet.vue'
@@ -19,7 +19,12 @@ import {
   reelActorCards,
   reelClipKey,
 } from '../../lib/reel-feed.js'
-import { attachReelPitch, reelPitchAttached, resumeReelPitch, setReelPitchPlaybackRate } from '../../lib/reel-pitch.js'
+import {
+  attachReelPitch,
+  reelPitchAttached,
+  resumeReelPitch,
+  setReelPitchPlaybackRate,
+} from '../../lib/reel-pitch.js'
 import {
   cancelTheaterVideoLoad,
   isSameTheaterStreamUrl,
@@ -280,11 +285,15 @@ function onLikePointerUp(event) {
   void toggleFavorite()
 }
 
-watch(favoriteKey, () => {
-  likePressed.value = false
-  likePop.value = false
-  void refreshFavorite()
-}, { immediate: true })
+watch(
+  favoriteKey,
+  () => {
+    likePressed.value = false
+    likePop.value = false
+    void refreshFavorite()
+  },
+  { immediate: true }
+)
 
 const collectionSheetOpen = ref(false)
 const savedClipCollectionIds = ref([])
@@ -478,7 +487,6 @@ function onClipMembership(ids) {
   savedClipCollectionIds.value = Array.isArray(ids) ? ids.map((id) => Number(id)) : []
 }
 
-
 const router = useRouter()
 const brokenActorAvatars = ref(new Set())
 
@@ -660,10 +668,7 @@ function formatReelClock(seconds, referenceDuration) {
 
 const formattedScrubCurrent = computed(() =>
   formatReelClock(
-    Math.min(
-      clipWindow.value.length,
-      Math.max(0, currentSeconds.value - clipWindow.value.start)
-    ),
+    Math.min(clipWindow.value.length, Math.max(0, currentSeconds.value - clipWindow.value.start)),
     clipWindow.value.length
   )
 )
@@ -901,8 +906,7 @@ function openingClip(resources, anchor, clipsFor) {
 
 function openingXClip(videos, anchor, clipsFor) {
   const anchorId = Number(String(anchor || '').replace(/^x:/i, ''))
-  const video =
-    videos.find((item) => Number(item?.id) === anchorId) || videos[0]
+  const video = videos.find((item) => Number(item?.id) === anchorId) || videos[0]
   const clips = video ? clipsFor(video) : []
   if (!clips.length) return null
   if (!anchorId || Number(video.id) !== anchorId) return clips[0]
@@ -998,7 +1002,8 @@ async function loadMixedFeed(generation) {
   }
   if (generation !== loadGeneration) return
   const opening = String(anchor).toLowerCase().startsWith('x:')
-    ? openingXClip(xFirst.items, anchor, xClips) || openingClip(libraryFirst.items, '', libraryClips)
+    ? openingXClip(xFirst.items, anchor, xClips) ||
+      openingClip(libraryFirst.items, '', libraryClips)
     : openingClip(libraryFirst.items, anchor, libraryClips) ||
       openingXClip(xFirst.items, '', xClips)
   if (opening) {
@@ -1629,7 +1634,10 @@ function onPointerDown(event) {
   if (event.button !== 0 || animating.value || !total.value) return
   warmReelPitch()
   const target = event.target
-  if (target instanceof Element && target.closest('[data-reel-transport], [data-reel-caption], a, button')) {
+  if (
+    target instanceof Element &&
+    target.closest('[data-reel-transport], [data-reel-caption], a, button')
+  ) {
     return
   }
   pointerId = event.pointerId
@@ -1898,7 +1906,7 @@ onMounted(() => {
   void loadInitial()
 })
 
-onUnmounted(() => {
+onBeforeUnmount(() => {
   loadGeneration += 1
   playbackToken += 1
   cancelFeedIdle()
@@ -1915,6 +1923,7 @@ onUnmounted(() => {
     currentVideoRef.value.playbackRate = 1
     currentVideoRef.value.pause()
   }
+  for (const id of poolIds) releasePlayer(id)
 })
 </script>
 
@@ -1932,65 +1941,81 @@ onUnmounted(() => {
     @wheel.prevent="onWheel"
   >
     <div class="reel-frame relative flex h-full min-h-0 w-full flex-col">
-    <header
-      v-show="open"
-      class="reel-chrome pointer-events-none absolute inset-x-0 top-0 z-40 flex items-start justify-between px-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-white transition-opacity duration-200 ease-out"
-      :class="scrubbing || chromeHidden ? 'opacity-0' : 'opacity-100'"
-    >
-      <button
-        type="button"
-        class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-white transition-colors duration-200"
-        :class="scrubbing || chromeHidden ? 'pointer-events-none' : 'pointer-events-auto'"
-        aria-label="關閉劇院模式"
-        @click="closeReel"
+      <header
+        v-show="open"
+        class="reel-chrome pointer-events-none absolute inset-x-0 top-0 z-40 flex items-start justify-between px-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-white transition-opacity duration-200 ease-out"
+        :class="scrubbing || chromeHidden ? 'opacity-0' : 'opacity-100'"
       >
-        <svg
-          class="h-7 w-7"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
+        <button
+          type="button"
+          class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-white transition-colors duration-200"
+          :class="scrubbing || chromeHidden ? 'pointer-events-none' : 'pointer-events-auto'"
+          aria-label="關閉劇院模式"
+          @click="closeReel"
         >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M15 19l-7-7 7-7"
-          />
-        </svg>
-      </button>
-      <div
-        v-if="boostHold || boostLocked"
-        class="pointer-events-none absolute left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] inline-flex h-12 -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/60 px-4 text-base font-semibold text-white"
-      >
-        <span
-          v-if="boostHold"
-          class="relative inline-flex h-6 w-6 shrink-0 items-center justify-center"
-          aria-hidden="true"
-        >
-          <svg class="absolute inset-0 h-6 w-6 -rotate-90" viewBox="0 0 24 24">
-            <circle
-              cx="12"
-              cy="12"
-              r="10"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              class="opacity-35"
-            />
-            <circle
-              cx="12"
-              cy="12"
-              r="10"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
+          <svg
+            class="h-7 w-7"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
               stroke-linecap="round"
-              :stroke-dasharray="LOCK_RING_LENGTH"
-              :stroke-dashoffset="LOCK_RING_LENGTH * (1 - boostLockProgress)"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M15 19l-7-7 7-7"
             />
           </svg>
-          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        </button>
+        <div
+          v-if="boostHold || boostLocked"
+          class="pointer-events-none absolute left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] inline-flex h-12 -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/60 px-4 text-base font-semibold text-white"
+        >
+          <span
+            v-if="boostHold"
+            class="relative inline-flex h-6 w-6 shrink-0 items-center justify-center"
+            aria-hidden="true"
+          >
+            <svg class="absolute inset-0 h-6 w-6 -rotate-90" viewBox="0 0 24 24">
+              <circle
+                cx="12"
+                cy="12"
+                r="10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                class="opacity-35"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                :stroke-dasharray="LOCK_RING_LENGTH"
+                :stroke-dashoffset="LOCK_RING_LENGTH * (1 - boostLockProgress)"
+              />
+            </svg>
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 11V8a4 4 0 118 0v3m-9 0h10a1 1 0 011 1v7a1 1 0 01-1 1H7a1 1 0 01-1-1v-7a1 1 0 011-1z"
+              />
+            </svg>
+          </span>
+          <svg
+            v-else-if="boostLocked"
+            class="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -1998,589 +2023,585 @@ onUnmounted(() => {
               d="M8 11V8a4 4 0 118 0v3m-9 0h10a1 1 0 011 1v7a1 1 0 01-1 1H7a1 1 0 01-1-1v-7a1 1 0 011-1z"
             />
           </svg>
-        </span>
-        <svg
-          v-else-if="boostLocked"
-          class="h-5 w-5"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M8 11V8a4 4 0 118 0v3m-9 0h10a1 1 0 011 1v7a1 1 0 01-1 1H7a1 1 0 01-1-1v-7a1 1 0 011-1z"
-          />
-        </svg>
-        2x
-      </div>
-      <div class="flex items-center gap-3">
-        <button
-          type="button"
-          class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-white transition-colors duration-200"
-          :class="scrubbing || chromeHidden ? 'pointer-events-none' : 'pointer-events-auto'"
-          aria-label="設定"
-          :aria-expanded="settingsOpen ? 'true' : 'false'"
-          @click="toggleSettings"
-        >
-          <svg
-            class="h-7 w-7"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-            />
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-            />
-          </svg>
-        </button>
-        <RouterLink
-          v-if="currentItem?.avid"
-          :to="{ name: 'ResourceDetail', params: { avid: currentItem.avid } }"
-          class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-white transition-colors duration-200"
-          :class="scrubbing || chromeHidden ? 'pointer-events-none' : 'pointer-events-auto'"
-          aria-label="詳情"
-          @click="closeReel()"
-        >
-          <svg
-            class="h-7 w-7"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
-        </RouterLink>
-      </div>
-    </header>
-
-    <div
-      ref="stageRef"
-      class="relative min-h-0 flex-1 overflow-hidden bg-black"
-      @pointerdown.capture="onPointerDown"
-    >
-      <Transition name="reel-slide">
-        <p v-if="!feedReady" key="loading" class="reel-status text-white">載入已下載影片…</p>
-        <p v-else-if="feedError" key="error" class="reel-status text-white">{{ feedError }}</p>
-        <p v-else-if="!total" key="empty" class="reel-status text-white">目前沒有已下載的影片</p>
-      </Transition>
-      <div
-        v-if="feedReady && !feedError && total"
-        ref="trackRef"
-        class="absolute inset-x-0 top-0 will-change-transform"
-        :style="trackStyle"
-      >
-        <ReelStreamVideo
-          v-for="id in poolIds"
-          v-show="open && assigned[id]"
-          :key="id"
-          :ref="(inst) => setPlayerRef(id, inst)"
-          class="reel-video absolute inset-x-0 z-[1] w-full bg-black object-contain"
-          :style="playerStyle[id]"
-          :data-reel-current="activePlayerId === id ? 'true' : undefined"
-          :data-reel-role="id"
-          preload="auto"
-          playsinline
-          :muted="!open || muted"
-          @play="onPlayerPlay(id)"
-          @pause="onPlayerPause(id)"
-          @timeupdate="onPlayerTime(id, $event)"
-          @loadedmetadata="onPlayerMetadata(id, $event)"
-        />
-        <section
-          v-for="slot in visibleSlots"
-          :key="slot.key"
-          class="relative w-full overflow-hidden"
-          :style="{ height: `${stageHeight}px` }"
-        >
-          <Transition name="reel-slide">
-            <p
-              v-if="slot.role === 'current' && !currentItem?.avid"
-              key="slot-loading"
-              class="reel-status gap-3 text-white"
-            >
-              <span>載入中…</span>
-            </p>
-          </Transition>
-        </section>
-      </div>
-      <div
-        v-if="currentItem?.avid"
-        v-show="open"
-        class="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-48 bg-gradient-to-t from-black/80 via-black/45 to-transparent transition-opacity duration-200 ease-out"
-        :class="chromeHidden ? 'opacity-0' : 'opacity-100'"
-      />
-      <div
-        v-if="currentItem?.avid"
-        v-show="open"
-        class="pointer-events-none absolute inset-0 z-30 overflow-hidden transition-opacity duration-200 ease-out"
-        :class="[
-          scrubbing || chromeHidden ? 'opacity-0' : 'opacity-100',
-          chromeHidden ? '[&_*]:!pointer-events-none' : '',
-        ]"
-      >
-        <div
-          data-reel-caption
-          class="absolute inset-0 bg-black/55 transition-opacity duration-500 ease-out"
-          :class="captionExpanded ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'"
-          @pointerup.stop="setCaptionOpen(false)"
-        />
-        <div
-          v-for="layer in captionLayers"
-          :key="layer.key"
-          class="reel-caption-layer"
-          :style="{
-            transform: `translate3d(0, ${layer.offset}, 0)`,
-            transition: animating ? 'transform 280ms ease' : 'none',
-          }"
-          :aria-hidden="layer.hidden ? 'true' : 'false'"
-        >
-          <div class="flex items-end gap-3">
-            <div class="min-w-0 flex-1">
-              <button
-                v-if="layer.actors.length"
-                type="button"
-                data-reel-caption
-                class="pointer-events-auto mb-2 flex w-full items-center gap-2.5 bg-transparent p-0 text-left text-white"
-                :class="layer.flow ? '' : 'pointer-events-none'"
-                :aria-label="layer.actorLabel"
-                @pointerdown.stop
-                @pointerup.stop="layer.flow && openReelActor(layer.actors[0])"
-                @click.stop
-              >
-                <span class="flex shrink-0 items-center">
-                  <span
-                    v-for="(actor, actorIndex) in layer.actors"
-                    :key="actor.id"
-                    class="relative h-10 w-10 overflow-hidden rounded-full bg-white/15 ring-2 ring-black"
-                    :class="actorIndex ? '-ml-3' : ''"
-                    :style="{ zIndex: layer.actors.length - actorIndex }"
-                  >
-                    <img
-                      v-if="actor.avatarUrl"
-                      :src="actor.avatarUrl"
-                      alt=""
-                      class="h-full w-full object-cover"
-                      @error="markActorAvatarBroken(actor)"
-                    />
-                    <span
-                      v-else
-                      class="flex h-full w-full items-center justify-center text-sm font-semibold text-white"
-                    >
-                      {{ actor.initial }}
-                    </span>
-                  </span>
-                </span>
-                <span class="min-w-0 truncate text-sm font-semibold">{{ layer.actorLabel }}</span>
-              </button>
-              <div
-                class="reel-caption-reveal"
-                :style="
-                  layer.flow && captionMaxHeight
-                    ? {
-                        height: captionMaxHeight,
-                        transition: captionTransition ? undefined : 'none',
-                      }
-                    : undefined
-                "
-                :ref="(el) => layer.flow && setCaptionNode(el)"
-              >
-                <button
-                  type="button"
-                  data-reel-caption
-                  class="reel-caption pointer-events-auto m-0 w-full touch-manipulation bg-transparent p-0 text-left text-base font-semibold text-white"
-                  :aria-expanded="layer.flow ? (captionExpanded ? 'true' : 'false') : undefined"
-                  :aria-label="layer.flow && captionExpanded ? '收合標題' : '展開標題'"
-                  @pointerdown.stop
-                  @pointerup.stop="onCaptionPointerUp($event, layer.flow)"
-                  @click.stop
-                >
-                  {{ layer.title }}
-                </button>
-              </div>
-            </div>
-            <button
-              v-if="layer.flow"
-              type="button"
-              class="reel-bookmark pointer-events-auto inline-flex h-12 w-12 shrink-0 items-center justify-center"
-              :class="[
-                currentFavorite ? 'text-[var(--reel-like)]' : 'text-white',
-                { 'is-pressed': likePressed, 'is-pop': likePop },
-              ]"
-              :aria-label="currentFavorite ? '取消喜愛' : '標為喜愛'"
-              :aria-pressed="currentFavorite ? 'true' : 'false'"
-              :aria-disabled="favoriteSaving ? 'true' : 'false'"
-              @pointerdown.stop="onLikePointerDown"
-              @pointerup.stop="onLikePointerUp"
-              @pointerleave="onLikePointerCancel"
-              @pointercancel.stop="onLikePointerCancel"
-              @click.stop
-              @contextmenu.prevent
-            >
-              <svg
-                class="reel-bookmark-icon h-7 w-7"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                @animationend="likePop = false"
-              >
-                <path
-                  stroke="currentColor"
-                  :fill="currentFavorite ? 'currentColor' : 'none'"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                />
-              </svg>
-            </button>
-            <span v-else class="inline-block h-12 w-12 shrink-0" aria-hidden="true" />
-            <button
-              v-if="layer.flow"
-              type="button"
-              class="reel-bookmark pointer-events-auto inline-flex h-12 w-12 shrink-0 items-center justify-center"
-              :class="[
-                clipSaved ? 'text-[var(--reel-save)]' : 'text-white',
-                { 'is-pressed': bookmarkPressed, 'is-pop': bookmarkPop },
-              ]"
-              :aria-label="clipSaved ? '已收藏這段精華' : '加入默認收藏'"
-              :aria-pressed="clipSaved ? 'true' : 'false'"
-              :aria-disabled="bookmarkSaving ? 'true' : 'false'"
-              @pointerdown.stop="onBookmarkPointerDown"
-              @pointermove.stop="onBookmarkPointerMove"
-              @pointerup.stop="onBookmarkPointerUp"
-              @pointercancel.stop="onBookmarkPointerCancel"
-              @click.stop="onBookmarkClick"
-              @contextmenu.prevent
-            >
-              <svg
-                class="reel-bookmark-icon h-7 w-7"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                @animationend="bookmarkPop = false"
-              >
-                <path
-                  stroke="currentColor"
-                  :fill="clipSaved ? 'currentColor' : 'none'"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
-                />
-              </svg>
-            </button>
-            <span v-else class="inline-block h-12 w-12 shrink-0" aria-hidden="true" />
-          </div>
+          2x
         </div>
-      </div>
-      <div
-        v-if="currentItem?.avid"
-        v-show="open"
-        class="reel-chrome pointer-events-none absolute inset-x-0 bottom-0 z-40 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-white transition-opacity duration-200 ease-out"
-        :class="chromeHidden ? 'opacity-0' : 'opacity-100'"
-      >
-        <div
-          data-reel-transport
-          :class="chromeHidden ? 'pointer-events-none' : 'pointer-events-auto'"
-          @pointerdown.stop
-        >
-          <div class="relative">
-            <p
-              class="pointer-events-none absolute inset-x-4 bottom-full mb-3 text-center text-2xl font-semibold tabular-nums text-white transition-opacity duration-300 ease-out"
-              :class="scrubbing ? 'opacity-100' : 'opacity-0'"
-              :aria-hidden="scrubbing ? 'false' : 'true'"
-            >
-              {{ formattedScrubCurrent }} / {{ formattedScrubDuration }}
-            </p>
-            <div
-              class="relative h-7 cursor-pointer touch-none"
-              role="slider"
-              aria-label="播放進度"
-              :aria-valuemin="0"
-              :aria-valuemax="Math.floor(clipWindow.length)"
-              :aria-valuenow="Math.floor(Math.max(0, currentSeconds - clipWindow.start))"
-              tabindex="0"
-              @pointerdown="onScrubPointerDown"
-            >
-              <div
-                class="absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-full bg-white/35 transition-all duration-200"
-                :class="scrubbing ? 'h-2' : 'h-0.5'"
-              >
-                <span
-                  class="absolute inset-y-0 left-0 rounded-full bg-white"
-                  :style="{ width: `${progressRatio * 100}%` }"
-                />
-              </div>
-            </div>
-          </div>
-          <div class="flex items-center justify-between px-5 pb-1 pt-2">
-            <button
-              type="button"
-              class="relative inline-flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden text-white"
-              :aria-label="paused ? '播放' : '暫停'"
-              @pointerup.stop="togglePlayback"
-            >
-              <Transition :name="playbackSlide">
-                <svg
-                  v-if="paused"
-                  key="play"
-                  class="h-8 w-8"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-                <svg
-                  v-else
-                  key="pause"
-                  class="h-8 w-8"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path d="M7 5h4v14H7zm6 0h4v14h-4z" />
-                </svg>
-              </Transition>
-            </button>
-            <span class="text-lg tabular-nums text-white/80">{{ formattedPlayhead }}</span>
-            <button
-              type="button"
-              class="relative inline-flex h-12 min-w-12 items-center justify-center overflow-hidden text-2xl font-bold tracking-tight text-white"
-              :aria-label="`播放速度 ${speedLabel}`"
-              @pointerdown.stop="warmReelPitch"
-              @pointerup.stop="cyclePlaybackRate"
-            >
-              <Transition :name="rateSlide">
-                <span :key="speedLabel">{{ speedLabel }}</span>
-              </Transition>
-            </button>
-            <button
-              type="button"
-              class="relative inline-flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden text-white"
-              :aria-label="muted ? '開啟聲音' : '關閉聲音'"
-              @pointerup.stop="toggleMuted"
-            >
-              <Transition :name="muteSlide">
-                <svg
-                  v-if="muted"
-                  key="muted"
-                  class="h-7 w-7"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path d="M4 9v6h4l5 4V5L8 9H4z" />
-                  <path
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    d="M16 10l5 5M21 10l-5 5"
-                  />
-                </svg>
-                <svg
-                  v-else
-                  key="sound"
-                  class="h-7 w-7"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path d="M4 9v6h4l5 4V5L8 9H4z" />
-                  <path
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    d="M16 9a4 4 0 010 6M18.5 6.5a7 7 0 010 11"
-                  />
-                </svg>
-              </Transition>
-            </button>
-            <button
-              type="button"
-              class="inline-flex h-12 w-12 shrink-0 items-center justify-center text-white"
-              aria-label="放大"
-              :aria-pressed="expanded ? 'true' : 'false'"
-              @pointerup.stop="enlarge"
-            >
-              <svg
-                class="h-7 w-7"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4"
-                />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <Transition name="reel-sheet">
-      <div
-        v-if="open && settingsOpen"
-        class="absolute inset-0 z-[90] flex items-end justify-center bg-black/45 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
-        @pointerdown.stop
-        @click.self="settingsOpen = false"
-      >
-        <section
-          class="w-full max-w-md rounded-[1.75rem] bg-white px-4 py-4 text-black shadow-lg"
-          aria-label="播放設定"
-          @click.stop
-        >
-          <p class="m-0 mb-2 text-sm font-medium text-black">播放來源</p>
-          <div class="flex rounded-full bg-black/5 p-1" role="radiogroup" aria-label="播放來源">
-            <button
-              v-for="option in FEED_SOURCE_OPTIONS"
-              :key="option.value"
-              type="button"
-              class="min-w-0 flex-1 rounded-full px-1 py-2 text-sm font-semibold transition-colors duration-200"
-              :class="
-                settingsStore.reelFeedSource === option.value
-                  ? 'bg-white text-black shadow-md'
-                  : 'text-black/70'
-              "
-              role="radio"
-              :aria-checked="settingsStore.reelFeedSource === option.value ? 'true' : 'false'"
-              @click="selectFeedSource(option.value)"
-            >
-              {{ option.label }}
-            </button>
-          </div>
-          <div class="mt-4 flex rounded-full bg-black/5 p-1" role="radiogroup" aria-label="倍速">
-            <button
-              v-for="rate in PLAYBACK_RATES"
-              :key="rate"
-              type="button"
-              class="min-w-0 flex-1 rounded-full px-1 py-2 text-sm font-semibold transition-colors duration-200"
-              :class="rateSelected(rate) ? 'bg-white text-black shadow-md' : 'text-black/70'"
-              role="radio"
-              :aria-checked="rateSelected(rate) ? 'true' : 'false'"
-              @click="setPlaybackRate(rate)"
-            >
-              {{ rate }}x
-            </button>
-          </div>
-          <p class="m-0 mb-2 mt-4 text-sm font-medium text-black">精華長度</p>
-          <div class="flex rounded-full bg-black/5 p-1" role="radiogroup" aria-label="精華長度">
-            <button
-              v-for="option in CLIP_LENGTH_OPTIONS"
-              :key="option.value"
-              type="button"
-              class="min-w-0 flex-1 rounded-full px-0.5 py-2 text-xs font-semibold transition-colors duration-200"
-              :class="
-                settingsStore.reelHighlightSeconds === option.value
-                  ? 'bg-white text-black shadow-md'
-                  : 'text-black/70'
-              "
-              role="radio"
-              :aria-checked="settingsStore.reelHighlightSeconds === option.value ? 'true' : 'false'"
-              @click="selectClipLength(option.value)"
-            >
-              {{ option.label }}
-            </button>
-          </div>
+        <div class="flex items-center gap-3">
           <button
             type="button"
-            class="mt-4 flex w-full items-center justify-between bg-transparent p-0 text-left"
-            role="switch"
-            :aria-checked="settingsStore.reelAutoAdvance ? 'true' : 'false'"
-            @click="toggleAutoAdvance"
+            class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-white transition-colors duration-200"
+            :class="scrubbing || chromeHidden ? 'pointer-events-none' : 'pointer-events-auto'"
+            aria-label="設定"
+            :aria-expanded="settingsOpen ? 'true' : 'false'"
+            @click="toggleSettings"
           >
-            <span class="inline-flex items-center gap-3 text-base font-medium text-black">
-              <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
-                />
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              自動前進
-            </span>
-            <span
-              class="relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200"
-              :class="settingsStore.reelAutoAdvance ? 'bg-[var(--accent-success)]' : 'bg-black/15'"
+            <svg
+              class="h-7 w-7"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
             >
-              <span
-                class="absolute top-0.5 h-6 w-6 rounded-full bg-white shadow-md transition-transform duration-200"
-                :class="settingsStore.reelAutoAdvance ? 'translate-x-5' : 'translate-x-0.5'"
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
               />
-            </span>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+              />
+            </svg>
           </button>
-          <p class="m-0 mb-2 mt-4 text-sm font-medium text-black">時間顯示</p>
-          <div class="flex rounded-full bg-black/5 p-1" role="radiogroup" aria-label="時間顯示">
-            <button
-              type="button"
-              class="min-w-0 flex-1 rounded-full px-1 py-2 text-sm font-semibold transition-colors duration-200"
-              :class="
-                settingsStore.reelTimeDisplay === 'elapsed'
-                  ? 'bg-white text-black shadow-md'
-                  : 'text-black/70'
-              "
-              role="radio"
-              :aria-checked="settingsStore.reelTimeDisplay === 'elapsed' ? 'true' : 'false'"
-              @click="selectTimeDisplay('elapsed')"
+          <RouterLink
+            v-if="currentItem?.avid"
+            :to="{ name: 'ResourceDetail', params: { avid: currentItem.avid } }"
+            class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-white transition-colors duration-200"
+            :class="scrubbing || chromeHidden ? 'pointer-events-none' : 'pointer-events-auto'"
+            aria-label="詳情"
+            @click="closeReel()"
+          >
+            <svg
+              class="h-7 w-7"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
             >
-              已播
-            </button>
-            <button
-              type="button"
-              class="min-w-0 flex-1 rounded-full px-1 py-2 text-sm font-semibold transition-colors duration-200"
-              :class="
-                settingsStore.reelTimeDisplay === 'remaining'
-                  ? 'bg-white text-black shadow-md'
-                  : 'text-black/70'
-              "
-              role="radio"
-              :aria-checked="settingsStore.reelTimeDisplay === 'remaining' ? 'true' : 'false'"
-              @click="selectTimeDisplay('remaining')"
-            >
-              剩餘
-            </button>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+          </RouterLink>
+        </div>
+      </header>
+
+      <div
+        ref="stageRef"
+        class="relative min-h-0 flex-1 overflow-hidden bg-black"
+        @pointerdown.capture="onPointerDown"
+      >
+        <Transition name="reel-slide">
+          <p v-if="!feedReady" key="loading" class="reel-status text-white">載入已下載影片…</p>
+          <p v-else-if="feedError" key="error" class="reel-status text-white">{{ feedError }}</p>
+          <p v-else-if="!total" key="empty" class="reel-status text-white">目前沒有已下載的影片</p>
+        </Transition>
+        <div
+          v-if="feedReady && !feedError && total"
+          ref="trackRef"
+          class="absolute inset-x-0 top-0 will-change-transform"
+          :style="trackStyle"
+        >
+          <ReelStreamVideo
+            v-for="id in poolIds"
+            v-show="open && assigned[id]"
+            :key="id"
+            :ref="(inst) => setPlayerRef(id, inst)"
+            class="reel-video absolute inset-x-0 z-[1] w-full bg-black object-contain"
+            :style="playerStyle[id]"
+            :data-reel-current="activePlayerId === id ? 'true' : undefined"
+            :data-reel-role="id"
+            preload="auto"
+            playsinline
+            :muted="!open || muted"
+            @play="onPlayerPlay(id)"
+            @pause="onPlayerPause(id)"
+            @timeupdate="onPlayerTime(id, $event)"
+            @loadedmetadata="onPlayerMetadata(id, $event)"
+          />
+          <section
+            v-for="slot in visibleSlots"
+            :key="slot.key"
+            class="relative w-full overflow-hidden"
+            :style="{ height: `${stageHeight}px` }"
+          >
+            <Transition name="reel-slide">
+              <p
+                v-if="slot.role === 'current' && !currentItem?.avid"
+                key="slot-loading"
+                class="reel-status gap-3 text-white"
+              >
+                <span>載入中…</span>
+              </p>
+            </Transition>
+          </section>
+        </div>
+        <div
+          v-if="currentItem?.avid"
+          v-show="open"
+          class="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-48 bg-gradient-to-t from-black/80 via-black/45 to-transparent transition-opacity duration-200 ease-out"
+          :class="chromeHidden ? 'opacity-0' : 'opacity-100'"
+        />
+        <div
+          v-if="currentItem?.avid"
+          v-show="open"
+          class="pointer-events-none absolute inset-0 z-30 overflow-hidden transition-opacity duration-200 ease-out"
+          :class="[
+            scrubbing || chromeHidden ? 'opacity-0' : 'opacity-100',
+            chromeHidden ? '[&_*]:!pointer-events-none' : '',
+          ]"
+        >
+          <div
+            data-reel-caption
+            class="absolute inset-0 bg-black/55 transition-opacity duration-500 ease-out"
+            :class="
+              captionExpanded ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+            "
+            @pointerup.stop="setCaptionOpen(false)"
+          />
+          <div
+            v-for="layer in captionLayers"
+            :key="layer.key"
+            class="reel-caption-layer"
+            :style="{
+              transform: `translate3d(0, ${layer.offset}, 0)`,
+              transition: animating ? 'transform 280ms ease' : 'none',
+            }"
+            :aria-hidden="layer.hidden ? 'true' : 'false'"
+          >
+            <div class="flex items-end gap-3">
+              <div class="min-w-0 flex-1">
+                <button
+                  v-if="layer.actors.length"
+                  type="button"
+                  data-reel-caption
+                  class="pointer-events-auto mb-2 flex w-full items-center gap-2.5 bg-transparent p-0 text-left text-white"
+                  :class="layer.flow ? '' : 'pointer-events-none'"
+                  :aria-label="layer.actorLabel"
+                  @pointerdown.stop
+                  @pointerup.stop="layer.flow && openReelActor(layer.actors[0])"
+                  @click.stop
+                >
+                  <span class="flex shrink-0 items-center">
+                    <span
+                      v-for="(actor, actorIndex) in layer.actors"
+                      :key="actor.id"
+                      class="relative h-10 w-10 overflow-hidden rounded-full bg-white/15 ring-2 ring-black"
+                      :class="actorIndex ? '-ml-3' : ''"
+                      :style="{ zIndex: layer.actors.length - actorIndex }"
+                    >
+                      <img
+                        v-if="actor.avatarUrl"
+                        :src="actor.avatarUrl"
+                        alt=""
+                        class="h-full w-full object-cover"
+                        @error="markActorAvatarBroken(actor)"
+                      />
+                      <span
+                        v-else
+                        class="flex h-full w-full items-center justify-center text-sm font-semibold text-white"
+                      >
+                        {{ actor.initial }}
+                      </span>
+                    </span>
+                  </span>
+                  <span class="min-w-0 truncate text-sm font-semibold">{{ layer.actorLabel }}</span>
+                </button>
+                <div
+                  class="reel-caption-reveal"
+                  :style="
+                    layer.flow && captionMaxHeight
+                      ? {
+                          height: captionMaxHeight,
+                          transition: captionTransition ? undefined : 'none',
+                        }
+                      : undefined
+                  "
+                  :ref="(el) => layer.flow && setCaptionNode(el)"
+                >
+                  <button
+                    type="button"
+                    data-reel-caption
+                    class="reel-caption pointer-events-auto m-0 w-full touch-manipulation bg-transparent p-0 text-left text-base font-semibold text-white"
+                    :aria-expanded="layer.flow ? (captionExpanded ? 'true' : 'false') : undefined"
+                    :aria-label="layer.flow && captionExpanded ? '收合標題' : '展開標題'"
+                    @pointerdown.stop
+                    @pointerup.stop="onCaptionPointerUp($event, layer.flow)"
+                    @click.stop
+                  >
+                    {{ layer.title }}
+                  </button>
+                </div>
+              </div>
+              <button
+                v-if="layer.flow"
+                type="button"
+                class="reel-bookmark pointer-events-auto inline-flex h-12 w-12 shrink-0 items-center justify-center"
+                :class="[
+                  currentFavorite ? 'text-[var(--reel-like)]' : 'text-white',
+                  { 'is-pressed': likePressed, 'is-pop': likePop },
+                ]"
+                :aria-label="currentFavorite ? '取消喜愛' : '標為喜愛'"
+                :aria-pressed="currentFavorite ? 'true' : 'false'"
+                :aria-disabled="favoriteSaving ? 'true' : 'false'"
+                @pointerdown.stop="onLikePointerDown"
+                @pointerup.stop="onLikePointerUp"
+                @pointerleave="onLikePointerCancel"
+                @pointercancel.stop="onLikePointerCancel"
+                @click.stop
+                @contextmenu.prevent
+              >
+                <svg
+                  class="reel-bookmark-icon h-7 w-7"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  @animationend="likePop = false"
+                >
+                  <path
+                    stroke="currentColor"
+                    :fill="currentFavorite ? 'currentColor' : 'none'"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                  />
+                </svg>
+              </button>
+              <span v-else class="inline-block h-12 w-12 shrink-0" aria-hidden="true" />
+              <button
+                v-if="layer.flow"
+                type="button"
+                class="reel-bookmark pointer-events-auto inline-flex h-12 w-12 shrink-0 items-center justify-center"
+                :class="[
+                  clipSaved ? 'text-[var(--reel-save)]' : 'text-white',
+                  { 'is-pressed': bookmarkPressed, 'is-pop': bookmarkPop },
+                ]"
+                :aria-label="clipSaved ? '已收藏這段精華' : '加入默認收藏'"
+                :aria-pressed="clipSaved ? 'true' : 'false'"
+                :aria-disabled="bookmarkSaving ? 'true' : 'false'"
+                @pointerdown.stop="onBookmarkPointerDown"
+                @pointermove.stop="onBookmarkPointerMove"
+                @pointerup.stop="onBookmarkPointerUp"
+                @pointercancel.stop="onBookmarkPointerCancel"
+                @click.stop="onBookmarkClick"
+                @contextmenu.prevent
+              >
+                <svg
+                  class="reel-bookmark-icon h-7 w-7"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  @animationend="bookmarkPop = false"
+                >
+                  <path
+                    stroke="currentColor"
+                    :fill="clipSaved ? 'currentColor' : 'none'"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
+                  />
+                </svg>
+              </button>
+              <span v-else class="inline-block h-12 w-12 shrink-0" aria-hidden="true" />
+            </div>
           </div>
-        </section>
+        </div>
+        <div
+          v-if="currentItem?.avid"
+          v-show="open"
+          class="reel-chrome pointer-events-none absolute inset-x-0 bottom-0 z-40 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-white transition-opacity duration-200 ease-out"
+          :class="chromeHidden ? 'opacity-0' : 'opacity-100'"
+        >
+          <div
+            data-reel-transport
+            :class="chromeHidden ? 'pointer-events-none' : 'pointer-events-auto'"
+            @pointerdown.stop
+          >
+            <div class="relative">
+              <p
+                class="pointer-events-none absolute inset-x-4 bottom-full mb-3 text-center text-2xl font-semibold tabular-nums text-white transition-opacity duration-300 ease-out"
+                :class="scrubbing ? 'opacity-100' : 'opacity-0'"
+                :aria-hidden="scrubbing ? 'false' : 'true'"
+              >
+                {{ formattedScrubCurrent }} / {{ formattedScrubDuration }}
+              </p>
+              <div
+                class="relative h-7 cursor-pointer touch-none"
+                role="slider"
+                aria-label="播放進度"
+                :aria-valuemin="0"
+                :aria-valuemax="Math.floor(clipWindow.length)"
+                :aria-valuenow="Math.floor(Math.max(0, currentSeconds - clipWindow.start))"
+                tabindex="0"
+                @pointerdown="onScrubPointerDown"
+              >
+                <div
+                  class="absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-full bg-white/35 transition-all duration-200"
+                  :class="scrubbing ? 'h-2' : 'h-0.5'"
+                >
+                  <span
+                    class="absolute inset-y-0 left-0 rounded-full bg-white"
+                    :style="{ width: `${progressRatio * 100}%` }"
+                  />
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between px-5 pb-1 pt-2">
+              <button
+                type="button"
+                class="relative inline-flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden text-white"
+                :aria-label="paused ? '播放' : '暫停'"
+                @pointerup.stop="togglePlayback"
+              >
+                <Transition :name="playbackSlide">
+                  <svg
+                    v-if="paused"
+                    key="play"
+                    class="h-8 w-8"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                  <svg
+                    v-else
+                    key="pause"
+                    class="h-8 w-8"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path d="M7 5h4v14H7zm6 0h4v14h-4z" />
+                  </svg>
+                </Transition>
+              </button>
+              <span class="text-lg tabular-nums text-white/80">{{ formattedPlayhead }}</span>
+              <button
+                type="button"
+                class="relative inline-flex h-12 min-w-12 items-center justify-center overflow-hidden text-2xl font-bold tracking-tight text-white"
+                :aria-label="`播放速度 ${speedLabel}`"
+                @pointerdown.stop="warmReelPitch"
+                @pointerup.stop="cyclePlaybackRate"
+              >
+                <Transition :name="rateSlide">
+                  <span :key="speedLabel">{{ speedLabel }}</span>
+                </Transition>
+              </button>
+              <button
+                type="button"
+                class="relative inline-flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden text-white"
+                :aria-label="muted ? '開啟聲音' : '關閉聲音'"
+                @pointerup.stop="toggleMuted"
+              >
+                <Transition :name="muteSlide">
+                  <svg
+                    v-if="muted"
+                    key="muted"
+                    class="h-7 w-7"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 9v6h4l5 4V5L8 9H4z" />
+                    <path
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      d="M16 10l5 5M21 10l-5 5"
+                    />
+                  </svg>
+                  <svg
+                    v-else
+                    key="sound"
+                    class="h-7 w-7"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 9v6h4l5 4V5L8 9H4z" />
+                    <path
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      d="M16 9a4 4 0 010 6M18.5 6.5a7 7 0 010 11"
+                    />
+                  </svg>
+                </Transition>
+              </button>
+              <button
+                type="button"
+                class="inline-flex h-12 w-12 shrink-0 items-center justify-center text-white"
+                aria-label="放大"
+                :aria-pressed="expanded ? 'true' : 'false'"
+                @pointerup.stop="enlarge"
+              >
+                <svg
+                  class="h-7 w-7"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
-    </Transition>
-    <ReelClipCollectionSheet
-      :open="collectionSheetOpen"
-      :avid="currentItem?.avid || ''"
-      :clip-start="savedClip?.clipStart ?? 0"
-      :clip-end="savedClip?.clipEnd ?? 0"
-      @close="collectionSheetOpen = false"
-      @membership="onClipMembership"
-    />
+      <Transition name="reel-sheet">
+        <div
+          v-if="open && settingsOpen"
+          class="absolute inset-0 z-[90] flex items-end justify-center bg-black/45 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+          @pointerdown.stop
+          @click.self="settingsOpen = false"
+        >
+          <section
+            class="w-full max-w-md rounded-[1.75rem] bg-white px-4 py-4 text-black shadow-lg"
+            aria-label="播放設定"
+            @click.stop
+          >
+            <p class="m-0 mb-2 text-sm font-medium text-black">播放來源</p>
+            <div class="flex rounded-full bg-black/5 p-1" role="radiogroup" aria-label="播放來源">
+              <button
+                v-for="option in FEED_SOURCE_OPTIONS"
+                :key="option.value"
+                type="button"
+                class="min-w-0 flex-1 rounded-full px-1 py-2 text-sm font-semibold transition-colors duration-200"
+                :class="
+                  settingsStore.reelFeedSource === option.value
+                    ? 'bg-white text-black shadow-md'
+                    : 'text-black/70'
+                "
+                role="radio"
+                :aria-checked="settingsStore.reelFeedSource === option.value ? 'true' : 'false'"
+                @click="selectFeedSource(option.value)"
+              >
+                {{ option.label }}
+              </button>
+            </div>
+            <div class="mt-4 flex rounded-full bg-black/5 p-1" role="radiogroup" aria-label="倍速">
+              <button
+                v-for="rate in PLAYBACK_RATES"
+                :key="rate"
+                type="button"
+                class="min-w-0 flex-1 rounded-full px-1 py-2 text-sm font-semibold transition-colors duration-200"
+                :class="rateSelected(rate) ? 'bg-white text-black shadow-md' : 'text-black/70'"
+                role="radio"
+                :aria-checked="rateSelected(rate) ? 'true' : 'false'"
+                @click="setPlaybackRate(rate)"
+              >
+                {{ rate }}x
+              </button>
+            </div>
+            <p class="m-0 mb-2 mt-4 text-sm font-medium text-black">精華長度</p>
+            <div class="flex rounded-full bg-black/5 p-1" role="radiogroup" aria-label="精華長度">
+              <button
+                v-for="option in CLIP_LENGTH_OPTIONS"
+                :key="option.value"
+                type="button"
+                class="min-w-0 flex-1 rounded-full px-0.5 py-2 text-xs font-semibold transition-colors duration-200"
+                :class="
+                  settingsStore.reelHighlightSeconds === option.value
+                    ? 'bg-white text-black shadow-md'
+                    : 'text-black/70'
+                "
+                role="radio"
+                :aria-checked="
+                  settingsStore.reelHighlightSeconds === option.value ? 'true' : 'false'
+                "
+                @click="selectClipLength(option.value)"
+              >
+                {{ option.label }}
+              </button>
+            </div>
+            <button
+              type="button"
+              class="mt-4 flex w-full items-center justify-between bg-transparent p-0 text-left"
+              role="switch"
+              :aria-checked="settingsStore.reelAutoAdvance ? 'true' : 'false'"
+              @click="toggleAutoAdvance"
+            >
+              <span class="inline-flex items-center gap-3 text-base font-medium text-black">
+                <svg
+                  class="h-6 w-6"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+                自動前進
+              </span>
+              <span
+                class="relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200"
+                :class="
+                  settingsStore.reelAutoAdvance ? 'bg-[var(--accent-success)]' : 'bg-black/15'
+                "
+              >
+                <span
+                  class="absolute top-0.5 h-6 w-6 rounded-full bg-white shadow-md transition-transform duration-200"
+                  :class="settingsStore.reelAutoAdvance ? 'translate-x-5' : 'translate-x-0.5'"
+                />
+              </span>
+            </button>
+            <p class="m-0 mb-2 mt-4 text-sm font-medium text-black">時間顯示</p>
+            <div class="flex rounded-full bg-black/5 p-1" role="radiogroup" aria-label="時間顯示">
+              <button
+                type="button"
+                class="min-w-0 flex-1 rounded-full px-1 py-2 text-sm font-semibold transition-colors duration-200"
+                :class="
+                  settingsStore.reelTimeDisplay === 'elapsed'
+                    ? 'bg-white text-black shadow-md'
+                    : 'text-black/70'
+                "
+                role="radio"
+                :aria-checked="settingsStore.reelTimeDisplay === 'elapsed' ? 'true' : 'false'"
+                @click="selectTimeDisplay('elapsed')"
+              >
+                已播
+              </button>
+              <button
+                type="button"
+                class="min-w-0 flex-1 rounded-full px-1 py-2 text-sm font-semibold transition-colors duration-200"
+                :class="
+                  settingsStore.reelTimeDisplay === 'remaining'
+                    ? 'bg-white text-black shadow-md'
+                    : 'text-black/70'
+                "
+                role="radio"
+                :aria-checked="settingsStore.reelTimeDisplay === 'remaining' ? 'true' : 'false'"
+                @click="selectTimeDisplay('remaining')"
+              >
+                剩餘
+              </button>
+            </div>
+          </section>
+        </div>
+      </Transition>
+      <ReelClipCollectionSheet
+        :open="collectionSheetOpen"
+        :avid="currentItem?.avid || ''"
+        :clip-start="savedClip?.clipStart ?? 0"
+        :clip-end="savedClip?.clipEnd ?? 0"
+        @close="collectionSheetOpen = false"
+        @membership="onClipMembership"
+      />
     </div>
   </div>
 </template>

@@ -130,7 +130,12 @@ export class ApiBridge {
     const abort = () => controller.abort()
     signal?.addEventListener('abort', abort, { once: true })
     if (signal?.aborted) controller.abort()
-    const timer = setTimeout(abort, Math.min(Math.max(input.timeout || 30000, 1), 180000))
+    const rawTimeout = Number(input.timeout)
+    const timeoutMs =
+      Number.isFinite(rawTimeout) && rawTimeout > 0
+        ? Math.min(Math.max(rawTimeout, 1), 180000)
+        : 30000
+    const timer = setTimeout(abort, timeoutMs)
     jar.active.add(controller)
     let streaming = false
     const cleanup = () => {
@@ -161,10 +166,12 @@ export class ApiBridge {
       // Tabs/iframes belonging to the same device share its login; never another device's.
       const cookieState = jar.cookieState || jar
       if (!cookieState.boot) {
+        const bootController = new AbortController()
+        const bootTimer = setTimeout(() => bootController.abort(), 15000)
         cookieState.boot = this.fetcher(this.backend + '/nassav/api/auth/session', {
           headers: headers(),
           redirect: 'error',
-          signal: controller.signal,
+          signal: bootController.signal,
         })
           .then(async (response) => {
             remember(response)
@@ -173,6 +180,9 @@ export class ApiBridge {
           .catch((error) => {
             cookieState.boot = null
             throw error
+          })
+          .finally(() => {
+            clearTimeout(bootTimer)
           })
       }
       await cookieState.boot

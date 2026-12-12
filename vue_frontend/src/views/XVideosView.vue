@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import CustomSelect from '../components/CustomSelect.vue'
 import ResourcePagination from '../components/ResourcePagination.vue'
@@ -154,6 +154,10 @@ function onSearchInput() {
     reload()
   }, 300)
 }
+
+onBeforeUnmount(() => {
+  clearTimeout(searchTimer)
+})
 
 function onFilterChange() {
   page.value = 1

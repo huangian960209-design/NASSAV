@@ -150,7 +150,7 @@
 import GenreGroupCard from '../components/GenreGroupCard.vue'
 import CustomSelect from '../components/CustomSelect.vue'
 import { useGenreGroupsStore } from '../stores/genreGroups'
-import { onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 export default {
@@ -234,6 +234,10 @@ export default {
         page.value = 1
         loadPage(1)
       }, 300)
+    })
+
+    onBeforeUnmount(() => {
+      if (_searchTimer) clearTimeout(_searchTimer)
     })
 
     onMounted(() => {
