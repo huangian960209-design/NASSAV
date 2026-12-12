@@ -1,29 +1,127 @@
-# NASSAV - 自託管多媒體與 AV 資源管理系統
+# NASSAV — 自託管多媒體與 AV 資源管理系統
 
-基於 Django、Celery、Vue 3 與 Electron 的自託管多媒體資源管理系統，由 [HACHI_tw](https://github.com/huangian960209-design/NASSAV) 獨立維護與持續開發。
+基於 **Django、Celery、Vue 3、Electron 與 WebRTC** 打造的個人自託管多媒體工作台，由 [HACHI_tw](https://github.com/huangian960209-design/NASSAV) 獨立維護與持續開發。
 
-本專案最初基於開源專案 [Satoing/NASSAV](https://github.com/Satoing/NASSAV) 與 [Florenz0707/NASSAV](https://github.com/Florenz0707/NASSAV) 延伸開發，現已擴展為涵蓋 Web、Windows 桌面端、本機 AI 字幕、觀看洞察、X 影片庫、照片庫與遠端存取的完整個人媒體工作台。
+本專案最初基於開源專案 [Satoing/NASSAV](https://github.com/Satoing/NASSAV) 與 [Florenz0707/NASSAV](https://github.com/Florenz0707/NASSAV) 延伸演進，現已擴展為結合 **Web / Windows 免 Docker 桌面版、多源刮削與非同步下載、本機 AI 字幕、觀看洞察、X 影片庫、照片庫、WebRTC 遠端存取與 MCP 介面** 的完整自託管媒體系統。
 
-## 核心能力
+---
 
-- **資源管理與刮削**：多來源資源獲取、元資料刮削（含 Byparr 瀏覽器抓取層）、非同步 M3U8 下載、Ollama 標題翻譯、演員／分類／廠商／系列聚合與收藏清單。
-- **本機 AI 字幕**：Whisper 語音辨識（支援 CUDA 與斷點恢復）、本機翻譯管線、智慧分段、人物詞庫與字幕管理中心。
-- **播放與觀看洞察**：劇院／四格／短片流播放、觀看進度同步、時間戳筆記、片段熱度統計與年度回顧。
-- **擴充媒體與遠端存取**：本機 X（Twitter）影片庫掃描與側車資訊、照片庫、首頁資訊流、PWA、Electron Windows 桌面端、遠端存取服務與唯讀 MCP 介面。
-- **非同步任務與安全邊界**：三個 Celery 佇列分別處理預設任務、刮削與下載，透過 WebSocket 推送即時狀態；單一使用者 Django Session 保護業務 API 與 WebSocket（搭配 Cookie 與 CSRF 校驗）。
+## 核心功能與目前進度
 
-## 功能與入口
+### 1. 資源管理、多源刮削與非同步下載
 
-開發檢查透過 `scripts/run-check.mjs` 调用固定命令，支持 Windows 和 POSIX，
-无需 WSL Bash。先安装项目依赖；`pre-commit run -a` 会检查后端编译、前端构建、
-测试与全站 ESLint。检查过程不会自动安装依赖或修改前端代码。
+- **多來源取得與刮削**：支援 AVID 單筆／批次新增、多來源適配（MissAV、Jable 等）、JavBus 封面與演員頭像抓取、細粒度重新整理（獨立控制 m3u8、元資料、翻譯）。
+- **瀏覽器抓取層（Byparr）**：整合固定版本的 Byparr 3.0.4 處理雲端防護頁面，支援逐來源設定抓取順序（MissAV 預設瀏覽器優先、Jable 預設直連優先）與 Cookie 管理。
+- **非同步任務與即時通知**：三個獨立 Celery 佇列（`default`、`scrape`、`download`）加上單一 Beat 排程器；透過 Django Channels WebSocket 即時推送刮削與下載進度，並具斷線重連與輪詢補償。
+- **多維度分類與整理**：支援依演員（含自填中英文名、生日／身材資料、頭像裁切）、分類、發行商、系列、自訂地區、星級評分（1–4 星）、時間戳筆記、觀看／收藏狀態與自訂收藏清單（含精華片段起訖秒數）管理。
+- **AI 標題翻譯**：整合本機 Ollama 將日文標題翻譯為中文並自動清洗格式。
+- **儲存與維護**：支援多儲存位置管理、容量統計（含硬連結去重工具 `scripts/disk_usage.py`）、FFprobe 媒體探測、定時備份與還原命令。
 
-- [前端頁面與本地開發](vue_frontend/README.md) · [後端本地開發](django_backend/README.md) · [後端介面](django_backend/doc/interface.md) · [資料庫說明](django_backend/doc/database.md)
-- [Windows 桌面版](docs/desktop-windows.md) · [本機 AI 字幕](django_backend/doc/subtitles.md) · [遠端存取](docs/remote-access.md) · [開發索引](docs/ai/README.md)
+### 2. 播放體驗與觀看洞察
 
-## 快速开始
+- **高效能本機串流**：支援 HTTP Range 定位、預讀（Lookahead）、觀看進度同步與時間軸標記列。
+- **多元播放介面**：提供標準播放、劇院模式、四格同步劇院、已下載短片流（Reel）、播放牆與篩選輪盤、本機收藏播放佇列與卡片懸停預覽。
+- **觀看洞察與年度回顧**：記錄播放事件、觀看會話、片段熱度、每日統計、定期／年度回顧報告與成就紀錄。
+- **個人化推薦與隨機挑選**：內建多策略推薦引擎（本地高頻偏好召回、外部搜尋頁面快取、封面代理快取、推薦回饋與 AVID 封鎖清單），並提供隨機挑選功能。
 
-默认 Compose 使用 SQLite，包含前端网关、API、Redis、Byparr 和三个 worker。首次部署按[全栈 Compose 部署说明](django_backend/doc/compose-deployment.md)准备 `.env`、配置文件和数据目录，然后从仓库根目录运行：
+### 3. 本機 AI 字幕系統（Windows 本機引擎）
+
+- **語音辨識（ASR）**：整合 Whisper 辨識引擎，支援 CUDA GPU 加速與資源鎖定、零長度片段相容、局部時間戳重試、視窗快取與中斷斷點恢復（Checkpoints）。
+- **本機翻譯與快取**：支援預設本機翻譯與 Ollama `hy-mt3` 上下文翻譯（日譯繁中），附帶 SQLite 階段快取（`draft` / `refine` / `final`）與品質驗證。
+- **智慧分段與字幕管理中心**：提供智慧分段、後製與版本還原、標點換行排版、UTF-8 SRT 手動匯入／語言切換，以及人物詞庫（搜尋、篩選、合併、排除與角色字幕著色）。
+
+### 4. 擴充媒體庫、桌面端與遠端存取
+
+- **Windows 免 Docker 桌面版（`desktop/`）**：基於 Electron 封裝的獨立安裝包，內建 Redis、Byparr、Django API、三個 Celery Worker、FFmpeg、N_m3u8DL-RE 與新版側邊欄 Vue UI，免安裝 Docker 即可本機啟動。
+- **首頁資訊流與照片庫**：新版側邊欄整合寬版首頁資訊流（最近加入、精選、繼續觀看），並提供獨立照片庫（`/photos`、收藏、相簿、最近檢視）。
+- **X（Twitter）影片庫與瀏覽器擴充功能**：支援本機 X 影片掃描、側車 HTML 解析、創作者／標籤分類與自適應橫直式詳情頁；倉庫內附 Media Harvest 擴充功能原始碼（`TwitterMediaHarvest/`）。
+- **WebRTC P2P 遠端存取（`remote-access/`）**：免公網暴露本機後端即可透過手機／平板連線存取，採用 P-256 簽章驗證、Cloudflare Worker + Durable Object 信令、Service Worker 2 MiB 分段媒體代理，並在系統設定提供八步設定精靈。
+- **跨裝置與 AI 整合**：支援響應式手機／平板介面、PWA 安裝，以及可選的唯讀 MCP 伺服器（供 AI 助理查詢本地片庫與觀看紀錄）。
+
+### 目前實作與驗收狀態
+
+| 項目 | 目前狀態 | 說明與參考文件 |
+| --- | --- | --- |
+| Web 核心管理／刮削／下載／推薦 | 已完成 | 單一使用者 Session + CSRF + WebSocket 保護，詳見 [專案品質與邊界](docs/project-quality.md) |
+| Windows 免 Docker 桌面版（Electron） | 已可用 | 內嵌完整執行期與啟動管理，詳見 [Windows 桌面版說明](docs/desktop-windows.md) |
+| 本機 AI 字幕（辨識／翻譯／詞庫） | 已可用（Windows） | 支援 CUDA、斷點恢復與人物著色，詳見 [本機 AI 字幕](django_backend/doc/subtitles.md) |
+| 觀看洞察、首頁資訊流、照片庫、X 影片庫 | 已可用 | 已整合至新版桌面側邊欄宿主，詳見 [UI 定位索引](docs/ai/UI_MAP.md) |
+| WebRTC 遠端存取 | 本機可驗證 | 正式公網部署與行動端驗收持續進行，詳見 [遠端存取說明](docs/remote-access.md) |
+| PostgreSQL 資料庫切換 | 開發庫已匯入 | 預設仍為 SQLite；業務回歸與正式切換待完成，見 [遷移計畫](django_backend/doc/postgresql-migration-plan.md) |
+| Byparr 正式環境驗收 | 本機已切換 | P4/P5 正式壓力與回滾演練待完成，見 [驗收紀錄](django_backend/doc/byparr-rollout-validation.md) |
+
+---
+
+## 介面與主要頁面
+
+新版前端（預設 `pnpm run dev/build/preview`）採用側邊欄導覽宿主，整合以下核心介面：
+
+| 頁面／模組 | 主要功能 | 對應文件／入口 |
+| --- | --- | --- |
+| **首頁資訊流**（`/`） | 最近加入、精選推薦、繼續觀看與快速操作卡片 | [首頁資訊流](docs/home-feed.md) |
+| **資源庫與分類視圖**（`/resources`、`/resources/actors`、`/resources/genres`） | 進階搜尋、狀態與評分篩選、批次下載／整理／刪除、演員／分類／廠商／系列／收藏清單聚合 | [前端說明](vue_frontend/README.md) |
+| **資源詳情與字幕中心**（`/resource/:avid`） | 內建播放器、進度同步、時間戳筆記、劇院模式、AI 字幕生成／匯入／人物詞庫著色 | [字幕管理中心](docs/subtitle-center.md) |
+| **觀看洞察**（`/insights`） | 觀看時數趨勢、片段熱度分布、年度回顧與成就統計 | [觀看洞察設計](django_backend/doc/video-insights.md) |
+| **X 影片庫與照片庫**（`/x/:videoId`、`/photos`） | 本機 X 影片掃描與自適應詳情頁、獨立照片相簿與收藏檢視 | [照片庫](docs/photo-library.md) |
+| **推薦與下載管理**（`/recommendations`、`/downloads`、`/add`） | 多策略個人化推薦、外部結果刷新、批次新增與即時任務佇列 | [推薦系統](django_backend/doc/recommendation.md) |
+| **系統設定與遠端存取**（`/settings`） | 外觀與字型、Cookie 管理、多儲存路徑、遠端存取八步精靈與裝置管理 | [遠端存取 UI](docs/remote-access-ui.md) |
+
+### 介面預覽
+
+> 以下為 Web 端基礎頁面預覽（新版桌面側邊欄、首頁資訊流、觀看洞察、字幕管理中心與照片庫介面持續迭代中）。
+
+| 首頁總覽 | 資源庫列表 |
+| --- | --- |
+| ![首頁總覽](vue_frontend/public/preview/home.png) | ![資源庫列表](vue_frontend/public/preview/resource.png) |
+
+| 資源詳情頁 | 演員聚合視圖 |
+| --- | --- |
+| ![資源詳情頁](vue_frontend/public/preview/resourceDetail.png) | ![演員聚合視圖](vue_frontend/public/preview/actors.png) |
+
+| 新增資源 | 下載管理 |
+| --- | --- |
+| ![新增資源](vue_frontend/public/preview/addResource.png) | ![下載管理](vue_frontend/public/preview/downloads.png) |
+
+---
+
+## 系統架構與專案結構
+
+```text
+NASSAV/
+├── django_backend/          # Django + DRF + Channels + Celery 後端、AI 字幕引擎、X 影片庫與 MCP 服務
+├── vue_frontend/            # Vue 3 + Vite + Pinia + Tailwind 前端與新版側邊欄增量模組（insights/home-feed/photo-library）
+├── desktop/                 # Electron Windows 桌面應用（內嵌執行期管理、HTTP/WS Gateway 與安裝包腳本）
+├── remote-access/           # WebRTC P2P 遠端存取 Agent、Cloudflare Worker 信令與桌面整合
+├── TwitterMediaHarvest/     # X（Twitter）媒體下載瀏覽器擴充功能原始碼（MPL-2.0）
+├── scripts/                 # 本機啟動（dev-local.ps1）、全倉檢查（run-check.mjs）、容量統計與擴充功能打包腳本
+├── docs/                    # 系統設計、桌面版、遠端存取、字幕中心、照片庫與跨 Agent AI 開發索引（docs/ai/）
+├── compose.yaml             # 預設全棧 Docker Compose（SQLite + Redis + Byparr + 三個 Celery Worker + Nginx）
+├── compose.postgres.yaml    # 外部 PostgreSQL 覆蓋設定
+└── compose.gpu.yaml         # GPU / Ollama 覆蓋設定
+```
+
+### 技術棧一覽
+
+- **後端**：Python `>=3.12`（`uv`）、Django、Django REST Framework、Channels（Daphne / Uvicorn）、Celery + Redis、`curl-cffi`、Byparr 3.0.4、`drf-spectacular`、SQLite（預設）／PostgreSQL（可選 `psycopg`）。
+- **前端**：Vue 3、Vite 5、Pinia、Vue Router、Axios、Tailwind CSS v4（`pnpm`）。
+- **桌面與遠端**：Electron 38 + TypeScript、Node.js `>=22` + `ws`、Cloudflare Workers + Durable Objects。
+- **安全與存取邊界**：單一使用者 Django Session 驗證業務 API 與 WebSocket，寫入請求強制校驗 CSRF，WebSocket 校驗 Origin；本機與桌面版不可與 Compose 同時寫入同一份 SQLite。
+
+---
+
+## 快速開始
+
+### 方式一：Windows 免 Docker 桌面版（推薦一般本機使用）
+
+直接透過 `desktop/` 建置或執行安裝包（`NASSAV-Setup-0.2.0.exe`），內建所有必要服務，無需安裝 Docker Desktop：
+
+1. 啟動 NASSAV，選擇影片儲存目錄並設定管理員密碼（管理員帳號預設 `nassav`）。
+2. 等待啟動畫面完成資料庫遷移與內建服務健康檢查。
+3. 登入後即可開始使用。完整建置、同步與除錯步驟見 [Windows 桌面版說明](docs/desktop-windows.md)。
+
+### 方式二：Docker Compose 全棧部署
+
+預設 Compose 使用 SQLite，包含前端 Nginx 閘道、API、Redis、Byparr 與三個獨立 Worker。首次部署請先依 [Compose 部署說明](django_backend/doc/compose-deployment.md) 準備 `.env`、設定檔與資料目錄，再於倉庫根目錄執行：
 
 ```bash
 docker compose config --quiet
@@ -31,382 +129,70 @@ docker compose up -d --build
 docker compose exec api python manage.py createsuperuser --username nassav
 ```
 
-账号密码由 `createsuperuser` 的交互提示设置。若修改 `NASSAV_OPERATOR_USERNAME`，用户名须与其一致。默认页面仅监听 `127.0.0.1:9780`；远程访问需同源 HTTPS 反向代理，并按部署说明配置 Host、CSRF 和安全 Cookie。Beat 在 `scheduler` profile 中启用且全系统只运行一个实例。
+- 預設僅監聽 `127.0.0.1:9780`；遠端存取建議透過同源 HTTPS 反向代理，並依部署說明設定可信 Host、CSRF 與安全 Cookie。
+- Beat 排程器於 `scheduler` profile 中啟用，全系統僅執行單一實例。
+- 外部 PostgreSQL 模式需搭配密碼 secret 與 `compose.postgres.yaml`，詳見 [外部 PostgreSQL 設定](django_backend/doc/compose-deployment.md#外部-postgresql可选)。
 
-PostgreSQL 模式连接外部数据库，需密码 secret 和 `compose.postgres.yaml` 覆盖文件；具体命令与回滚步骤见[部署说明](django_backend/doc/compose-deployment.md#外部-postgresql可选)。**开发库的数据已导入，业务回归、备份恢复验收及正式切换尚未完成**。默认 Compose 仍使用 SQLite；不要仅修改 `.env` 的 `DB_ENGINE` 来切换。迁移进度见[独立迁移计划](django_backend/doc/postgresql-migration-plan.md)，其中早期基线描述应按记录日期理解。
+### 方式三：本機開發與驗證
 
-本机开发分别参照[后端说明](django_backend/README.md#快速开始)和[前端说明](vue_frontend/README.md#本地开发)；Vite 开发页的 API 和 WebSocket 使用同源代理。启动检查、代理路由和数据目录的细节统一记录在[配置契约](django_backend/doc/configuration-contract.md)、[代理路由](django_backend/doc/proxy-routing.md)和[Compose 部署说明](django_backend/doc/compose-deployment.md)。
+- **Windows 一鍵本機啟動**：於倉庫根目錄執行 `.\scripts\dev-local.ps1`（參數與注意事項見 [Windows 本機開發指南](docs/local-dev-windows.md)）。
+- **分別啟動前後端**：參照 [後端本地開發](django_backend/README.md)（`uv`）與 [前端本地開發](vue_frontend/README.md)（`pnpm`），Vite 開發伺服器預設透過同源代理轉發 `/nassav/api/` 與 `/nassav/ws/`。
+- **程式碼品質與測試**：
+  - 根目錄：`pre-commit run -a`（透過 `scripts/run-check.mjs` 呼叫後端編譯、前端建置、前端 JS 測試與 ESLint）
+  - 後端：`cd django_backend && uv run pytest tests/ -v`
+  - 前端：`cd vue_frontend && pnpm run check`
+  - 桌面端：`cd desktop && corepack pnpm run check`
+  - 遠端存取：`cd remote-access && pnpm run test`
+  - 完整指令索引見 [驗證與除錯指令](docs/ai/COMMANDS.md)。
 
-## 文档导航
+---
 
-- [接口与权限](django_backend/doc/interface.md)、[推荐系统](django_backend/doc/recommendation.md)、[数据库与备份](django_backend/doc/database.md)
-- [项目质量与运行边界](docs/project-quality.md)、[业务模块边界](django_backend/doc/p5-domain-boundaries.md)
-- [前端页面预览](vue_frontend/README.md)、[前端检查命令](vue_frontend/README.md#异步资源任务反馈)
+## 文件導覽
 
-## 版本更新
+- **核心技術文件**：[後端介面](django_backend/doc/interface.md) · [資料庫與備份](django_backend/doc/database.md) · [設定契約](django_backend/doc/configuration-contract.md) · [代理路由](django_backend/doc/proxy-routing.md) · [業務模組邊界](django_backend/doc/p5-domain-boundaries.md) · [專案品質與邊界](docs/project-quality.md)
+- **功能專題文件**：[推薦系統](django_backend/doc/recommendation.md) · [本機 AI 字幕](django_backend/doc/subtitles.md) · [字幕管理中心](docs/subtitle-center.md) · [觀看洞察](django_backend/doc/video-insights.md) · [首頁資訊流](docs/home-feed.md) · [照片庫](docs/photo-library.md) · [MCP 串接](django_backend/doc/mcp-connector.md)
+- **桌面、行動與遠端**：[Windows 桌面版](docs/desktop-windows.md) · [新版桌面洞察整合](docs/desktop-insights.md) · [遠端存取架構](docs/remote-access.md) · [遠端存取使用指南](docs/remote-access-user-guide.md) · [PWA 部署](docs/pwa.md) · [擴充功能打包](docs/media-harvest-download.md)
+- **AI 協作與開發索引**：[倉庫開發規範（AGENTS.md）](AGENTS.md) · [AI 開發索引入口](docs/ai/README.md) · [專案進度與已知風險](docs/ai/PROJECT_STATUS.md)
+
+---
+
+## 版本演進紀錄
+
+### v3.0-dev（目前主線開發中）
+
+- **獨立開源專案化**：建立獨立 GitHub 倉庫（`huangian960209-design/NASSAV`），補齊 MIT 授權條款與繁體中文專案文件。
+- **Windows 免 Docker 桌面版**：新增 Electron 桌面應用程式，內建 Redis、Byparr、Django、三個 Celery Worker、FFmpeg 與下載器。
+- **本機 AI 字幕管線**：新增 Whisper 語音辨識（CUDA、局部重試與斷點恢復）、`hy-mt3` 上下文翻譯、智慧分段、後製還原、人物詞庫與字幕管理中心 UI。
+- **觀看洞察與播放升級**：新增觀看事件／會話／片段熱度／年度回顧系統；新增劇院模式、四格劇院、短片流、播放牆篩選輪盤、本機收藏播放佇列與卡片懸停預覽。
+- **擴充媒體庫與遠端存取**：新增首頁資訊流、X（Twitter）影片庫、照片庫、收藏清單與精華片段、廠商／系列／地區管理、多儲存路徑管理、WebRTC P2P 遠端存取、PWA 與唯讀 MCP 介面，並整合 `TwitterMediaHarvest` 擴充功能原始碼。
 
 ### v2.4.0（2026-09-28）
 
-#### 🆕 新增
-
-- **单用户访问边界**：业务 API 和任务 WebSocket 使用登录会话；浏览器写入请求校验 CSRF，WebSocket 校验 Origin，前端处理会话过期。
-
-#### 🔧 优化
-
-- **部署与启动配置**：明确 SQLite 与外部 PostgreSQL 的 Compose 模式、三队列 Worker 和唯一 Beat；无效配置在启动时给出明确错误。
-- **实时任务与模块边界**：开发环境的 HTTP/WebSocket 使用同源代理，断线后补查任务状态；按资源、下载、推荐职责拆分后端和前端状态逻辑。
-- **主题样式**：相关卡片和搜索框使用统一设计变量，调整深浅主题的文字对比度。
-
-#### 🐛 修复
-
-- 修复 WebSocket 异常关闭后会话核对与重连、首次连接失败时的轮询补偿，以及不一致数据库配置可能造成的启动歧义。
-
-#### 🧹 清理
-
-- 删除未使用的辅助代码和一次性迁移脚本；移除 `origin_project/` 历史参考代码，当前构建与运行入口保持在根目录及前后端项目中。
-
-#### 📚 文档
-
-- 将已结束的项目质量执行计划与阶段记录收敛为[现状说明](docs/project-quality.md)；仍未完成的 PostgreSQL、Byparr 和异步刮削目标环境验收计划继续保留。
+- **單一使用者存取邊界**：業務 API 與任務 WebSocket 導入登入 Session、CSRF 與 Origin 校驗，前端支援會話過期處理與斷線輪詢補償。
+- **部署與模組治理**：明確 SQLite 與外部 PostgreSQL 的 Compose 模式與三佇列 Worker，清理未使用的輔助腳本與舊參考目錄。
 
 ### v2.3.0（2026-09-28）
 
-#### 🆕 新增
-
-- **异步资源刮削**：新增资源刮削任务及状态查询接口；添加、刷新资源时可跟踪刮削阶段，前端通过现有任务更新通道展示进度，并在完成或失败时显示通知。
-- **完整 Compose 部署**：新增包含前后端、Redis、Byparr 和独立 scrape、download、default Worker 的部署入口；Ollama 可通过可选 profile 启动，并提供 GPU 覆盖配置。
-- **PostgreSQL 可选配置与备份**：支持本地 `config.yaml` 和 Compose 覆盖文件连接外部 PostgreSQL，按数据库引擎执行备份，并提供 PostgreSQL 空库恢复命令。默认 Compose 仍使用 SQLite；开发库数据已导入，业务回归、备份恢复验收与正式切换尚未完成。
-
-#### 🔧 优化
-
-- **代理路由**：下载代理与页面抓取代理分开配置，Byparr 浏览器请求可使用项目配置的代理。
-- **本地启动**：新增后端服务快捷命令及启动参数，可按需运行 API、各队列 Worker 和 Beat。
-
-#### 🐛 修复
-
-- 修复查询 Celery 队列时阻塞 WebSocket 握手的问题。
-- 扩大 `translated_title` 字段长度，以容纳 PostgreSQL 导入时发现的较长标题。
-
-#### 📚 文档
-
-- 补充异步刮削、Compose 部署、代理路由和 PostgreSQL 迁移说明；当时新增的质量执行计划已在 v2.4.0 归档，当前结论见[项目质量与运行边界](docs/project-quality.md)。
+- **非同步資源刮削**：新增資源刮削任務與狀態查詢介面，透過 WebSocket 回報進度。
+- **完整 Compose 部署與 PostgreSQL 選配**：新增全棧 Compose 編排、GPU／Ollama Profile、獨立下載／抓取代理路由與 PostgreSQL 備份還原命令。
 
 ### v2.2.0（2026-09-26）
 
-### Byparr 页面抓取迁移
-
-- 使用固定 digest 的 Byparr 3.0.4 Compose 服务，宿主机控制地址为 `http://127.0.0.1:8192`；新增 `BrowserFetch` 配置及逐源请求顺序。
-- 新增统一的浏览器页面获取层。MissAV 默认浏览器优先，Jable 默认直连优先；两条路径共用业务页面校验，拒绝挑战页、异常重定向和无效详情页。
-- MissAV 自动获取的 Cookie 经现有 Repository 保存并更新运行时缓存；Cookie API 的请求和响应结构、数据库表结构均未改变。
-- 将在线抓取测试改为显式启用，补充协议、配置、回退、搜索缓存及 Cookie 回归测试。本地开发已验证两个详情样本；生产验收范围与剩余项见 [验收记录](django_backend/doc/byparr-rollout-validation.md)。
+- **Byparr 頁面抓取遷移**：導入固定 digest 的 Byparr 3.0.4 與統一瀏覽器抓取層，MissAV 預設瀏覽器優先、Jable 預設直連優先。
 
 ### v2.1.0（2026-04-17）
 
-#### 🆕 新增
-
-- **外部搜索详情能力（首期 Jable）**：新增演员详情与类别详情的外部搜索聚合接口，支持多源扩展架构（Jable 已实现，其他源保留占位）。
-- **开放 API 文档**：新增 OpenAPI Schema 与文档页，可通过 docs 页面直接查看和调试接口。
-- **外部搜索缓存层**：在 Jable 搜索与推荐召回链路加入页面级缓存，详情页与推荐页共享收益，降低重复抓取开销。
-
-#### 🔧 优化
-
-- **路径规范统一**：推荐、演员、类别等核心接口统一为无尾斜杠主路径，并保持兼容路径，前后端调用同步更新。
-- **外部结果字段精简**：详情外部搜索结果聚焦核心展示字段，新增 in_library 标记用于快速判断是否已在本地库。
-- **单用户 NAS 场景适配**：缓存策略收敛为低复杂度单层方案，默认可控、易维护，并支持强制刷新重新抓取。
-- **推荐链路联动刷新**：推荐接口支持强制绕过外部缓存，前端推荐页与详情页提供“刷新外部结果”触发入口。
-
-#### 🎨 前端体验
-
-- **详情页外部搜索增强**：演员详情页与类别详情页支持外部结果排序切换、分页浏览与手动刷新。
-- **推荐页交互增强**：推荐页新增外部刷新入口，保留个性化参数面板并优化结果续推行为。
-
-#### 🐛 修复
-
-- 修复外部搜索与推荐链路中因接口参数/路径不一致导致的联调问题。
-- 修复 OpenAPI 在部分 APIView 上无法推断 serializer 的文档生成告警。
-- 修复推荐与外部搜索相关测试桩签名不一致导致的回归风险。
-
-#### 📚 文档
-
-- 更新根 README 与接口文档，补充 v2.1.0 能力说明、外部搜索参数与缓存刷新语义。
+- **外部搜尋與快取**：新增演員／分類詳情頁的外部搜尋聚合（首期 Jable）、頁面級快取與 OpenAPI 互動文件。
 
 ### v2.0.0（2026-03-29）
 
-#### 🆕 新增
+- **推薦系統主鏈路**：新增 `RecommenderManager`、策略分層、推薦 API、封面代理快取與獨立推薦頁面。
 
-- **推荐系统主链路**：新增基于本地高频演员/类别与 Jable 搜索结果的 demo 推荐系统
-  - 后端新增 `RecommenderManager`、`RecommendationStrategy`、`AbstractRecommender` 等分层结构
-  - 当前提供 `jable_search` recommender 与 `local_preference` strategy，可继续扩展更多推荐器与策略
-  - `Jable.search()` 已支持直接解析站内搜索结果页，输出统一候选结构
-- **推荐接口**：新增推荐相关 REST API
-  - `GET /api/recommendations/`
-  - `GET /api/recommendations/options`
-  - `GET /api/recommendations/cover`
-  - `GET /api/recommendations/demo`
-- **推荐页前端界面**：新增独立推荐页与导航入口
-  - 支持选择 recommender / strategy / 返回数量
-  - 支持手动触发推荐、查看推荐理由、直接加入资源库
-  - 已对“当前会话已添加资源”做前端隐藏处理
-- **推荐封面代理缓存**：新增后端推荐封面代理与缓存，避免前端直接请求 Jable 资源导致在中国大陆无法加载
+### v1.0.0 – v1.4.0（早期基礎版本）
 
-#### 🔧 优化
-
-- **推荐结果过滤**：推荐请求默认过滤本地已存在资源，并将 `exclude_existing` 暴露为显式请求参数
-- **推荐信息说明**：推荐接口返回 recommender / strategy 的名称与说明，前端可直接渲染说明文本
-- **前端交互收敛**：推荐页改为手动触发请求，合并重复的选择与展示区，卡片中的评分与理由展示更紧凑
-- **视觉细节调整**：补充浅色模式颜色修正，并优化推荐页选择区对齐
-
-#### 🐛 修复
-
-- 修复定时清理任务未正确清理过期日志文件的问题
-
-#### 📚 文档
-
-- 新增推荐系统设计文档：`django_backend/doc/recommendation.md`
-- 更新根 README、接口文档与 REST API 端点列表，补充推荐系统相关说明
-
-### v1.4.0（2026-02-25）
-
-#### 🆕 新增
-
-- **移动端适配**：全面支持小屏幕设备
-  - Navbar 新增汉堡菜单，移动端下折叠为抽屉式导航，路由切换自动关闭
-  - BatchControls、ResourceSearchBar、ResourcePagination 均改为自动换行布局，避免溢出
-  - 演员详情页、类别详情页新增返回按钮，样式与资源详情页保持一致
-- **无障碍支持（Accessibility）**
-  - 刷新/删除等图标按钮补充 `aria-label`、`aria-haspopup`、`aria-expanded`
-  - 下拉菜单添加 `role="menu"` / `role="menuitem"` 语义
-  - ConfirmDialog 添加 `role="dialog"`、`aria-modal`、`aria-labelledby`、`aria-describedby`
-  - Toast 通知容器添加 `aria-live="polite"`，错误类型使用 `role="alert"`
-  - 下拉菜单与对话框支持 Esc 键关闭
-
-#### 🔧 优化
-
-- **下载按钮 Loading 状态**：点击下载后按钮立即显示旋转 spinner 及"下载中"文字，视频就绪后自动重置
-- **批量选中高亮**：批量模式下选中的资源卡片显示高亮边框与外发光效果
-- **下拉菜单智能定位**：刷新/删除下拉菜单在靠近视口顶部时自动向下翻转，避免被裁剪
-- **Navbar 滚动阴影**：页面滚动超过 10px 时 Navbar 底部平滑出现阴影
-- **演员头像懒加载**：ActorGroupCard 头像图片添加 `loading="lazy"`，减少初始加载开销
-- **资源列表骨架屏**：切换筛选条件时以 shimmer 骨架屏替代 LoadingSpinner，消除内容闪烁
-
-#### ♻️ 重构
-
-- **颜色系统统一**：将所有 Views 层残留的硬编码 hex 颜色（`#ef4444`、`#4ecdc4` 等）全部替换为 CSS 变量
-- **图标规范化**：将 Unicode 字符图标（◉ ◷ ✓ ✕ ⚠ ℹ）全部替换为 SVG 图标
+- 建立多源資源抓取、JavBus 元資料與頭像刮削、SQLite ORM 遷移、Celery 非同步下載、Ollama 標題翻譯、批次操作、演員／分類聚合、觀看／收藏狀態、行動端適配與無障礙支援。
 
 ---
-
-### v1.3.8（2026-02-20）
-
-#### 🆕 新增
-
-- **批量添加错误详情展示**：批量添加资源时，失败的资源现在会直接在标签内显示具体错误码（如 `ABC-123:404`），并根据错误类型使用不同颜色标识（404-橙色、403-紫色、502-黄色、500-深红色）
-
-#### 🔧 优化
-
-- **简化操作流程**：移除添加资源结果页面的"继续添加"按钮，简化用户操作流程
-
----
-
-### v1.3.7（2026-02-09）
-
-#### 🆕 新增
-
-- **字体选择功能**：在设置页面新增字体样式选择，支持 Mplus2、TheWriteRight、ZenKakuGothicNew 三种字体，提供实时预览功能
-- **后端搜索功能**：将搜索功能从前端移至后端，支持对 `original_title`、`source_title`、`translated_title` 三个标题字段进行模糊搜索，提升搜索性能和准确性
-
-#### 🔧 修复
-
-- **时间字段更新bug**：修复刷新资源时错误更新 `metadata_created_at` 字段的问题，确保创建时间只在资源首次创建时设置
-- **测试环境隔离**：修复测试运行时覆盖生产环境 `user_settings.ini` 配置文件的问题，测试现在使用独立的临时配置文件
-- **导航栏高亮bug**：修复资源库下拉菜单中"全部资源"选项始终高亮的问题，现在只在当前页面时才高亮
-
-#### ⚡ 改进
-
-- **搜索图标优化**：将搜索栏中的搜索图标从 Unicode 字符替换为 SVG 图标，尺寸放大并优化垂直居中显示
-
----
-
-### v1.3.5（2026-01-10）
-
-#### 🆕 新增
-
-- **观看和收藏状态管理**：为资源添加 `watched`（已观看）和 `is_favorite`（已收藏）字段
-- **状态切换功能**：资源详情页新增收藏和观看状态按钮，支持一键切换
-- **状态过滤**：资源列表支持按观看状态和收藏状态过滤（已观看/未观看/已收藏）
-- **状态更新接口**：新增 `PATCH /api/resource/{avid}/status` 接口用于更新资源状态
-
-#### 🔧 修复
-
-- **时间字段语义修正**：
-  - 将 `metadata_saved_at` 重命名为 `metadata_updated_at`（元数据最后更新时间）
-  - 新增 `metadata_created_at` 字段（元数据首次创建时间）
-  - 修复了时间字段语义不清的问题
-- **状态显示修复**：修复资源详情页初始状态不随后端数据更新的问题
-- **遗留字段清理**：清理所有代码中对旧字段 `metadata_saved_at` 的引用
-
-#### ⚡ 改进
-
-- **排序功能增强**：
-  - 资源列表支持按元数据创建时间排序
-  - 资源列表支持按元数据更新时间排序
-- **UI 优化**：
-  - 收藏和观看按钮移至封面下方，使用 `justify-between` 布局
-  - 按钮显示文字标签和图标，状态更直观
-  - 激活状态有背景色高亮（收藏：红色，观看：绿色）
-- **文档更新**：更新接口文档，补充新字段和过滤参数说明
-
----
-
-### v1.3.2（2026-01-05）
-
-#### 🆕 新增
-
-- 添加定时备份任务（`backup-database-daily` / `backup-avid-list-daily` / 同步任务支持）
-- 配置项调整：将 `UrlPrefix` 重命名为 `FilePathPrefix`，新增 `BackupPath` 用于 `sync_backups` 命令目标目录
-- 将批量删除操作拆分为 `delete-video` 与 `delete-all`，以便更精细的删除控制
-
-#### 🐛 Bug 修复
-
-- 修复前端 Cookie 显示错误和后端未正确设置 Cookie 的问题，同时为部分请求添加 `Referer` 头以提升来源兼容性
-- 删除资源时同时清理缩略图（修复遗漏的缩略图删除逻辑）
-- 移除 GET 资源接口的 `search` 查询参数（由前端的模糊搜索逻辑替代）
-
-#### ⚡ 改进
-
-- 启用 SQLite 的 WAL 模式以提升可恢复性与并发表现
-- 新增数据库、AVID 列表与资源一致性检查的定时任务，并统一日志持久化与 30 天保留策略
-
----
-
-### v1.3.0（2026-01-03）
-
-#### 🆕 新功能
-
-**系统设置页面：**
-
-- ⚙️ **设置页面**：新增独立设置页（`/settings`），集中管理 Cookie 和系统配置
-- 🍪 **Cookie 管理模块**：查看、设置、自动获取、删除下载源 Cookie，实时显示状态
-- 📝 **用户设置持久化**：通过 `/api/setting` 接口将前端配置保存到后端 `user_settings.ini`
-- 🎨 **通用设置**：支持控制女优头像显示、选择标题显示字段（原始/源站/翻译）
-
-**女优头像功能：**
-
-- 🖼️ **Javbus 头像集成**：自动从 Javbus 获取女优头像并保存到本地
-- 👤 **头像显示**：演员列表和详情页支持显示女优头像（可通过设置开关）
-- 🔍 **头像筛选**：演员列表支持 `has_avatar` 参数按头像状态筛选
-- 🎯 **智能降级**：无头像时显示文字占位符
-
-**封面与标题优化：**
-
-- 📷 **Javbus 封面优先**：优先使用 Javbus 封面（质量更稳定），403 错误时自动回退到源站封面
-- 🏷️ **多标题支持**：后端同时返回原始标题、源站标题、翻译标题，前端可选显示
-
-#### 🐛 Bug 修复
-
-- 🔧 修复 Javbus 女优名解析问题：正确处理带括号的女优名（如"めぐり（藤浦めぐ）"）
-- 🔧 修复视频时间排序接口返回未下载资源：`sort_by=video_create_time` 时自动过滤
-- 🔧 修复后端女优头像处理逻辑，确保头像正确保存和 API 返回
-- 🔧 过滤无作品的演员，避免空数据显示
-
-#### ⚡ 优化改进
-
-- 🔍 女优名解析增强：改进正则表达式以支持复杂括号内容和特殊字符
-- 🎯 封面下载鲁棒性：添加 HTTP 403 错误处理和自动重试机制
-- 📊 API 增强：女优列表接口支持更多筛选条件
-- 🧹 接口整合：移除冗余的 Cookie 设置功能，统一到设置页管理
-
----
-
-### v1.2.0（2026-01-02）
-
-#### 🎯 核心功能增强
-
-**后端新特性：**
-
-- ✨ **细粒度刷新控制**：支持独立刷新 m3u8、元数据、翻译（3个开关互不干扰）
-- 🔄 **批量操作接口**：支持批量添加、刷新、删除资源，批量提交下载任务
-- 🌐 **AI 智能翻译系统**：基于 Ollama 的日译中标题翻译，支持批量翻译和异步任务
-- 🗂️ **source_title 规范化**：统一 AVID 格式（大写 + 前缀），保证数据一致性
-- 📝 **DisplayTitle 配置**：支持通过配置文件选择显示标题类型（source_title/translated_title/title）
-- 🎛️ **Translator 配置系统**：支持多翻译器配置，可通过 config.yaml 激活不同模型
-
-**前端新特性：**
-
-- ✨ **批量添加资源**：支持一次性输入多个 AVID（换行、逗号或空格分隔），自动去重和格式化
-- 🎨 **刷新操作多选项**：刷新元数据时可选择刷新方式（仅本地、Ollama、DeepL、ChatGPT等）
-- 🏠 **首页美化**：采用渐变配色、浮动动画背景、现代化卡片设计
-- 🎭 **类别标签优化**：以 hashtag 形式展示资源类别，更直观
-- 🧭 **导航菜单增强**：资源库新增下拉菜单，可快速导航至"按演员"和"按类别"视图
-- ↩️ **返回逻辑优化**：返回按钮跳转至来源页面而非固定路由
-
-#### 🐛 Bug 修复
-
-- 🔧 **下载队列显示修复**：修复任务队列显示 Bug（任务数量和状态显示错误）
-- 🔄 **WebSocket 连接优化**：改进 WebSocket 连接和 HTTP 轮询逻辑
-- 🏷️ **任务状态同步**：改进任务状态同步机制，添加 AVID-名称缓存，减少重复请求
-
-#### ⚡ 性能优化
-
-- 🖼️ **封面加载优化**：优先使用后端提供的 thumbnail_url，减少 Blob 下载
-- 💾 **智能缓存策略**：AVID-名称映射缓存，避免重复请求元数据
-- 🧹 **翻译质量提升**：添加翻译结果清洗机制（10+ 清洗规则），移除前缀、注释、格式标记
-- 🔄 **条件请求优化**：元数据和封面接口支持 ETag/Last-Modified，减少带宽占用
-
-#### 📊 数据库与架构
-
-- 📑 **数据库全面迁移**：所有元数据从文件系统迁移至 SQLite，统一通过 ORM 访问
-- 🏷️ **演员类别聚合**：新增演员列表、类别列表 API，支持按作品数排序和搜索
-- 🖼️ **智能缩略图生成**：按需生成多尺寸封面（small/medium/large），支持 ETag 缓存
-
-#### 💻 代码质量提升
-
-- ✅ **ESLint 代码检查**：配置 ESLint 9.39.2 + Vue 插件，添加 `pnpm lint` 和 `pnpm lint:fix` 命令
-- 🧹 **代码清理**：移除未使用的变量、导入和函数，修复空 catch 块，添加缺失的 emits 声明
-- 🔧 **代码优化**：移除无用的 try-catch 包装，修复模板变量遮蔽问题
-- 🧪 **完整测试覆盖**：新增翻译清洗、序列化器、API 端点等测试用例
-
-#### 📝 文档更新
-
-- 📖 更新 API 文档，新增细粒度刷新、批量操作接口说明
-- 📚 完善配置文档，添加翻译器和 DisplayTitle 配置说明
-- 🗂️ 新增数据库迁移和规范化脚本文档
-
----
-
-### v1.1.0
-
-**新增功能：**
-
-- ✨ **演员聚合浏览**：新增演员库页面，按演员分类浏览资源，支持搜索和排序
-- ✨ **类别聚合浏览**：新增类别库页面（前端待完善），按类别分类浏览资源
-- ✨ **演员/类别详情页**：点击演员/类别卡片可查看该演员/类别的所有作品
-- ✨ **批量操作组件化**：封装统一的批量操作控件，支持批量下载、刷新、删除
-- ✨ **实时进度追踪**：WebSocket 实时推送下载进度，支持百分比和速度显示
-- 🔧 **后端 API 增强**：
-  - `GET /api/actors/` - 演员列表及作品数统计
-  - `GET /api/genres/` - 类别列表及作品数统计
-  - `GET /api/resources/?actor=<id|name>` - 按演员过滤资源
-  - `GET /api/resources/?genre=<id|name>` - 按类别过滤资源
-  - `ws://host/nassav/ws/tasks/` - WebSocket 实时通知
-- 🎨 **UI/UX 优化**：统一的卡片设计风格，更流畅的交互体验
-
-**改进：**
-
-- 📊 数据库结构优化：添加索引提升查询性能
-- 🔒 增强的去重机制：多层去重保证任务唯一性
-- 🚀 缩略图支持：封面支持多尺寸（small/medium/large）按需生成
-- 📝 完善的文档：更新 API 文档和数据库文档
-
----
-
-### v1.0.0
-
-- 🎬 多源资源获取（8+ 下载源）
-- 🔍 元数据刮削（JavBus 等）
-- 📥 异步下载队列（Celery）
-- 🖥️ 现代化前端界面（Vue 3 + Vite）
-- 📁 统一资源管理
 
 ## 授權條款
 
@@ -415,7 +201,7 @@ PostgreSQL 模式连接外部数据库，需密码 secret 和 `compose.postgres.
 
 ## 致謝與上游來源
 
-本專案的早期架構與基礎程式碼源自以下優秀開源專案，特此致謝：
+本專案的早期架構與基礎程式碼源自以下開源專案，特此致謝：
 
 - [Satoing/NASSAV](https://github.com/Satoing/NASSAV)：NASSAV 原始開源專案（MIT License）。
 - [Florenz0707/NASSAV](https://github.com/Florenz0707/NASSAV)：Django / Celery / Vue 重構版本之基礎程式碼。
