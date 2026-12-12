@@ -67,6 +67,34 @@ def test_invalid_tail_cannot_bypass_bounds(segment):
     assert bounded_final_end(root, 10.325) is root
 
 
+def test_short_clip_tail_overrun_clamps_when_all_speech_tokens_within_audio():
+    seg = cue(0, 5360, "テスト")
+    seg["tokens"] = [
+        {"text": "[_BEG_]", "offsets": {"from": 0, "to": 0}},
+        {"text": "テスト", "offsets": {"from": 0, "to": 3360}},
+        {"text": "[_TT_268]", "offsets": {"from": 5360, "to": 5360}},
+    ]
+    root = {"transcription": [seg]}
+    result = bounded_final_end(root, 3.36)
+    assert result["transcription"][0]["offsets"] == {"from": 0, "to": 3360}
+    assert result["transcription"][0]["timestamps"]["to"] == "00:00:03,360"
+    assert (
+        result["transcription"][0]["nassav_audio_end_correction"]["original_end_ms"]
+        == 5360
+    )
+
+
+def test_short_clip_tail_overrun_rejected_when_speech_token_exceeds_audio():
+    seg = cue(0, 5360, "テスト")
+    seg["tokens"] = [
+        {"text": "[_BEG_]", "offsets": {"from": 0, "to": 0}},
+        {"text": "テスト", "offsets": {"from": 0, "to": 4500}},
+        {"text": "[_TT_268]", "offsets": {"from": 5360, "to": 5360}},
+    ]
+    root = {"transcription": [seg]}
+    assert bounded_final_end(root, 3.36) is root
+
+
 @pytest.mark.parametrize(
     "segment",
     [

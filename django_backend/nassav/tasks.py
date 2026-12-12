@@ -143,17 +143,19 @@ def set_task_progress(
     redis_client.setex(progress_key, 3600, __import__("json").dumps(progress_data))
 
 
-def get_task_progress(avid: str) -> Dict[str, Any] | None:
+def get_task_progress(avid: str, redis_client=None) -> Dict[str, Any] | None:
     """
     获取任务下载进度
 
     Args:
         avid: 视频ID
+        redis_client: 可选复用的 Redis 客户端
 
     Returns:
         dict: 包含 percent, speed, updated_at 的字典，如果不存在则返回 None
     """
-    redis_client = get_redis_client()
+    if redis_client is None:
+        redis_client = get_redis_client()
     progress_key = f"nassav:task_progress:{avid.upper()}"
     progress_str = redis_client.get(progress_key)
     if progress_str:
@@ -394,7 +396,7 @@ def get_full_task_queue() -> Dict[str, Any]:
                 task = __import__("json").loads(task_json)
 
                 # 为每个任务添加进度信息（如果有）
-                progress = get_task_progress(task["avid"])
+                progress = get_task_progress(task["avid"], redis_client=redis_client)
                 if progress:
                     # 包含所有可用的进度字段
                     task["progress"] = progress

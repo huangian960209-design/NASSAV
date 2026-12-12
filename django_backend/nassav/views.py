@@ -54,6 +54,8 @@ class StorageStatsView(SchemaAPIView):
     """Return storage usage and the paginated downloaded-video list."""
 
     def get(self, request):
+        from django.core.cache import cache
+
         page = _parse_positive_int(request.query_params.get("page"), 1)
         page_size = min(
             _parse_positive_int(request.query_params.get("page_size"), 50),
@@ -62,11 +64,17 @@ class StorageStatsView(SchemaAPIView):
         sort = str(request.query_params.get("sort") or "size_desc").strip()
         if sort not in {"size_desc", "name_asc"}:
             sort = "size_desc"
+        force_refresh = _parse_bool(request.query_params.get("refresh"), False)
+        overview_cache_key = "nassav:storage_overview:v1"
+        overview = None if force_refresh else cache.get(overview_cache_key)
+        if overview is None:
+            overview = build_storage_overview()
+            cache.set(overview_cache_key, overview, timeout=15)
         return build_response(
             200,
             "success",
             {
-                "overview": build_storage_overview(),
+                "overview": overview,
                 "videos": list_video_files(
                     page=page,
                     page_size=page_size,
@@ -582,8 +590,10 @@ class ActorsListView(SchemaAPIView):
         )
 
         # 获取参数
-        page = int(request.query_params.get("page", 1))
-        page_size = int(request.query_params.get("page_size", 20))
+        page = _parse_positive_int(request.query_params.get("page"), 1)
+        page_size = min(
+            _parse_positive_int(request.query_params.get("page_size"), 20), 200
+        )
         order_by = request.query_params.get("order_by", "count")
         order = request.query_params.get("order", "desc")
         search = request.query_params.get("search", "").strip()
@@ -794,8 +804,10 @@ class GenresListView(SchemaAPIView):
         )
 
         # 获取参数
-        page = int(request.query_params.get("page", 1))
-        page_size = int(request.query_params.get("page_size", 20))
+        page = _parse_positive_int(request.query_params.get("page"), 1)
+        page_size = min(
+            _parse_positive_int(request.query_params.get("page_size"), 20), 200
+        )
         order_by = request.query_params.get("order_by", "count")
         order = request.query_params.get("order", "desc")
         search = request.query_params.get("search", "").strip()
@@ -1517,7 +1529,11 @@ class ResourceMetadataView(SchemaAPIView):
         try:
             from nassav.models import AVResource
 
-            resource = AVResource.objects.filter(avid=avid).first()
+            resource = (
+                AVResource.objects.prefetch_related("actors", "genres")
+                .filter(avid=avid)
+                .first()
+            )
             if not resource:
                 return build_response(404, f"资源 {avid} 的元数据不存在", None)
 
@@ -1989,6 +2005,9 @@ class DeleteResourceView(SchemaAPIView):
                 if resource_obj:
                     resource_data = _serialize_resource_obj(resource_obj)
                 AVResource.objects.filter(avid=avid).delete()
+                from nassav.resource_service import invalidate_resource_scrape_cache
+
+                invalidate_resource_scrape_cache(avid)
             except Exception as e:
                 logger.warning(f"删除数据库记录失败: {e}")
 
@@ -2319,6 +2338,9 @@ class ResourcesBatchView(SchemaAPIView):
                         if resource_obj:
                             resource_data = _serialize_resource_obj(resource_obj)
                         AVResource.objects.filter(avid=avid).delete()
+                        from nassav.resource_service import invalidate_resource_scrape_cache
+
+                        invalidate_resource_scrape_cache(avid)
                     except Exception:
                         pass
 
@@ -2336,7 +2358,9 @@ class ResourcesBatchView(SchemaAPIView):
                 elif action == "refresh":
                     # 支持细粒度刷新参数
                     from nassav.models import AVResource
+                    from nassav.resource_service import invalidate_resource_scrape_cache
 
+                    invalidate_resource_scrape_cache(avid)
                     resource = AVResource.objects.filter(avid=avid).first()
                     if not resource:
                         results.append(

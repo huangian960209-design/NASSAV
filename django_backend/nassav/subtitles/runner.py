@@ -273,7 +273,7 @@ def main():
         entities = importlib.import_module("nassav.subtitles.entities")
         try:
             result = entities.recognize_entities(
-                engine, video, Path(args.data), progress, cancelled
+                engine, video, Path(args.data), progress, cancelled, backend=backend
             )
         except ValueError as exc:
             result = {"error": str(exc)}

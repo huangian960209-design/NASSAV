@@ -556,6 +556,30 @@ class ASRBackend(RecognitionBackend):
 
         engine.translate_cues = translate
 
+    @contextmanager
+    def ollama_session(self, model, identity, cancelled):
+        """Hold ``gpu_lease`` and, unless ``shared``, a scoped private Ollama runtime."""
+        began = time.monotonic()
+        with gpu_lease(self.lock_root, cancelled, timeout=900):
+            self.events.append(
+                {
+                    "phase": "entities",
+                    "wait_seconds": round(time.monotonic() - began, 3),
+                }
+            )
+            if self.lifecycle == "shared":
+                yield None
+                return
+            from .model_runtime import ScopedOllamaRuntime
+
+            runtime = ScopedOllamaRuntime(self.lock_root / "ollama-runtime", self.events)
+            try:
+                endpoint = runtime.open(model, identity, cancelled)
+                with runtime.request_scope():
+                    yield endpoint
+            finally:
+                runtime.close()
+
     def finish_translation(self):
         close = getattr(self, "_translation_close", None)
         if close:

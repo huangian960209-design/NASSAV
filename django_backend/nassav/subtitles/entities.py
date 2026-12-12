@@ -253,7 +253,9 @@ class SubtitleEntityRecognizer(EntityRecognizer):
         )
 
 
-def recognize_entities(engine, video, data, progress, cancelled):
+def recognize_entities(engine, video, data, progress, cancelled, *, backend=None):
+    from contextlib import ExitStack
+
     from .postprocess import cue_records
 
     source = Path(engine.subtitle_paths(video)["ja"])
@@ -285,136 +287,154 @@ def recognize_entities(engine, video, data, progress, cancelled):
         )
     except Exception:
         provider = None
-    if provider is not None:
-        text = source_text
-        extracted = set(candidates)
-        for start in range(0, len(text), 1800):
-            if cancelled():
-                raise engine.SubtitleCancelled()
-            chunk = text[start : start + 1800]
-            reply = provider.request(
-                "Extract only PERSON names explicitly present in this Japanese dialogue. Exclude places, organizations, titles, kinship words and pronouns. Do not translate or infer names. Return only a JSON array of exact name strings, without honorifics. Dialogue:\n"
-                + chunk,
-                cancelled,
-            )
-            try:
-                names = json.loads(reply)
-            except ValueError as exc:
-                raise ValueError("本機模型的人名候選格式無效，原字幕未變更") from exc
-            if not isinstance(names, list) or len(names) > 100:
-                raise ValueError("本機模型人名候選過多或格式無效")
-            extracted.update(
-                n
-                for n in names
-                if isinstance(n, str)
-                and 1 < len(n) <= 40
-                and n in chunk
-                and n not in BLOCKED
-            )
-            progress(
-                "entities", min(90, int((start + len(chunk)) * 90 / max(1, len(text))))
-            )
-        candidates = sorted(extracted)
-        method = "local-hymt3-7b-context-and-honorific-review-required"
-    characters = list(current["characters"])
-    for index, name in enumerate(candidates):
-        if cancelled():
-            raise engine.SubtitleCancelled()
-        if exclusion_key(name) in blocked_names:
-            continue
-        if name not in known and len(characters) < 100:
-            identifier = hashlib.sha256(("ja:" + name).encode()).hexdigest()[:24]
-            characters.append(
-                {
-                    "id": identifier,
-                    "name_ja": name,
-                    "name_zh": "",
-                    "name_en": "",
-                    "aliases": [],
-                    "confirmed": False,
-                }
-            )
-        progress("entities", int((index + 1) * 100 / max(1, len(candidates))))
-    # Fill missing translations on reruns too, preserving every manually edited name.
-    for person in characters:
-        if not person.get("name_ja") or all(
-            person.get(field) for field in ("name_zh", "name_en")
-        ):
-            continue
-        if provider is None:
-            raise ValueError("人名翻譯需要本機 Hy-MT3 7B 模型，請確認模型後重試")
-        if cancelled():
-            raise engine.SubtitleCancelled()
-        reply = provider.request(
-            "Translate/transliterate this Japanese PERSON name into Traditional Chinese "
-            "and English (romanization). Preserve identity; do not add titles or invent "
-            "a full name. Return only a JSON object with name_zh and name_en, both "
-            "nonempty single-line strings. Japanese name: "
-            + json.dumps(person["name_ja"], ensure_ascii=False),
-            cancelled,
-        )
-        try:
-            translated = json.loads(reply)
-            for field in ("name_zh", "name_en"):
-                value = translated[field]
-                if (
-                    not isinstance(value, str)
-                    or not value.strip()
-                    or len(value) > 80
-                    or any(ord(c) < 32 for c in value)
-                ):
-                    raise ValueError("invalid name")
-                if not person.get(field):
-                    person[field] = value.strip()
-        except (ValueError, KeyError, TypeError) as exc:
-            raise ValueError("本機模型的人名翻譯格式無效，人物詞庫未變更") from exc
-    # Resolve existing subtitle spellings using paired dialogue, never guess by sound.
-    paths = engine.subtitle_paths(video)
-    zh_path = paths.get("zh-TW") or paths.get("zh")
-    if provider is not None and zh_path and Path(zh_path).is_file():
-        zh_cues = cue_records(engine, Path(zh_path))
-        by_time = {(c["start"], c["end"]): c["text"] for c in zh_cues}
-        for person in characters:
-            pairs = [
-                {"ja": cue["text"], "zh": by_time[(cue["start"], cue["end"])]}
-                for cue in cues
-                if person.get("name_ja") and person["name_ja"] in cue["text"]
-                if (cue["start"], cue["end"]) in by_time
-            ][:12]
-            if not pairs:
-                continue
-            if cancelled():
-                raise engine.SubtitleCancelled()
-            reply = provider.request(
-                "Find the Chinese spellings of ONLY this Japanese person's name in "
-                "the paired subtitle dialogue. Return a JSON array of exact name strings "
-                "copied from the Chinese text, excluding titles. Do not translate, infer "
-                "new spellings or include other people. Return [] if uncertain. Person: "
-                + json.dumps(person["name_ja"], ensure_ascii=False)
-                + "\nDialogue: "
-                + json.dumps(pairs, ensure_ascii=False),
-                cancelled,
-            )
-            try:
-                spellings = json.loads(reply)
-                if not isinstance(spellings, list) or len(spellings) > 30:
-                    raise ValueError("invalid spellings")
-                evidence = "\n".join(pair["zh"] for pair in pairs)
-                person["zh_aliases"] = list(
-                    dict.fromkeys(
-                        person.get("zh_aliases", [])
-                        + [
-                            n
-                            for n in spellings
-                            if isinstance(n, str)
-                            and 1 < len(n) <= 40
-                            and n in evidence
-                            and not any(ord(c) < 32 for c in n)
-                        ]
+    with ExitStack() as stack:
+        if provider is not None:
+            original_endpoint = getattr(provider, "endpoint", None)
+            if hasattr(provider, "session") and hasattr(provider.session, "close"):
+                stack.callback(provider.session.close)
+            if backend is not None:
+                endpoint = stack.enter_context(
+                    backend.ollama_session(
+                        LARGE_MODEL, model_identity(LARGE_MODEL), cancelled
                     )
-                )[:30]
-            except (ValueError, TypeError) as exc:
-                raise ValueError("中文字幕人名對照格式無效，人物詞庫未變更") from exc
+                )
+                if endpoint:
+                    provider.endpoint = endpoint
+
+                    def _restore_endpoint(ep=original_endpoint):
+                        provider.endpoint = ep
+
+                    stack.callback(_restore_endpoint)
+        if provider is not None:
+            text = source_text
+            extracted = set(candidates)
+            for start in range(0, len(text), 1800):
+                if cancelled():
+                    raise engine.SubtitleCancelled()
+                chunk = text[start : start + 1800]
+                reply = provider.request(
+                    "Extract only PERSON names explicitly present in this Japanese dialogue. Exclude places, organizations, titles, kinship words and pronouns. Do not translate or infer names. Return only a JSON array of exact name strings, without honorifics. Dialogue:\n"
+                    + chunk,
+                    cancelled,
+                )
+                try:
+                    names = json.loads(reply)
+                except ValueError as exc:
+                    raise ValueError("本機模型的人名候選格式無效，原字幕未變更") from exc
+                if not isinstance(names, list) or len(names) > 100:
+                    raise ValueError("本機模型人名候選過多或格式無效")
+                extracted.update(
+                    n
+                    for n in names
+                    if isinstance(n, str)
+                    and 1 < len(n) <= 40
+                    and n in chunk
+                    and n not in BLOCKED
+                )
+                progress(
+                    "entities", min(90, int((start + len(chunk)) * 90 / max(1, len(text))))
+                )
+            candidates = sorted(extracted)
+            method = "local-hymt3-7b-context-and-honorific-review-required"
+        characters = list(current["characters"])
+        for index, name in enumerate(candidates):
+            if cancelled():
+                raise engine.SubtitleCancelled()
+            if exclusion_key(name) in blocked_names:
+                continue
+            if name not in known and len(characters) < 100:
+                identifier = hashlib.sha256(("ja:" + name).encode()).hexdigest()[:24]
+                characters.append(
+                    {
+                        "id": identifier,
+                        "name_ja": name,
+                        "name_zh": "",
+                        "name_en": "",
+                        "aliases": [],
+                        "confirmed": False,
+                    }
+                )
+            progress("entities", int((index + 1) * 100 / max(1, len(candidates))))
+        # Fill missing translations on reruns too, preserving every manually edited name.
+        for person in characters:
+            if not person.get("name_ja") or all(
+                person.get(field) for field in ("name_zh", "name_en")
+            ):
+                continue
+            if provider is None:
+                raise ValueError("人名翻譯需要本機 Hy-MT3 7B 模型，請確認模型後重試")
+            if cancelled():
+                raise engine.SubtitleCancelled()
+            reply = provider.request(
+                "Translate/transliterate this Japanese PERSON name into Traditional Chinese "
+                "and English (romanization). Preserve identity; do not add titles or invent "
+                "a full name. Return only a JSON object with name_zh and name_en, both "
+                "nonempty single-line strings. Japanese name: "
+                + json.dumps(person["name_ja"], ensure_ascii=False),
+                cancelled,
+            )
+            try:
+                translated = json.loads(reply)
+                for field in ("name_zh", "name_en"):
+                    value = translated[field]
+                    if (
+                        not isinstance(value, str)
+                        or not value.strip()
+                        or len(value) > 80
+                        or any(ord(c) < 32 for c in value)
+                    ):
+                        raise ValueError("invalid name")
+                    if not person.get(field):
+                        person[field] = value.strip()
+            except (ValueError, KeyError, TypeError) as exc:
+                raise ValueError("本機模型的人名翻譯格式無效，人物詞庫未變更") from exc
+        # Resolve existing subtitle spellings using paired dialogue, never guess by sound.
+        paths = engine.subtitle_paths(video)
+        zh_path = paths.get("zh-TW") or paths.get("zh")
+        if provider is not None and zh_path and Path(zh_path).is_file():
+            zh_cues = cue_records(engine, Path(zh_path))
+            by_time = {(c["start"], c["end"]): c["text"] for c in zh_cues}
+            for person in characters:
+                pairs = [
+                    {"ja": cue["text"], "zh": by_time[(cue["start"], cue["end"])]}
+                    for cue in cues
+                    if person.get("name_ja") and person["name_ja"] in cue["text"]
+                    if (cue["start"], cue["end"]) in by_time
+                ][:12]
+                if not pairs:
+                    continue
+                if cancelled():
+                    raise engine.SubtitleCancelled()
+                reply = provider.request(
+                    "Find the Chinese spellings of ONLY this Japanese person's name in "
+                    "the paired subtitle dialogue. Return a JSON array of exact name strings "
+                    "copied from the Chinese text, excluding titles. Do not translate, infer "
+                    "new spellings or include other people. Return [] if uncertain. Person: "
+                    + json.dumps(person["name_ja"], ensure_ascii=False)
+                    + "\nDialogue: "
+                    + json.dumps(pairs, ensure_ascii=False),
+                    cancelled,
+                )
+                try:
+                    spellings = json.loads(reply)
+                    if not isinstance(spellings, list) or len(spellings) > 30:
+                        raise ValueError("invalid spellings")
+                    evidence = "\n".join(pair["zh"] for pair in pairs)
+                    person["zh_aliases"] = list(
+                        dict.fromkeys(
+                            person.get("zh_aliases", [])
+                            + [
+                                n
+                                for n in spellings
+                                if isinstance(n, str)
+                                and 1 < len(n) <= 40
+                                and n in evidence
+                                and not any(ord(c) < 32 for c in n)
+                            ]
+                        )
+                    )[:30]
+                except (ValueError, TypeError) as exc:
+                    raise ValueError("中文字幕人名對照格式無效，人物詞庫未變更") from exc
     result = save_entities(video, data, characters, current["revision"])
     return {
         "no_speech": False,

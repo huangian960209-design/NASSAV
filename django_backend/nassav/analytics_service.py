@@ -475,6 +475,7 @@ def overview(start, end):
             if value > 0
         ]
 
+    achievement_records = AchievementRecord.objects.in_bulk(field_name="key")
     return {
         "start": start.isoformat(),
         "end": end.isoformat(),
@@ -505,7 +506,7 @@ def overview(start, end):
                 "threshold": threshold,
                 "unlocked": summary[field] >= threshold,
                 "unlocked_at": record.unlocked_at.isoformat()
-                if (record := AchievementRecord.objects.filter(key=key).first())
+                if (record := achievement_records.get(key))
                 else None,
             }
             for key, name, field, threshold, rarity in ACHIEVEMENTS

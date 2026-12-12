@@ -11,6 +11,34 @@ def stamp(milliseconds):
     return f"{hours:02d}:{minutes:02d}:{seconds:02d},{fraction:03d}"
 
 
+def _speech_tokens_within_audio(segment, maximum):
+    """Return True when real speech tokens exist and all finish within ``maximum`` ms."""
+    tokens = segment.get("tokens")
+    if not isinstance(tokens, list) or not tokens:
+        return False
+    seen_speech = False
+    for token in tokens:
+        if not isinstance(token, dict):
+            return False
+        text = token.get("text")
+        if isinstance(text, str) and text.startswith("[_") and text.endswith("]"):
+            continue
+        offsets = token.get("offsets")
+        if not isinstance(offsets, dict):
+            return False
+        t_start, t_end = offsets.get("from"), offsets.get("to")
+        if (
+            isinstance(t_start, bool)
+            or not isinstance(t_start, int)
+            or isinstance(t_end, bool)
+            or not isinstance(t_end, int)
+            or not 0 <= t_start <= t_end <= maximum
+        ):
+            return False
+        seen_speech = True
+    return seen_speech
+
+
 def bounded_final_end(root, duration):
     """Clamp only a consistent, modest final decoding overrun to real audio end.
 
@@ -40,7 +68,14 @@ def bounded_final_end(root, duration):
         return root
     maximum = round(duration * 1000)
     # At most 2s, and at most 15% of the clip (existing upstream allowance is 1s).
+    # For short clips where every real speech token finishes within audio end and only
+    # the trailing [_TT_*] marker extends up to 2s past audio end, allow the full 2s.
     limit = min(2000, max(1000, int(maximum * 0.15)))
+    if (
+        maximum + limit < end <= maximum + 2000
+        and _speech_tokens_within_audio(final, maximum)
+    ):
+        limit = 2000
     if not 0 <= start < maximum < end <= maximum + limit:
         return root
     if timestamps.get("from") != stamp(start) or timestamps.get("to") != stamp(end):

@@ -128,6 +128,23 @@ class ResourceFetchError(ResourceServiceException):
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 
+def invalidate_resource_scrape_cache(avid: str) -> None:
+    """Invalidate cached source and scraper payloads for ``avid``."""
+    if not avid:
+        return
+    normalized = str(avid).strip().upper()
+    if not normalized:
+        return
+    try:
+        from django.core.cache import cache
+
+        cache.delete_many(
+            [f"source_info:{normalized}", f"scraper_metadata:{normalized}"]
+        )
+    except Exception as exc:
+        logger.debug(f"[ResourceService] 清理刮削缓存失败 ({normalized}): {exc}")
+
+
 class ResourceService:
     """
     资源服务 - 组合各个Manager完成完整的资源操作
@@ -273,6 +290,7 @@ class ResourceService:
         """
         avid = avid.upper()
         logger.info(f"[ResourceService] 开始刷新资源: {avid}")
+        invalidate_resource_scrape_cache(avid)
 
         # 检查资源是否存在
         resource = AVResource.objects.filter(avid=avid).first()
@@ -338,6 +356,7 @@ class ResourceService:
 
         # 删除数据库记录
         resource.delete()
+        invalidate_resource_scrape_cache(avid)
         logger.info(f"[ResourceService] 资源 {avid} 删除成功")
 
         # 发布资源删除事件
