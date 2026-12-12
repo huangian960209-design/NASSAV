@@ -1,6 +1,6 @@
 # NASSAV 前端（Vue 3 + Vite）
 
-前端已收斂為**單一純原始碼 Vue 3 + Vite 入口**（`index.html` → `src/main.js` → `src/App.vue` 浮動毛玻璃側邊欄），`pnpm run dev`、`pnpm run build`、`pnpm run preview` 均可直接從乾淨原始碼建置與啟動，不再依賴本機打包基底或 AST 補丁。
+本前端為專案的**唯一正式前端入口**，由 `scripts/current-frontend.mjs` 驅動，將保留版側邊欄宿主與增量模組（`home-feed/`、`photo-library/`、`insights-addon/`）整合建置為完整應用，並受 `desktop/scripts/frontend-replacement-guard.mjs` 保護，嚴禁切換回舊版 `src/App.vue` 入口。
 
 本前端基於 **Vue 3、Vite 5、Pinia、Vue Router 與 Tailwind CSS v4** 構建，預設透過同源 `/nassav/api/` 與 `/nassav/ws/` 與後端通訊。
 
@@ -54,7 +54,7 @@
 pnpm install
 ```
 
-2. 啟動開發伺服器（預設監聽 `127.0.0.1:9780`）
+1. 啟動開發伺服器（預設監聽 `127.0.0.1:9780`）
 
 ```bash
 pnpm run dev
@@ -63,7 +63,7 @@ pnpm run dev
 - 開發代理：`/nassav/api/` 與 `/nassav/ws/` 預設轉發至 `http://127.0.0.1:9790`。後端不在該位址時，啟動前設定 `NASSAV_VITE_BACKEND_URL=http://後端主機:埠號`。
 - 僅於可信區域網路跨裝置除錯時使用 `NASSAV_VITE_HOST=0.0.0.0 pnpm run dev`，並於後端 `ALLOWED_HOSTS` 與 `CSRF_TRUSTED_ORIGINS` 加入對應位址；切勿將開發伺服器直接暴露至公網。
 
-3. 建置與預覽
+1. 建置與預覽
 
 ```bash
 pnpm run build          # 建置新版側邊欄應用（含洞察、首頁資訊流與照片庫模組）

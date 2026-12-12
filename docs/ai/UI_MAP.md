@@ -1,11 +1,11 @@
 # 页面与 UI 定位
 
-前端已收敛为**单一纯原始码 Vue 3 + Vite 入口**（`vue_frontend/index.html` → `src/main.js` → `src/App.vue` + `src/components/Navbar.vue` 浮动侧边栏），
-預設 `pnpm run dev`、`pnpm run build`、`pnpm run preview` 直接由原始码构建，不再依赖未入库的 `desktop/build/native-runtime/frontend/dist` 或 AST 打包补丁。
+本仓库的**唯一正式前端**由 `vue_frontend/scripts/current-frontend.mjs` 驱动：**保留版侧边栏宿主**（`desktop/build/native-runtime/frontend/dist`）+ **增量模块**（`vue_frontend/home-feed/`、`vue_frontend/photo-library/`、`vue_frontend/insights-addon/`），由 `desktop/scripts/install-insights-addon.mjs` 与 `desktop/scripts/frontend-replacement-guard.mjs`（`assertCompleteFrontend`）保护。
+**`vue_frontend/src/App.vue` 與 `src/router/index.js` 不是正式執行期入口**；嚴禁將 `dev`、`build`、`preview` 改回 `vite` / `src/App.vue` 或建立另一套前端。
 
-- 首頁資訊流位於 `vue_frontend/home-feed/`，由原生視圖 `src/views/HomeFeedView.vue` 直接掛載於 `/`（詳見 [首頁資訊流](../home-feed.md)）。
-- 照片庫位於 `vue_frontend/photo-library/`，由原生視圖 `src/views/PhotoLibraryView.vue` 直接掛載於 `/photos`、`/photos/favorites`、`/photos/albums`、`/photos/recent`（詳見 [照片庫](../photo-library.md)）。
-- 觀看洞察（`InsightsView.vue`）、遠端存取設定（`RemoteSettingsPanel.vue`）、本機 AI 字幕管理中心（`SubtitlePanel.vue`）、X 影片詳情（`XVideoDetailView.vue`）及全局劇院／四格／短片流皆已於單一原始碼入口原生掛載。
+- 首頁資訊流位於 `vue_frontend/home-feed/`，透過 `desktop/scripts/home-feed-adapter.mjs` 掛載於 `/`（詳見 [首頁資訊流](../home-feed.md)）。
+- 照片庫位於 `vue_frontend/photo-library/`，透過 `desktop/scripts/photo-library-adapter.mjs` 掛載於 `/photos`、`/photos/favorites`、`/photos/albums`、`/photos/recent`（詳見 [照片庫](../photo-library.md)）。
+- 觀看洞察、遠端存取設定（`insights-addon/`）、本機 AI 字幕管理中心（`SubtitlePanel.vue` / `insights-addon/subtitles.js`）與 X 影片詳情均透過 `install-insights-addon.mjs` 接入新版側邊欄宿主。
 - 样式与色彩先查 `src/styles/main.css`、`tailwind.config.js`，遵循根规范的语义色彩、SVG 与组件复用要求。
 
 ## 路由已注册的页面

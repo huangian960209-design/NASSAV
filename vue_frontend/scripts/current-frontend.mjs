@@ -4,7 +4,10 @@ import { cp, readFile, readdir, mkdir, rename, writeFile } from 'node:fs/promise
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
-import { assertCurrentFrontend } from '../../desktop/scripts/frontend-replacement-guard.mjs'
+import {
+  assertCompleteFrontend,
+  assertCurrentFrontend,
+} from '../../desktop/scripts/frontend-replacement-guard.mjs'
 import { pwaPlugin } from '../pwa/plugin.js'
 
 const frontend = fileURLToPath(new URL('../', import.meta.url))
@@ -70,7 +73,7 @@ async function buildCurrent() {
     bundle
   )
   await writeFile(path.join(output, 'sw.js'), bundle['sw.js'].source)
-  await assertCurrentFrontend(output)
+  await assertCompleteFrontend(output)
   console.log('Current sidebar frontend prepared; legacy source entry is not used.')
 }
 

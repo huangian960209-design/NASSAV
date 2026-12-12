@@ -3,7 +3,7 @@ import { cp, mkdir, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readFile } from 'node:fs/promises'
-import { assertFrontendReplacement } from './frontend-replacement-guard.mjs'
+import { assertCompleteFrontend } from './frontend-replacement-guard.mjs'
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url))
 const desktopDir = path.resolve(scriptDir, '..')
@@ -26,7 +26,7 @@ if (localAppData) {
   }
 }
 
-await assertFrontendReplacement(frontendDist, targets, process.argv.includes('--replace-from-source'))
+await assertCompleteFrontend(frontendDist)
 
 for (const target of targets) {
   await rm(target, { recursive: true, force: true })

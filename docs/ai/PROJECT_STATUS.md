@@ -18,7 +18,7 @@
 
 ## 3. 已知技術風險與邊界
 
-- **前端已收斂為單一純原始碼入口**（分支 `feat/single-source-frontend`）：`vue_frontend/` 預設 `dev / build / preview` 已改由標準 Vite 從純原始碼建置全部 31 條側邊欄路由（含首頁資訊流、照片庫、觀看洞察、X 影片庫、字幕管理中心、遠端存取設定與劇院模式）；舊 `desktop/scripts/*-adapter.mjs` 暫保留供既有測試與回退參考。
+- **唯一正式前端已鎖定為保留版側邊欄宿主 + 增量模組**：`vue_frontend/` 預設 `dev / build / preview` 由 `vue_frontend/scripts/current-frontend.mjs` 驅動，整合 `home-feed/`、`photo-library/`、`insights-addon/` 與 `desktop/scripts/*-adapter.mjs`，並由 `desktop/scripts/frontend-replacement-guard.mjs`（`assertCompleteFrontend`）阻擋切回舊 `src/App.vue` 或缺少首頁／照片庫的產物。
 - **SQLite 單寫入邊界**：本機開發、Docker Compose 與 Electron 桌面版不可同時寫入同一份 SQLite 資料庫。
 - **前後端與桌面打包同步**：修改原始碼後需透過 `desktop/` 的 `sync:frontend` / `sync:backend` 同步至桌面執行期。
 - **測試覆蓋邊界**：
@@ -28,5 +28,4 @@
 
 ## 4. 尚未確認項目
 
-- `feat/single-source-frontend` 經人工檢視後合併回 `main` 與同步至桌面版執行期（`pnpm run sync:frontend`）的時機。
 - 宿主机實際運行中資料庫（`django_backend/db.sqlite3` 與 `deploy-data/db/db.sqlite3`）與桌面版資料目錄的對應狀態。
