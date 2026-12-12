@@ -39,14 +39,16 @@ function stopPolling() {
   pollingTimer = null
 }
 
-watch(totalCount, (count) => {
-  if (count > 0) startPolling()
+function syncPolling() {
+  if (totalCount.value > 0 && !wsStore.connected) startPolling()
   else stopPolling()
-})
+}
+
+watch([totalCount, () => wsStore.connected], syncPolling)
 
 onMounted(async () => {
   await fetchQueueStatus()
-  if (totalCount.value > 0) startPolling()
+  syncPolling()
 })
 
 onBeforeUnmount(stopPolling)

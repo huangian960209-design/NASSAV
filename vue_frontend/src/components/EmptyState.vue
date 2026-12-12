@@ -1,5 +1,7 @@
 <script setup>
-defineProps({
+import { computed } from 'vue'
+
+const props = defineProps({
   icon: {
     type: String,
     default: '◇',
@@ -13,13 +15,20 @@ defineProps({
     default: '',
   },
 })
+
+const safeSvgIcon = computed(() => {
+  const raw = props.icon.trim()
+  if (!raw.startsWith('<svg') || !raw.endsWith('</svg>')) return ''
+  if (/<script|<foreignObject|\bon\w+\s*=|javascript:/i.test(raw)) return ''
+  return raw
+})
 </script>
 
 <template>
   <div class="flex flex-col items-center justify-center py-16 px-8 text-center">
     <div class="text-6xl opacity-30 mb-6 animate-[float_3s_ease-in-out_infinite]">
-      <template v-if="icon.startsWith('<svg')">
-        <span v-html="icon"></span>
+      <template v-if="safeSvgIcon">
+        <span v-html="safeSvgIcon"></span>
       </template>
       <template v-else>
         {{ icon }}

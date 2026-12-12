@@ -199,7 +199,7 @@ onBeforeUnmount(() => {
 
 .confirm-btn {
   border: 1px solid transparent;
-  color: #ffffff;
+  color: var(--text-on-accent, #ffffff);
 }
 
 .confirm-btn:hover {
@@ -212,7 +212,7 @@ onBeforeUnmount(() => {
 }
 
 .confirm-btn.is-danger {
-  background: #ef4444;
+  background: var(--accent-danger, #ef4444);
 }
 
 .confirm-btn.is-info {

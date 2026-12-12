@@ -145,6 +145,73 @@ def invalidate_resource_scrape_cache(avid: str) -> None:
         logger.debug(f"[ResourceService] 清理刮削缓存失败 ({normalized}): {exc}")
 
 
+def delete_resource_files_and_backup(avid: str, *, include_html: bool = True) -> list[str]:
+    """Delete video, covers, thumbnails, and backup directory for ``avid``."""
+    import shutil
+
+    from nassav.path_safety import normalize_safe_avid
+    from nassav.video_file_deletion import unlink_video_file
+
+    safe_avid = normalize_safe_avid(avid)
+    if not safe_avid:
+        logger.warning(f"[ResourceService] 无效 avid，跳过删除文件: {avid}")
+        return []
+
+    cover_root = Path(settings.COVER_DIR)
+    video_root = Path(settings.VIDEO_DIR)
+    backup_root = Path(
+        getattr(
+            settings,
+            "RESOURCE_BACKUP_DIR",
+            Path(settings.BASE_DIR) / "resource_backup",
+        )
+    )
+    thumbnail_root = Path(
+        getattr(settings, "THUMBNAIL_DIR", cover_root / "thumbnails")
+    )
+
+    deleted_files: list[str] = []
+    mp4_path = video_root / f"{safe_avid}.mp4"
+    if mp4_path.exists():
+        try:
+            unlink_video_file(mp4_path)
+            deleted_files.append(mp4_path.name)
+        except Exception as exc:
+            logger.error(f"删除视频失败: {mp4_path}, {exc}")
+
+    cover_exts = [".jpg", ".jpeg", ".png", ".webp"]
+    if include_html:
+        cover_exts.append(".html")
+    for ext in cover_exts:
+        cover_path = cover_root / f"{safe_avid}{ext}"
+        if cover_path.exists():
+            try:
+                cover_path.unlink()
+                deleted_files.append(cover_path.name)
+            except Exception as exc:
+                logger.error(f"删除封面失败: {cover_path}, {exc}")
+
+    for size in ("small", "medium", "large"):
+        thumb_path = thumbnail_root / size / f"{safe_avid}.jpg"
+        if thumb_path.exists():
+            try:
+                thumb_path.unlink()
+                deleted_files.append(f"thumbnail/{size}/{thumb_path.name}")
+            except Exception as exc:
+                logger.error(f"删除缩略图失败: {thumb_path}, {exc}")
+
+    backup_dir = backup_root / safe_avid
+    if backup_dir.exists():
+        try:
+            for item in backup_dir.iterdir():
+                deleted_files.append(item.name)
+            shutil.rmtree(backup_dir)
+        except Exception as exc:
+            logger.error(f"删除备份目录失败: {backup_dir}, {exc}")
+
+    return deleted_files
+
+
 class ResourceService:
     """
     资源服务 - 组合各个Manager完成完整的资源操作
@@ -266,6 +333,7 @@ class ResourceService:
         *,
         scrape: bool = True,
         download_cover: bool = True,
+        refresh_m3u8: bool = True,
         progress: Callable[[str], None] | None = None,
     ) -> dict:
         """
@@ -298,11 +366,21 @@ class ResourceService:
             logger.error(f"资源 {avid} 不存在于数据库中")
             raise ResourceNotFoundError(avid, {"database": "404"})
 
-        # 从源获取最新信息
-        source_name = resource.source
-        if progress:
-            progress("source_lookup")
-        info, source_inst, html, errors = self._get_source_info(avid, source_name)
+        # 从源获取最新信息（仅当 refresh_m3u8 为 True 时请求外站源）
+        if refresh_m3u8:
+            source_name = resource.source
+            if progress:
+                progress("source_lookup")
+            info, source_inst, html, errors = self._get_source_info(avid, source_name)
+        else:
+            info = AVDownloadInfo(
+                avid=avid,
+                source=resource.source or "",
+                m3u8=resource.m3u8 or "",
+                source_title=resource.source_title or "",
+            )
+            source_inst = None
+            html = None
 
         # 更新资源
         result = self._save_all_resources(
@@ -316,7 +394,7 @@ class ResourceService:
             progress=progress,
         )
 
-        result["m3u8_updated"] = True
+        result["m3u8_updated"] = bool(refresh_m3u8)
         logger.info(f"[ResourceService] 资源 {avid} 刷新成功")
 
         # 发布元数据刷新事件
@@ -726,27 +804,7 @@ class ResourceService:
             avid: 视频编号
         """
         logger.info(f"[ResourceService] 开始删除资源文件: {avid}")
-
-        from nassav.path_safety import normalize_safe_avid
-
-        safe_avid = normalize_safe_avid(avid)
-        if not safe_avid:
-            logger.warning(f"[ResourceService] 无效 avid，跳过删除文件: {avid}")
-            return
-
-        files_to_delete = [
-            Path(settings.COVER_DIR) / f"{safe_avid}.jpg",  # 封面
-            Path(settings.COVER_DIR) / f"{safe_avid}.html",  # HTML
-            Path(settings.VIDEO_DIR) / f"{safe_avid}.mp4",  # 视频
-        ]
-
-        for file_path in files_to_delete:
-            if file_path.exists():
-                try:
-                    file_path.unlink()
-                    logger.info(f"文件已删除: {file_path}")
-                except Exception as e:
-                    logger.error(f"删除文件失败: {file_path}, {e}")
+        delete_resource_files_and_backup(avid, include_html=True)
 
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     # 私有方法 - 辅助函数

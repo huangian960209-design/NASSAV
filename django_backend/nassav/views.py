@@ -1851,7 +1851,10 @@ class RefreshResourceView(SchemaAPIView):
             try:
                 # 使用ResourceService刷新资源
                 refresh_result = resource_service.refresh_resource(
-                    avid, scrape=refresh_metadata, download_cover=refresh_metadata
+                    avid,
+                    scrape=refresh_metadata,
+                    download_cover=refresh_metadata,
+                    refresh_m3u8=bool(refresh_m3u8),
                 )
 
                 result_info["cover_downloaded"] = refresh_result["cover_saved"]
@@ -1921,80 +1924,18 @@ class DeleteResourceView(SchemaAPIView):
     """
 
     def delete(self, request, avid):
-        import shutil
-        from pathlib import Path
-
         from nassav.path_safety import normalize_safe_avid
+        from nassav.resource_service import (
+            delete_resource_files_and_backup,
+            invalidate_resource_scrape_cache,
+        )
 
         avid = normalize_safe_avid(avid)
         if not avid:
             return build_response(400, "avid参数无效", None)
 
-        cover_root = Path(settings.COVER_DIR)
-        video_root = Path(settings.VIDEO_DIR)
-        backup_root = Path(
-            getattr(
-                settings,
-                "RESOURCE_BACKUP_DIR",
-                Path(settings.BASE_DIR) / "resource_backup",
-            )
-        )
-        thumbnail_root = Path(
-            getattr(settings, "THUMBNAIL_DIR", cover_root / "thumbnails")
-        )
-
-        cover_candidates = []
-        for ext in [".jpg", ".jpeg", ".png", ".webp"]:
-            p = cover_root / f"{avid}{ext}"
-            if p.exists():
-                cover_candidates.append(p)
-
-        # 收集所有尺寸的缩略图
-        thumbnail_candidates = []
-        for size in ["small", "medium", "large"]:
-            thumb_path = thumbnail_root / size / f"{avid}.jpg"
-            if thumb_path.exists():
-                thumbnail_candidates.append(thumb_path)
-
-        mp4_path = video_root / f"{avid}.mp4"
-        backup_dir = backup_root / avid
-
-        if (
-            not cover_candidates
-            and not thumbnail_candidates
-            and not mp4_path.exists()
-            and not backup_dir.exists()
-        ):
-            return build_response(404, f"资源 {avid} 不存在", None)
-
         try:
-            deleted_files = []
-            if mp4_path.exists():
-                unlink_video_file(mp4_path)
-                deleted_files.append(mp4_path.name)
-            for p in cover_candidates:
-                deleted_files.append(p.name)
-                try:
-                    p.unlink()
-                except Exception:
-                    pass
-
-            # 删除所有尺寸的缩略图
-            for p in thumbnail_candidates:
-                deleted_files.append(f"thumbnail/{p.parent.name}/{p.name}")
-                try:
-                    p.unlink()
-                except Exception:
-                    pass
-
-            # 删除备份旧目录（若存在）
-            if backup_dir.exists():
-                try:
-                    for f in backup_dir.iterdir():
-                        deleted_files.append(f.name)
-                    shutil.rmtree(backup_dir)
-                except Exception:
-                    pass
+            deleted_files = delete_resource_files_and_backup(avid, include_html=False)
 
             # 同步删除数据库中的记录（若存在）；在删除前尝试序列化对象以便返回
             resource_data = None
@@ -2005,11 +1946,12 @@ class DeleteResourceView(SchemaAPIView):
                 if resource_obj:
                     resource_data = _serialize_resource_obj(resource_obj)
                 AVResource.objects.filter(avid=avid).delete()
-                from nassav.resource_service import invalidate_resource_scrape_cache
-
                 invalidate_resource_scrape_cache(avid)
             except Exception as e:
                 logger.warning(f"删除数据库记录失败: {e}")
+
+            if not deleted_files and resource_data is None:
+                return build_response(404, f"资源 {avid} 不存在", None)
 
             logger.info(f"已删除资源: {avid}")
             return build_response(
@@ -2265,34 +2207,28 @@ class ResourcesBatchView(SchemaAPIView):
                         )
 
                 elif action in ["delete", "delete-all"]:
-                    # 删除全部数据（视频+元数据+封面+备份）
-                    import shutil
-                    from pathlib import Path
-
-                    cover_root = Path(settings.COVER_DIR)
-                    video_root = Path(settings.VIDEO_DIR)
-                    backup_root = Path(
-                        getattr(
-                            settings,
-                            "RESOURCE_BACKUP_DIR",
-                            Path(settings.BASE_DIR) / "resource_backup",
-                        )
+                    # 删除全部数据（视频+元数据+封面+缩略图+备份）
+                    from nassav.models import AVResource
+                    from nassav.resource_service import (
+                        delete_resource_files_and_backup,
+                        invalidate_resource_scrape_cache,
                     )
 
-                    cover_candidates = []
-                    for ext in [".jpg", ".jpeg", ".png", ".webp"]:
-                        p = cover_root / f"{avid}{ext}"
-                        if p.exists():
-                            cover_candidates.append(p)
+                    deleted_files = delete_resource_files_and_backup(
+                        avid, include_html=False
+                    )
 
-                    mp4_path = video_root / f"{avid}.mp4"
-                    backup_dir = backup_root / avid
+                    resource_data = None
+                    try:
+                        resource_obj = AVResource.objects.filter(avid=avid).first()
+                        if resource_obj:
+                            resource_data = _serialize_resource_obj(resource_obj)
+                        AVResource.objects.filter(avid=avid).delete()
+                        invalidate_resource_scrape_cache(avid)
+                    except Exception:
+                        pass
 
-                    if (
-                        not cover_candidates
-                        and not mp4_path.exists()
-                        and not backup_dir.exists()
-                    ):
+                    if not deleted_files and resource_data is None:
                         results.append(
                             {
                                 "action": action,
@@ -2303,46 +2239,6 @@ class ResourcesBatchView(SchemaAPIView):
                             }
                         )
                         continue
-
-                    deleted_files = []
-                    for p in cover_candidates:
-                        deleted_files.append(p.name)
-                        try:
-                            p.unlink()
-                            logger.info(f"已删除封面: {p.name}")
-                        except Exception:
-                            pass
-
-                    if mp4_path.exists():
-                        deleted_files.append(mp4_path.name)
-                        logger.info(f"已删除视频: {mp4_path.name}")
-                        try:
-                            unlink_video_file(mp4_path)
-                        except Exception:
-                            pass
-
-                    if backup_dir.exists():
-                        try:
-                            for f in backup_dir.iterdir():
-                                deleted_files.append(f.name)
-                            shutil.rmtree(backup_dir)
-                        except Exception:
-                            pass
-
-                    # serialize and delete DB record
-                    from nassav.models import AVResource
-
-                    resource_data = None
-                    try:
-                        resource_obj = AVResource.objects.filter(avid=avid).first()
-                        if resource_obj:
-                            resource_data = _serialize_resource_obj(resource_obj)
-                        AVResource.objects.filter(avid=avid).delete()
-                        from nassav.resource_service import invalidate_resource_scrape_cache
-
-                        invalidate_resource_scrape_cache(avid)
-                    except Exception:
-                        pass
 
                     results.append(
                         {
