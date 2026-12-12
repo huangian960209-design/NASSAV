@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Start or stop the NASSAV local (non-Docker) development stack on Windows.
+  Start or stop the Nyxia local (non-Docker) development stack on Windows.
 
 .DESCRIPTION
   Opens one PowerShell window per service: Redis, Byparr, Ollama (when needed),
@@ -16,7 +16,7 @@
   .\scripts\dev-local.ps1 -NoOllama  # skip starting Ollama (translation unavailable)
   .\scripts\dev-local.ps1 -Stop      # stop everything started by this script
   .\scripts\dev-local.ps1 -UseWindowsTerminal  # one Windows Terminal window, tab per service
-  .\scripts\start-nassav.bat         # same as -UseWindowsTerminal (double-click friendly)
+  .\scripts\start-nyxia.bat          # same as -UseWindowsTerminal (double-click friendly)
 #>
 param(
     [switch]$Stop,
@@ -30,7 +30,7 @@ $ErrorActionPreference = 'Stop'
 
 trap {
     Write-Host ''
-    Write-Host "NASSAV startup failed: $($_.Exception.Message)" -ForegroundColor Red
+    Write-Host "Nyxia startup failed: $($_.Exception.Message)" -ForegroundColor Red
     exit 1
 }
 
@@ -133,7 +133,7 @@ $PsExe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.e
 
 function Start-ServiceWindow([string]$Name, [string]$Directory, [string]$Command) {
     $script = @"
-`$Host.UI.RawUI.WindowTitle = 'NASSAV $Name'
+`$Host.UI.RawUI.WindowTitle = 'Nyxia $Name'
 Set-Location -LiteralPath '$Directory'
 $Command
 "@
@@ -146,8 +146,8 @@ $Command
         if (-not (Get-Command wt -ErrorAction SilentlyContinue)) {
             throw 'Windows Terminal (wt.exe) is not on PATH. Install it from the Store or use dev-local.ps1 without -UseWindowsTerminal.'
         }
-        # wt --title takes one token; spaces break parsing (e.g. "NASSAV redis" -> run redis.exe).
-        $tabTitle = "NASSAV-$Name"
+        # wt --title takes one token; spaces break parsing (e.g. "Nyxia redis" -> run redis.exe).
+        $tabTitle = "Nyxia-$Name"
         if (-not $script:WtSessionStarted) {
             $wtArgs = @('nt', '--title', $tabTitle, '--', $PsExe) + $psArgs
             $script:WtSessionStarted = $true
@@ -197,14 +197,19 @@ if (Get-Command docker -ErrorAction SilentlyContinue) {
     $previousErrorActionPreference = $ErrorActionPreference
     try {
         $ErrorActionPreference = 'Continue'
-        $running = & docker ps --filter 'label=com.docker.compose.project=nassav' `
+        $runningNyxia = & docker ps --filter 'label=com.docker.compose.project=nyxia' `
             --filter 'status=running' -q 2>$null
         $dockerExitCode = $LASTEXITCODE
+        $runningLegacy = if ($dockerExitCode -eq 0) {
+            & docker ps --filter 'label=com.docker.compose.project=nassav' `
+                --filter 'status=running' -q 2>$null
+        } else { @() }
+        $running = @($runningNyxia) + @($runningLegacy) | Where-Object { $_ }
     } finally {
         $ErrorActionPreference = $previousErrorActionPreference
     }
     if ($dockerExitCode -eq 0 -and $running) {
-        throw 'Compose containers for nassav are running and share the same SQLite database. Run "docker compose stop" first.'
+        throw 'Compose containers for nyxia/nassav are running and share the same SQLite database. Run "docker compose stop" first.'
     }
     if ($dockerExitCode -ne 0) {
         Write-Warning 'Docker is installed but its engine is unavailable; skipping the Compose container check.'
@@ -314,7 +319,7 @@ if (-not $NoByparr) {
 }
 
 Write-Host ''
-Write-Host 'NASSAV local stack is running:'
+Write-Host 'Nyxia local stack is running:'
 Write-Host '  Frontend  http://127.0.0.1:9780'
 Write-Host '  API       http://127.0.0.1:9790'
 if (-not $NoByparr) {

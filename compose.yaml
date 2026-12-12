@@ -1,22 +1,24 @@
-name: nassav
+name: nyxia
 
 x-backend: &backend
   build:
     context: ./django_backend
-  image: nassav-backend:${NASSAV_IMAGE_TAG:-local}
+  image: nyxia-backend:${NYXIA_IMAGE_TAG:-${NASSAV_IMAGE_TAG:-local}}
   init: true
   environment: &backend-environment
     SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
     DEBUG: 'false'
     ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,api}
     CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
-    NASSAV_OPERATOR_USERNAME: ${NASSAV_OPERATOR_USERNAME:-nassav}
-    NASSAV_SECURE_COOKIES: ${NASSAV_SECURE_COOKIES:-false}
+    NYXIA_OPERATOR_USERNAME: ${NYXIA_OPERATOR_USERNAME:-${NASSAV_OPERATOR_USERNAME:-nassav}}
+    NASSAV_OPERATOR_USERNAME: ${NYXIA_OPERATOR_USERNAME:-${NASSAV_OPERATOR_USERNAME:-nassav}}
+    NYXIA_SECURE_COOKIES: ${NYXIA_SECURE_COOKIES:-${NASSAV_SECURE_COOKIES:-false}}
+    NASSAV_SECURE_COOKIES: ${NYXIA_SECURE_COOKIES:-${NASSAV_SECURE_COOKIES:-false}}
     REDIS_URL: redis://redis:6379/0
     DB_ENGINE: ${DB_ENGINE:-sqlite}
     NASSAV_COMPOSE_DB_MODE: sqlite
     DATABASE_PATH: /app/data/db/db.sqlite3
-    VIDEO_HOST_DIR: ${NASSAV_VIDEO_HOST_DIR:?Set the absolute host path to the video directory}
+    VIDEO_HOST_DIR: ${NYXIA_VIDEO_HOST_DIR:-${NASSAV_VIDEO_HOST_DIR:?Set the absolute host path to the video directory}}
     OLLAMA_URL: ${OLLAMA_URL-}
     NO_PROXY: redis,byparr,api,ollama,localhost,127.0.0.1
     no_proxy: redis,byparr,api,ollama,localhost,127.0.0.1
@@ -25,14 +27,14 @@ x-backend: &backend
   extra_hosts:
     - 'host.docker.internal:host-gateway'
   volumes:
-    - ${NASSAV_DATA_DIR:-./deploy-data}/config:/app/config
-    - ${NASSAV_DATA_DIR:-./deploy-data}/db:/app/data/db
-    - ${NASSAV_DATA_DIR:-./deploy-data}/resource:/app/resource
-    - ${NASSAV_DATA_DIR:-./deploy-data}/resource_backup:/app/resource_backup
-    - ${NASSAV_DATA_DIR:-./deploy-data}/backup:/app/backup
-    - ${NASSAV_DATA_DIR:-./deploy-data}/backup_sync:/app/backup_sync
-    - ${NASSAV_DATA_DIR:-./deploy-data}/log:/app/log
-    - ${NASSAV_DATA_DIR:-./deploy-data}/celery_beat:/app/celery_beat
+    - ${NYXIA_DATA_DIR:-${NASSAV_DATA_DIR:-./deploy-data}}/config:/app/config
+    - ${NYXIA_DATA_DIR:-${NASSAV_DATA_DIR:-./deploy-data}}/db:/app/data/db
+    - ${NYXIA_DATA_DIR:-${NASSAV_DATA_DIR:-./deploy-data}}/resource:/app/resource
+    - ${NYXIA_DATA_DIR:-${NASSAV_DATA_DIR:-./deploy-data}}/resource_backup:/app/resource_backup
+    - ${NYXIA_DATA_DIR:-${NASSAV_DATA_DIR:-./deploy-data}}/backup:/app/backup
+    - ${NYXIA_DATA_DIR:-${NASSAV_DATA_DIR:-./deploy-data}}/backup_sync:/app/backup_sync
+    - ${NYXIA_DATA_DIR:-${NASSAV_DATA_DIR:-./deploy-data}}/log:/app/log
+    - ${NYXIA_DATA_DIR:-${NASSAV_DATA_DIR:-./deploy-data}}/celery_beat:/app/celery_beat
 
 services:
   redis:
@@ -40,7 +42,7 @@ services:
     command: ['redis-server', '--appendonly', 'yes']
     restart: unless-stopped
     volumes:
-      - ${NASSAV_DATA_DIR:-./deploy-data}/redis:/data
+      - ${NYXIA_DATA_DIR:-${NASSAV_DATA_DIR:-./deploy-data}}/redis:/data
     networks:
       - internal
     healthcheck:
@@ -72,7 +74,7 @@ services:
       OLLAMA_NUM_PARALLEL: '1'
       OLLAMA_MAX_LOADED_MODELS: '1'
     volumes:
-      - ${NASSAV_DATA_DIR:-./deploy-data}/ollama:/root/.ollama
+      - ${NYXIA_DATA_DIR:-${NASSAV_DATA_DIR:-./deploy-data}}/ollama:/root/.ollama
     networks:
       - internal
     healthcheck:
@@ -203,7 +205,7 @@ services:
   frontend:
     build:
       context: ./vue_frontend
-    image: nassav-frontend:${NASSAV_IMAGE_TAG:-local}
+    image: nyxia-frontend:${NYXIA_IMAGE_TAG:-${NASSAV_IMAGE_TAG:-local}}
     restart: unless-stopped
     ports:
       - ${FRONTEND_BIND_ADDRESS:-127.0.0.1}:${FRONTEND_PORT:-9780}:80
