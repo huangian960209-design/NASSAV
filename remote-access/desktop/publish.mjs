@@ -18,7 +18,7 @@ const assetAllowed = (name) =>
     name
   )
 
-export async function preparePublicBundle(source, destination, secrets = {}) {
+export async function listPublicAssets(source) {
   const root = await realpath(source)
   const files = []
   const excluded = []
@@ -48,6 +48,11 @@ export async function preparePublicBundle(source, destination, secrets = {}) {
     if (!files.some((file) => file.name === required))
       throw new Error('缺少必要的前端資源，請先重新構建桌面版')
   }
+  return { root, files, excluded }
+}
+
+export async function preparePublicBundle(source, destination, secrets = {}) {
+  const { root, files, excluded } = await listPublicAssets(source)
   const digest = createHash('sha256')
   await mkdir(destination, { recursive: true })
   const staged = await mkdtemp(path.join(destination, 'public-'))

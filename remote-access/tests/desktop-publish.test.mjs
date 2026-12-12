@@ -71,6 +71,13 @@ test('symlink resources are rejected and runtime frontend upgrade preserves old 
     )
     assert.equal(await readFile(path.join(target, 'old.js'), 'utf8'), 'old-player-resource')
     assert.equal(await syncRemoteFrontend(source, target, path.join(directory, 'staging')), false)
+    await writeFile(path.join(source, 'assets/app.js'), 'updated')
+    await rm(path.join(target, 'sw.js'))
+    await writeFile(path.join(target, 'index.html'), 'stale')
+    assert.equal(await syncRemoteFrontend(source, target), true)
+    for (const name of ['assets/app.js', 'sw.js', 'index.html'])
+      assert.deepEqual(await readFile(path.join(target, name)), await readFile(path.join(source, name)))
+    assert.equal(await syncRemoteFrontend(source, target), false)
     const external = path.join(directory, 'external')
     await mkdir(external)
     await symlink(

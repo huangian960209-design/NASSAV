@@ -100,11 +100,7 @@ export class DesktopRemoteService {
   }
   async prepareFrontend() {
     if (this.frontendSource)
-      await syncRemoteFrontend(
-        this.frontendSource,
-        this.frontend,
-        path.join(this.directory, 'frontend-staging')
-      )
+      await syncRemoteFrontend(this.frontendSource, this.frontend)
   }
   status() {
     return {
