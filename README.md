@@ -58,29 +58,29 @@
 
 | 頁面／模組 | 主要功能 | 對應文件／入口 |
 | --- | --- | --- |
-| **首頁資訊流**（`/`） | 最近加入、精選推薦、繼續觀看與快速操作卡片 | [首頁資訊流](docs/home-feed.md) |
-| **資源庫與分類視圖**（`/resources`、`/resources/actors`、`/resources/genres`） | 進階搜尋、狀態與評分篩選、批次下載／整理／刪除、演員／分類／廠商／系列／收藏清單聚合 | [前端說明](vue_frontend/README.md) |
-| **資源詳情與字幕中心**（`/resource/:avid`） | 內建播放器、進度同步、時間戳筆記、劇院模式、AI 字幕生成／匯入／人物詞庫著色 | [字幕管理中心](docs/subtitle-center.md) |
-| **觀看洞察**（`/insights`） | 觀看時數趨勢、片段熱度分布、年度回顧與成就統計 | [觀看洞察設計](django_backend/doc/video-insights.md) |
-| **X 影片庫與照片庫**（`/x/:videoId`、`/photos`） | 本機 X 影片掃描與自適應詳情頁、獨立照片相簿與收藏檢視 | [照片庫](docs/photo-library.md) |
-| **推薦與下載管理**（`/recommendations`、`/downloads`、`/add`） | 多策略個人化推薦、外部結果刷新、批次新增與即時任務佇列 | [推薦系統](django_backend/doc/recommendation.md) |
-| **系統設定與遠端存取**（`/settings`） | 外觀與字型、Cookie 管理、多儲存路徑、遠端存取八步精靈與裝置管理 | [遠端存取 UI](docs/remote-access-ui.md) |
+| **首頁資訊流**（`/`） | 為我推薦、最近加入、我的精選、繼續觀看、X 影片貼文與右側任務中心 | [首頁資訊流](docs/home-feed.md) |
+| **資源庫與多維度分類**（`/resources`、`/resources/actors`、`/resources/genres`、`/resources/publishers`、`/resources/series`、`/resources/collections`） | 進階搜尋、地區與狀態篩選、盲盒抽選、輪盤、批次操作與收藏清單管理 | [前端說明](vue_frontend/README.md) |
+| **資源詳情與字幕中心**（`/resource/:avid`） | 內建播放器、星級評分與時間戳筆記、進度同步、劇院模式、AI 字幕與人物詞庫 | [字幕管理中心](docs/subtitle-center.md) |
+| **播放牆、推薦與下載**（`/wall`、`/recommendations`、`/downloads`、`/add`） | 播放牆篩選輪盤、隨機播放、播放佇列、個人化推薦與批次新增／下載管理 | [推薦系統](django_backend/doc/recommendation.md) |
+| **觀看洞察**（`/insights`） | 有效播放時數、觀看趨勢圖、內容偏好分布、片段熱度、2026 Wrapped 年度回顧與成就 | [觀看洞察設計](django_backend/doc/video-insights.md) |
+| **照片庫與 X 影片**（`/photos`、`/x/:videoId`） | 獨立四欄瀑布流照片庫（全部／收藏／相簿）與自適應橫直式 X 影片詳情頁 | [照片庫](docs/photo-library.md) |
+| **系統設定與遠端存取**（`/settings`） | 通用設定、時間訓練、書籤小工具、擴充功能、Cookie 管理、儲存資料與遠端存取精靈 | [遠端存取 UI](docs/remote-access-ui.md) |
 
 ### 介面預覽
 
-> 以下為 Web 端基礎頁面預覽（新版桌面側邊欄、首頁資訊流、觀看洞察、字幕管理中心與照片庫介面持續迭代中）。
+> 以下截圖取自最新側邊欄介面（為符合開源展示規範，影片封面與照片已做高斯模糊處理）。
 
-| 首頁總覽 | 資源庫列表 |
+| 首頁資訊流（`/`） | 資源庫（`/resources`） |
 | --- | --- |
-| ![首頁總覽](vue_frontend/public/preview/home.png) | ![資源庫列表](vue_frontend/public/preview/resource.png) |
+| ![首頁資訊流](vue_frontend/public/preview/home.png) | ![資源庫](vue_frontend/public/preview/resource.png) |
 
-| 資源詳情頁 | 演員聚合視圖 |
+| 資源詳情頁（`/resource/:avid`） | 觀看洞察（`/insights`） |
 | --- | --- |
-| ![資源詳情頁](vue_frontend/public/preview/resourceDetail.png) | ![演員聚合視圖](vue_frontend/public/preview/actors.png) |
+| ![資源詳情頁](vue_frontend/public/preview/resourceDetail.png) | ![觀看洞察](vue_frontend/public/preview/insights.png) |
 
-| 新增資源 | 下載管理 |
+| 照片庫（`/photos`） | 系統設定（`/settings`） |
 | --- | --- |
-| ![新增資源](vue_frontend/public/preview/addResource.png) | ![下載管理](vue_frontend/public/preview/downloads.png) |
+| ![照片庫](vue_frontend/public/preview/photos.png) | ![系統設定](vue_frontend/public/preview/settings.png) |
 
 ---
 
