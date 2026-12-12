@@ -357,17 +357,23 @@ class AVResource(models.Model):
     )
 
     metadata_created_at = models.DateTimeField(
-        null=True, blank=True, help_text="元数据首次创建时间"
+        null=True, blank=True, db_index=True, help_text="元数据首次创建时间"
     )
     metadata_updated_at = models.DateTimeField(
-        auto_now=True, help_text="元数据最后更新时间"
+        auto_now=True, db_index=True, help_text="元数据最后更新时间"
     )
-    video_saved_at = models.DateTimeField(null=True, blank=True)
-    created_at = models.DateTimeField(default=timezone.now)
+    video_saved_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
 
     class Meta:
         db_table = "nassav_avresource"
         ordering = ["-metadata_updated_at"]
+        indexes = [
+            models.Index(
+                fields=["file_exists", "-video_saved_at", "avid"],
+                name="avres_dl_feed_idx",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.avid} - {self.original_title}"

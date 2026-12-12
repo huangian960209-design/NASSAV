@@ -1,6 +1,6 @@
 # Media Harvest 本機套件下載
 
-「設定 → 擴充功能」提供本倉庫 `TwitterMediaHarvest/` 編譯的 Chrome / Edge ZIP。
+「設定 → 擴充功能」提供本倉庫 `TwitterMediaHarvest/` 編譯的 Chrome / Edge ZIP（衍生自上游 [EltonChou/TwitterMediaHarvest](https://github.com/EltonChou/TwitterMediaHarvest)，依 **MPL-2.0** 條款授權與散布）。
 下載後解壓，在瀏覽器擴充功能管理頁開啟開發人員模式，載入含 `manifest.json` 的資料夾。
 
 修改擴充功能原始碼後，從倉庫根目錄執行：

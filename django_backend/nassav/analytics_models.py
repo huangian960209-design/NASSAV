@@ -31,7 +31,7 @@ class WatchSession(models.Model):
 
 class VideoDailyStat(models.Model):
     day = models.DateField(db_index=True)
-    target = models.CharField(max_length=200)
+    target = models.CharField(max_length=200, db_index=True)
     seconds = models.FloatField(default=0)
     content_seconds = models.FloatField(default=0)
     skipped_seconds = models.FloatField(default=0)

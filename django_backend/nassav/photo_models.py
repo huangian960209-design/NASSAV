@@ -7,7 +7,7 @@ from django.db import models
 
 class Photo(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    title = models.CharField(max_length=255)
+    title = models.CharField(max_length=255, db_index=True)
     filename = models.CharField(max_length=255)
     format = models.CharField(max_length=8)
     width = models.PositiveIntegerField()
@@ -20,9 +20,9 @@ class Photo(models.Model):
     source_signature = models.CharField(max_length=80, blank=True, default="")
     source_url = models.URLField(blank=True, default="")
     source_account = models.CharField(max_length=255, blank=True, default="")
-    viewed_at = models.DateTimeField(null=True, blank=True)
+    viewed_at = models.DateTimeField(null=True, blank=True, db_index=True)
     view_count = models.PositiveIntegerField(default=0)
-    is_favorite = models.BooleanField(default=False)
+    is_favorite = models.BooleanField(default=False, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:

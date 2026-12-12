@@ -22,3 +22,4 @@ remote-access/cloud/.dev.vars*
 TwitterMediaHarvest/.yarn/
 vue_frontend/public/extensions/
 vue_frontend/public/font/NotoSansCJKtc-VF.otf
+remote-access/cloud/.remote-worker-check/

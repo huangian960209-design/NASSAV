@@ -27,6 +27,7 @@ onMounted(async () => {
     <div class="bg-secondary rounded-xl border border-white/10 p-4 space-y-3">
       <h3 class="font-semibold">NASSAV : X 下載器 · Chrome / Edge</h3>
       <p class="text-sm text-text-secondary">支援 Chrome 與 Edge。下載套件後，請依照下方步驟安裝。</p>
+      <p class="text-xs text-text-muted">基於上游開源專案 TwitterMediaHarvest（Elton H.Y. Chou，MPL-2.0 授權）封裝。</p>
       <p v-if="loading" role="status" class="text-sm text-text-muted">正在確認下載版本…</p>
       <template v-else-if="release">
         <p class="text-sm text-text-muted">版本 {{ release.version }} · 打包時間 {{ new Date(release.builtAt).toLocaleString('zh-TW') }}</p>

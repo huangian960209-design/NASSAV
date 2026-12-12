@@ -236,4 +236,4 @@ flowchart LR
 
 - [Satoing/NASSAV](https://github.com/Satoing/NASSAV) — NASSAV 原始開源專案（MIT License）
 - [Florenz0707/NASSAV](https://github.com/Florenz0707/NASSAV) — Django / Celery / Vue 重構架構基礎
-- **Media Harvest（`TwitterMediaHarvest/`）** — X（Twitter）媒體下載瀏覽器擴充功能上游專案（MPL-2.0）
+- [EltonChou/TwitterMediaHarvest](https://github.com/EltonChou/TwitterMediaHarvest) — X（Twitter）媒體下載瀏覽器擴充功能上游專案（Elton H.Y. Chou，MPL-2.0）

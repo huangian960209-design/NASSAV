@@ -26,7 +26,7 @@
 ## 近期重點（v3.0 正式版前）
 
 1. **自動化測試綠燈基線**：確認後端完整 `pytest`、前端 `pnpm run check`、`desktop` `check`、`remote-access` 測試與 `pre-commit run -a` 在目前主線穩定通過。
-2. **前端入口收斂**：逐步收斂舊版頂部導覽原始碼與新版側邊欄打包宿主之間的雙入口差異，降低長期維護成本。
+2. **唯一正式前端入口鎖定（已完成）**：已由 `vue_frontend/scripts/current-frontend.mjs`（保留版側邊欄宿主 + 首頁資訊流 + 照片庫 + 洞察）與 `assertCompleteFrontend` 守衛鎖定唯一建置與同步路徑。
 3. **遠端存取實機驗收**：完成正式 Cloudflare Worker／Pages 部署、跨網 NAT／TURN 實測與行動端長時間串流驗證。
 4. **PostgreSQL 與 Byparr 驗收收尾**：完成 PostgreSQL 備份還原演練與 Byparr 正式環境門檻檢查。
 5. **首次 GitHub Release 發布**：待桌面版與全系統回歸驗收穩定後，提供正式版本標記與安裝包下載。

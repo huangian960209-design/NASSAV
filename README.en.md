@@ -236,4 +236,4 @@ Independently maintained by [HACHI_tw](https://github.com/huangian960209-design/
 
 - [Satoing/NASSAV](https://github.com/Satoing/NASSAV) — Original NASSAV project (MIT License)
 - [Florenz0707/NASSAV](https://github.com/Florenz0707/NASSAV) — Django / Celery / Vue refactor foundation
-- **Media Harvest (`TwitterMediaHarvest/`)** — X (Twitter) media download browser extension upstream (MPL-2.0)
+- [EltonChou/TwitterMediaHarvest](https://github.com/EltonChou/TwitterMediaHarvest) — X (Twitter) media download browser extension upstream (Elton H.Y. Chou, MPL-2.0)

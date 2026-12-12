@@ -92,7 +92,7 @@ Source:
   jable:
     domain: jable.tv
     weight: 800
-    browser_fetch_strategy: browser_first
+    browser_fetch_strategy: direct_first
   memo:
     domain: memojav.com
     weight: 600
@@ -101,10 +101,10 @@ Source:
 # 用于将日语标题翻译为中文
 Translator:
   # 使用哪个翻译服务
-  active: hunyuan-mt
+  active: qwen2.5:7b
 
   # 翻译服务配置
-  hunyuan-mt:
+  qwen2.5:7b:
     # 翻译服务类型
     type: ollama
     # Ollama 服务地址
@@ -115,7 +115,7 @@ Translator:
     #   - qwen2.5:7b (中文翻译质量最好，推荐)
     #   - llama3.2:3b (速度快，资源占用小)
     #   - gemma2:9b (平衡性能和质量)
-    model: huihui_ai/hunyuan-mt-abliterated:latest
+    model: qwen2.5:7b
 
     # 请求超时时间（秒）
     timeout: 30

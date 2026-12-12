@@ -368,7 +368,7 @@ ALLOWED_HOSTS=localhost,127.0.0.1
 pip install coverage
 
 # 运行测试并收集覆盖率
-coverage run --source='.' manage.py test tests/
+uv run coverage run --source='nassav' -m pytest tests/
 
 # 生成报告
 coverage report
@@ -421,7 +421,7 @@ jobs:
       - name: Run unit tests
         run: |
           cd django_backend
-          uv run python manage.py test tests/
+          uv run pytest tests/ -v
 
       - name: Run shell script tests
         run: |
