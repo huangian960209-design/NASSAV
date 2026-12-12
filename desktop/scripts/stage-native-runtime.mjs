@@ -21,10 +21,12 @@ if (!localAppData || !appData) {
 
 const sources = {
   backendPython:
+    process.env.NYXIA_BACKEND_PYTHON_ROOT ??
     process.env.NASSAV_BACKEND_PYTHON_ROOT ??
     path.join(appData, 'uv', 'python', 'cpython-3.12.11-windows-x86_64-none'),
   backendSitePackages: path.join(backendDir, '.venv', 'Lib', 'site-packages'),
   redis:
+    process.env.NYXIA_REDIS_ROOT ??
     process.env.NASSAV_REDIS_ROOT ??
     path.join(
       localAppData,
@@ -35,6 +37,7 @@ const sources = {
       'Redis-8.10.1-Windows-x64-msys2'
     ),
   ffmpeg:
+    process.env.NYXIA_FFMPEG_EXE ??
     process.env.NASSAV_FFMPEG_EXE ??
     path.join(
       localAppData,
@@ -46,11 +49,16 @@ const sources = {
       'bin',
       'ffmpeg.exe'
     ),
-  byparr: process.env.NASSAV_BYPARR_ROOT ?? path.join(localAppData, 'nassav-dev', 'byparr'),
+  byparr:
+    process.env.NYXIA_BYPARR_ROOT ??
+    process.env.NASSAV_BYPARR_ROOT ??
+    path.join(localAppData, 'nassav-dev', 'byparr'),
   byparrPython:
+    process.env.NYXIA_BYPARR_PYTHON_ROOT ??
     process.env.NASSAV_BYPARR_PYTHON_ROOT ??
     path.join(localAppData, 'Programs', 'Python', 'Python314'),
   byparrBrowser:
+    process.env.NYXIA_BYPARR_BROWSER_CACHE ??
     process.env.NASSAV_BYPARR_BROWSER_CACHE ??
     path.join(localAppData, 'invisible-playwright', 'invisible-playwright', 'Cache'),
 }

@@ -2,8 +2,8 @@
   "name": "nassav-desktop",
   "version": "0.2.0",
   "private": true,
-  "description": "NASSAV self-contained Windows desktop application",
-  "author": "NASSAV contributors",
+  "description": "Nyxia self-contained Windows desktop application",
+  "author": "Nyxia contributors",
   "main": "dist/main/main.js",
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-static.mjs",
@@ -37,7 +37,7 @@
   },
   "build": {
     "appId": "io.nassav.desktop",
-    "productName": "NASSAV",
+    "productName": "Nyxia",
     "asar": true,
     "directories": {
       "output": "release"
@@ -60,7 +60,7 @@
     "win": {
       "target": "nsis",
       "icon": "build/icon.ico",
-      "artifactName": "NASSAV-Setup-${version}.${ext}"
+      "artifactName": "Nyxia-Setup-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,

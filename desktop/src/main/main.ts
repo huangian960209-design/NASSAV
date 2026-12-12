@@ -7,6 +7,7 @@ import {
   trustedRemoteSender,
 } from './remote-integration.js'
 import type { RemoteManager } from './remote-integration.js'
+import { BRAND, LEGACY_USER_DATA_DIR_NAME } from './brand.js'
 import { createShutdownController } from './application-restart.js'
 import { SpawnCommandRunner, FileLogger } from './command-runner.js'
 import { NativeStackManager, readLanAccessState } from './native-stack-manager.js'
@@ -57,6 +58,9 @@ const shutdown = createShutdownController({
     app.exit(code)
   },
 })
+
+// Preserve Chromium userData (%APPDATA%\NASSAV) across productName rebranding.
+app.setPath('userData', path.join(app.getPath('appData'), LEGACY_USER_DATA_DIR_NAME))
 
 const hasSingleInstanceLock = app.requestSingleInstanceLock()
 if (!hasSingleInstanceLock) {
@@ -189,7 +193,7 @@ function registerIpcHandlers(): void {
     }
     const result = await dialog.showOpenDialog({
       properties: ['openDirectory', 'createDirectory'],
-      title: '選擇 NASSAV 影片儲存目錄',
+      title: `選擇 ${BRAND.name} 影片儲存目錄`,
     })
     return result.canceled ? null : (result.filePaths[0] ?? null)
   })
@@ -200,7 +204,7 @@ function registerIpcHandlers(): void {
     }
     const result = await dialog.showOpenDialog({
       properties: ['openDirectory'],
-      title: '選擇既有 NASSAV 資料目錄（含 db/db.sqlite3）',
+      title: `選擇既有 ${BRAND.name} 資料目錄（含 db/db.sqlite3）`,
     })
     return result.canceled ? null : (result.filePaths[0] ?? null)
   })
@@ -329,16 +333,16 @@ async function stopManagedServices(): Promise<void> {
 function createTray(): void {
   const iconPath = desktopIconPath() ?? path.join(__dirname, '..', 'renderer', 'icon.ico')
   tray = new Tray(iconPath)
-  tray.setToolTip('NASSAV')
+  tray.setToolTip(BRAND.name)
   tray.setContextMenu(
     Menu.buildFromTemplate([
       {
-        label: '顯示 NASSAV',
+        label: `顯示 ${BRAND.name}`,
         click: () => revealMainWindow(),
       },
       { type: 'separator' },
       {
-        label: '結束 NASSAV',
+        label: `結束 ${BRAND.name}`,
         click: () => app.quit(),
       },
     ])

@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { access, copyFile, cp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { DEFAULT_OPERATOR_USERNAME, LEGACY_RUNTIME_DIR_NAME } from './brand.js'
 import type { DesktopConfig, RuntimePaths, SetupInput } from './types.js'
 
 const SETTINGS_VERSION = 1
@@ -23,7 +24,7 @@ export function createRuntimePaths(
   appVersion: string,
   packaged: boolean
 ): RuntimePaths {
-  const appRoot = path.join(userDataPath, 'NASSAV')
+  const appRoot = path.join(userDataPath, LEGACY_RUNTIME_DIR_NAME)
   return {
     appRoot,
     configDir: path.join(appRoot, 'config'),
@@ -82,7 +83,7 @@ export async function makeDesktopConfig(input: SetupInput): Promise<DesktopConfi
   const config: DesktopConfig = {
     version: SETTINGS_VERSION,
     frontendPort: 9780,
-    operatorUsername: 'nassav',
+    operatorUsername: DEFAULT_OPERATOR_USERNAME,
     videoDir: path.resolve(input.videoDir),
   }
   if (input.dataRoot?.trim()) {
@@ -172,7 +173,7 @@ export async function prepareRuntime(
       dataDir,
       appVersion,
       existing.SECRET_KEY || randomBytes(32).toString('hex'),
-      existing.NASSAV_XVIDEO_DIR || ''
+      existing.NYXIA_XVIDEO_DIR || existing.NASSAV_XVIDEO_DIR || ''
     ),
     {
       encoding: 'utf8',

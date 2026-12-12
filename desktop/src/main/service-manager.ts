@@ -20,7 +20,7 @@ export class ServiceManager {
     options?: { persistConfig?: boolean }
   ): Promise<void> {
     try {
-      this.progress('configuration', '正在準備 NASSAV 執行環境…')
+      this.progress('configuration', '正在準備 Nyxia 執行環境…')
       await prepareRuntime(this.paths, config, this.appVersion)
       this.complete('configuration', '執行環境已準備完成')
 
@@ -56,7 +56,7 @@ export class ServiceManager {
         await saveDesktopConfig(this.paths.settingsFile, config)
       }
 
-      this.complete('ready', '正在開啟 NASSAV…')
+      this.complete('ready', '正在開啟 Nyxia…')
     } catch (error) {
       this.onProgress({
         stage: 'services',

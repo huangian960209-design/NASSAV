@@ -6,7 +6,8 @@ import { rcedit } from 'rcedit'
 const scriptDir = path.dirname(fileURLToPath(import.meta.url))
 const projectDir = path.resolve(scriptDir, '..')
 const icoPath = path.join(projectDir, 'build', 'icon.ico')
-const unpackedExe = path.join(projectDir, 'release', 'win-unpacked', 'NASSAV.exe')
+const unpackedExe = path.join(projectDir, 'release', 'win-unpacked', 'Nyxia.exe')
+const legacyUnpackedExe = path.join(projectDir, 'release', 'win-unpacked', 'NASSAV.exe')
 const unpackedIcon = path.join(projectDir, 'release', 'win-unpacked', 'resources', 'icon.ico')
 
 async function exists(filePath) {
@@ -23,9 +24,14 @@ if (!(await exists(icoPath))) {
   process.exit(1)
 }
 
-if (await exists(unpackedExe)) {
-  await rcedit(unpackedExe, { icon: icoPath })
-  console.log(`Updated embedded icon: ${unpackedExe}`)
+const targetExe = (await exists(unpackedExe))
+  ? unpackedExe
+  : (await exists(legacyUnpackedExe))
+    ? legacyUnpackedExe
+    : null
+if (targetExe) {
+  await rcedit(targetExe, { icon: icoPath })
+  console.log(`Updated embedded icon: ${targetExe}`)
 }
 
 if (await exists(path.dirname(unpackedIcon))) {

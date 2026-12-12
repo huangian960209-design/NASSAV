@@ -22,7 +22,8 @@ const REQUIRED_PORTS = [6379, 8192, 9790, 9780]
  * the API, Redis and Byparr stay on 127.0.0.1 and all data still needs login.
  */
 export function lanAccessEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return ['1', 'true', 'yes'].includes((env.NASSAV_LAN_ACCESS ?? '').trim().toLowerCase())
+  const raw = env.NYXIA_LAN_ACCESS ?? env.NASSAV_LAN_ACCESS ?? ''
+  return ['1', 'true', 'yes'].includes(raw.trim().toLowerCase())
 }
 
 /** Apply an explicit desktop.json choice. An omitted preference leaves the process environment alone. */
@@ -31,7 +32,9 @@ export function applyConfiguredLanAccess(
   env: NodeJS.ProcessEnv = process.env
 ): void {
   if (typeof config.lanAccess !== 'boolean') return
-  env.NASSAV_LAN_ACCESS = config.lanAccess ? '1' : '0'
+  const flag = config.lanAccess ? '1' : '0'
+  env.NYXIA_LAN_ACCESS = flag
+  env.NASSAV_LAN_ACCESS = flag
 }
 
 export function readLanAccessState(
@@ -91,7 +94,7 @@ export class NativeStackManager {
     try {
       await access(manifest)
     } catch {
-      throw new Error('找不到原生 runtime manifest，請重新安裝 NASSAV。')
+      throw new Error('找不到原生 runtime manifest，請重新安裝 Nyxia。')
     }
   }
 
@@ -105,7 +108,7 @@ export class NativeStackManager {
     }
     if (occupied.length) {
       throw new Error(
-        `下列連接埠已被其他程式占用：${occupied.join(', ')}。請先關閉舊版 NASSAV、Redis 或開發服務。`
+        `下列連接埠已被其他程式占用：${occupied.join(', ')}。請先關閉舊版 Nyxia / NASSAV、Redis 或開發服務。`
       )
     }
   }

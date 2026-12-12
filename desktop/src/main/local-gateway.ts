@@ -48,7 +48,7 @@ export class LocalGateway {
             'Content-Type': 'text/plain; charset=utf-8',
           })
         }
-        response.end('NASSAV API 尚未就緒')
+        response.end('Nyxia API 尚未就緒')
       }
     })
   }
@@ -161,7 +161,7 @@ export class LocalGateway {
     }
     if (!this.savedQueuesImportFile) {
       response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' })
-      response.end('桌面匯入僅在 NASSAV Desktop 可用')
+      response.end('桌面匯入僅在 Nyxia Desktop 可用')
       return
     }
     if (request.method === 'GET') {
