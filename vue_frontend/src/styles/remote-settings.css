@@ -1,0 +1,246 @@
+/* This entry runs inside the settings iframe. Keep host chrome and other pages untouched. */
+.remote-settings .remote-guide-image {
+  background: var(--bg-primary);
+  border-radius: 12px;
+  padding: 20px;
+}
+.remote-settings input[role='switch'] {
+  appearance: none;
+  width: 36px;
+  height: 22px;
+  border-radius: 12px;
+  background: var(--text-muted);
+  position: relative;
+  cursor: pointer;
+}
+.remote-settings input[type='checkbox'][role='switch'] {
+  width: 36px;
+  height: 22px;
+}
+.remote-settings > * + * {
+  margin-top: 16px;
+}
+.remote-settings progress::-webkit-progress-value {
+  background: var(--accent-primary);
+}
+.remote-settings progress::-webkit-progress-bar {
+  background: var(--bg-secondary);
+}
+.remote-settings input[role='switch']::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  top: 3px;
+  left: 3px;
+  background: var(--bg-primary);
+  transition: transform 180ms;
+}
+.remote-settings input[role='switch']:checked {
+  background: var(--accent-primary);
+}
+.remote-settings input[role='switch']:checked::after {
+  transform: translateX(14px);
+}
+body.remote-embedded:has(.remote-settings) {
+  background: transparent;
+  min-height: 0;
+}
+.remote-settings {
+  padding: 24px;
+  font-size: 14px;
+  min-width: 0;
+  color: var(--text-primary);
+}
+.remote-settings .bg-primary {
+  background: var(--bg-primary);
+}
+.remote-settings .bg-secondary {
+  background: var(--bg-secondary);
+}
+.remote-settings h2 {
+  font-size: 24px;
+  font-weight: 600;
+}
+.remote-settings h3 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.remote-settings header {
+  margin-bottom: 20px;
+}
+.remote-settings .remote-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  margin-bottom: 24px;
+}
+.remote-settings .remote-tabs button {
+  flex: 1 0 auto;
+  white-space: nowrap;
+  border-color: transparent;
+  background: transparent;
+}
+.remote-settings button {
+  border: 1px solid var(--border-color, var(--text-muted));
+  border-radius: 9px;
+  padding: 9px 14px;
+  font-weight: 500;
+  transition:
+    background 180ms,
+    color 180ms;
+  cursor: pointer;
+}
+.remote-settings button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.remote-settings button:hover:not(:disabled),
+.remote-settings button[aria-current] {
+  background: color-mix(in srgb, var(--accent-primary) 14%, var(--bg-secondary));
+  color: var(--accent-primary);
+}
+.remote-settings .bg-accent-primary {
+  background: var(--accent-primary);
+  color: var(--bg-primary);
+  border-color: transparent;
+}
+.remote-settings :is(input:not([type='checkbox']), select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--border-color, var(--text-muted));
+  border-radius: 9px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+.remote-settings :is(input, button, summary, a):focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 3px;
+}
+.remote-settings input[type='checkbox'] {
+  accent-color: var(--accent-primary);
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.remote-settings article,
+.remote-settings fieldset,
+.remote-settings .remote-health {
+  border: 1px solid color-mix(in srgb, var(--text-muted) 22%, transparent);
+  border-radius: 16px;
+  padding: 20px;
+}
+.remote-settings .remote-hero {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+  padding: 28px 16px;
+}
+.remote-settings .remote-empty {
+  text-align: center;
+  padding: 32px 20px;
+  border: 1px dashed var(--text-muted);
+  border-radius: 16px;
+  color: var(--text-secondary);
+}
+.remote-settings .remote-empty > * + * {
+  margin-top: 12px;
+}
+.remote-settings .remote-wizard {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.remote-settings .remote-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.remote-settings .remote-steps button {
+  text-align: left;
+  border-color: transparent;
+}
+.remote-settings .remote-progress {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.remote-settings progress {
+  flex: 1;
+  height: 6px;
+  accent-color: var(--accent-primary);
+}
+.remote-settings .remote-manual > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 12px;
+}
+.remote-settings .remote-manual code {
+  flex: 1;
+  min-width: 0;
+}
+.remote-settings .remote-manual button {
+  flex-shrink: 0;
+}
+.remote-settings summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+.remote-settings details > p {
+  padding: 8px 0;
+}
+.remote-settings .remote-form-heading {
+  grid-column: 1 / -1;
+  padding-top: 12px;
+}
+.remote-settings .remote-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.remote-settings .remote-metrics strong {
+  display: block;
+  font-size: 22px;
+  margin-top: 10px;
+}
+.remote-settings [role='alert'] {
+  padding: 12px 16px;
+  border: 1px solid var(--accent-danger);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.remote-settings .remote-wizard-footer {
+  padding: 16px 0;
+  border-block: 1px solid color-mix(in srgb, var(--text-muted) 22%, transparent);
+}
+@media (max-width: 700px) {
+  .remote-settings {
+    padding: 16px;
+  }
+  .remote-settings .remote-wizard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .remote-settings .remote-steps {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .remote-settings .remote-steps button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .remote-settings .remote-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

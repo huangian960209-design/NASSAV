@@ -1,0 +1,517 @@
+.photo-library {
+  padding: 12px 16px 48px;
+  color: var(--text-primary);
+  overflow-anchor: none;
+}
+.photo-header,
+.photo-actions,
+.photo-filters,
+.photo-tabs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.photo-header {
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.photo-header h1 {
+  font-size: 30px;
+  font-weight: 700;
+}
+.photo-muted {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.photo-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 0 0 8px;
+  margin-bottom: 8px;
+  background: transparent;
+  backdrop-filter: none;
+}
+.photo-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+.photo-tabs button {
+  white-space: nowrap;
+}
+.photo-tabs button[aria-current='page'] {
+  background: var(--accent-primary);
+  color: var(--bg-primary);
+}
+.photo-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition:
+    background-color 200ms,
+    opacity 200ms;
+}
+.photo-button:hover {
+  background: color-mix(in srgb, var(--accent-primary) 16%, var(--bg-secondary));
+}
+.photo-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.photo-primary {
+  background: var(--accent-primary);
+  color: var(--bg-primary);
+}
+.photo-danger,
+.photo-error {
+  color: var(--accent-danger);
+}
+.photo-library button:focus-visible,
+.photo-preview button:focus-visible,
+.photo-preview a:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 3px;
+}
+.photo-wall {
+  position: relative;
+  width: 100%;
+}
+.photo-tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.photo-image-button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--bg-secondary);
+  cursor: pointer;
+}
+.photo-image-button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-favorite {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--bg-secondary) 85%, transparent);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  transition: opacity 200ms;
+}
+.photo-tile:hover .photo-favorite,
+.photo-tile:focus-within .photo-favorite,
+.photo-favorite[aria-pressed='true'] {
+  opacity: 1;
+}
+.photo-favorite[aria-pressed='true'] {
+  color: var(--accent-danger);
+}
+.photo-favorite[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.photo-selected {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  padding: 4px 12px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border-radius: 8px;
+}
+.photo-image-button[aria-pressed='true'] {
+  outline: 3px solid var(--accent-primary);
+  outline-offset: -3px;
+}
+.photo-batch {
+  margin: 16px 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+}
+.photo-batch input,
+.photo-field input {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 12px;
+  min-width: 0;
+}
+.photo-empty {
+  padding: 80px 16px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+.photo-preview {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+}
+.photo-preview::backdrop {
+  background: var(--bg-primary);
+}
+.photo-preview-bar {
+  padding: 12px 20px;
+  background: color-mix(in srgb, var(--bg-secondary) 85%, transparent);
+  backdrop-filter: blur(20px);
+}
+.photo-preview-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  height: calc(100% - 72px);
+}
+.photo-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+  min-height: 0;
+  cursor: grab;
+}
+.photo-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+.photo-details {
+  overflow-y: auto;
+  padding: 24px;
+  background: var(--bg-secondary);
+}
+.photo-details h2 {
+  font-size: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.photo-details h3 {
+  margin-top: 24px;
+}
+.photo-field {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+  color: var(--text-secondary);
+}
+.photo-related {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+.photo-related .photo-button {
+  padding: 0;
+  overflow: hidden;
+}
+.photo-related img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+}
+.photo-toolbar .search-input {
+  background: color-mix(in srgb, var(--bg-secondary) 65%, transparent);
+  color: var(--text-primary);
+  border-color: color-mix(in srgb, var(--border-color) 40%, transparent);
+}
+.photo-toolbar .search-input::placeholder {
+  color: var(--text-muted);
+}
+@media (hover: none) {
+  .photo-favorite {
+    opacity: 1;
+  }
+}
+@media (max-width: 700px) {
+  .photo-library {
+    padding: 16px 10px 100px;
+  }
+  .photo-toolbar {
+    padding: 12px;
+    /* A filtered ancestor would anchor the fixed mobile tabs to the toolbar. */
+    backdrop-filter: none;
+  }
+  .photo-tabs {
+    position: fixed;
+    z-index: 15;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    left: 12px;
+    right: 12px;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px;
+    margin: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--bg-secondary) 85%, transparent);
+    backdrop-filter: blur(20px);
+  }
+  .photo-tabs .photo-button {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .photo-preview-body {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  .photo-stage {
+    height: 65dvh;
+    flex: none;
+  }
+  .photo-details {
+    overflow: visible;
+  }
+  .photo-preview-bar {
+    gap: 8px;
+    padding: 8px;
+  }
+  .photo-preview-bar .photo-button {
+    padding: 8px 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-library *,
+  .photo-preview * {
+    transition: none;
+  }
+}
+
+/* Gallery-only shell width and compact browse controls. */
+#app .main-content:has(.photo-library) {
+  max-width: none;
+  width: auto;
+  min-width: 0;
+  padding-top: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+.photo-search-row,
+.photo-browse-row,
+.photo-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.photo-search-row > div:first-child {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+.photo-search-row .search-input {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.photo-browse-row {
+  margin-top: 4px;
+  justify-content: space-between;
+}
+.photo-categories {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  min-width: 0;
+  flex: 1;
+}
+.photo-categories .photo-button {
+  white-space: nowrap;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.photo-categories [aria-pressed='true'] {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.photo-categories .photo-button span {
+  position: relative;
+}
+.photo-categories [aria-pressed='true'] span::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  background: currentColor;
+}
+.photo-search-row > .photo-popover > summary {
+  background: color-mix(in srgb, var(--bg-secondary) 75%, transparent);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+.photo-tools {
+  flex: none;
+}
+.photo-popover {
+  position: relative;
+}
+.photo-popover summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--text-primary);
+}
+.photo-popover summary::-webkit-details-marker {
+  display: none;
+}
+.photo-popover summary:hover,
+.photo-popover[open] summary {
+  background: var(--bg-secondary);
+}
+.photo-popover summary:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+.photo-popover-body {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 30;
+  display: grid;
+  gap: 12px;
+  width: 240px;
+  max-width: calc(100vw - 32px);
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  box-shadow: var(--glass-shadow);
+}
+.photo-tile {
+  transition:
+    transform 180ms ease,
+    width 180ms ease,
+    height 180ms ease;
+}
+@media (max-width: 700px) {
+  .photo-library {
+    padding: 12px 12px 32px;
+  }
+  .photo-toolbar {
+    padding: 0 0 8px;
+    top: 48px;
+    backdrop-filter: blur(12px);
+  }
+  .photo-tools {
+    gap: 0;
+  }
+  .photo-popover summary {
+    width: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-tile {
+    transition: none;
+  }
+}
+
+@media (max-width: 700px) {
+  #app .main-content:has(.photo-library) {
+    padding-top: 48px;
+  }
+}
+
+.photo-toolbar.is-scrolled {
+  background: color-mix(in srgb, var(--bg-primary) 85%, transparent);
+  backdrop-filter: blur(12px);
+}
+.photo-toolbar:not(.is-scrolled) {
+  background: transparent;
+  backdrop-filter: none;
+}
+.photo-search-row .search-input {
+  height: 44px;
+  border-radius: 12px;
+}
+.photo-categories .photo-button {
+  min-height: 40px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.photo-popover summary {
+  width: 40px;
+  height: 40px;
+}
+.photo-sentinel {
+  height: 1px;
+}
+.photo-library {
+  background: transparent;
+}
+.photo-wall,
+.photo-sentinel,
+#app .main-content:has(.photo-library) {
+  background: transparent;
+}
+.photo-image-button img {
+  transition:
+    filter 150ms,
+    opacity 150ms;
+  animation: photo-arrive 150ms ease-out;
+}
+.photo-tile:hover .photo-image-button img {
+  filter: brightness(0.9);
+}
+.photo-favorite {
+  transition: opacity 150ms;
+}
+.photo-preview[open] {
+  animation: photo-arrive 150ms ease-out;
+}
+@keyframes photo-arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-image-button img,
+  .photo-preview[open] {
+    animation: none;
+    transition: none;
+  }
+}

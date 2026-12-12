@@ -1,0 +1,86 @@
+:root {
+  --subtitle-foreground: white;
+  --subtitle-background: rgb(0 0 0 / 70%);
+}
+
+.nassav-subtitle-overlay {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  text-align: center;
+  pointer-events: none;
+  z-index: 10;
+  color: var(--subtitle-foreground);
+  line-height: 1.35;
+  font-weight: 600;
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.nassav-subtitle-overlay[hidden] {
+  display: none;
+}
+.nassav-subtitle-overlay > span {
+  background: var(--subtitle-background);
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.05em 0.15em;
+}
+
+video[data-nassav-subtitles]::cue {
+  color: var(--subtitle-foreground);
+  background-color: var(--subtitle-background);
+  font-size: var(--subtitle-font-size, 1rem);
+  font-weight: 600;
+  line-height: 1.35;
+  border-radius: 4px;
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+.subtitle-person-0 {
+  color: var(--subtitle-person-0);
+}
+.subtitle-person-1 {
+  color: var(--subtitle-person-1);
+}
+.subtitle-person-2 {
+  color: var(--subtitle-person-2);
+}
+.subtitle-person-3 {
+  color: var(--subtitle-person-3);
+}
+.subtitle-person-4 {
+  color: var(--subtitle-person-4);
+}
+.subtitle-person-5 {
+  color: var(--subtitle-person-5);
+}
+:root {
+  --subtitle-person-0: #f5b1cd;
+  --subtitle-person-1: #91c9fa;
+  --subtitle-person-2: #b4dfa5;
+  --subtitle-person-3: #d3b4f5;
+  --subtitle-person-4: #f5ce91;
+  --subtitle-person-5: #8edddc;
+}
+
+video[data-nassav-subtitles]::cue(.person-0) {
+  color: var(--subtitle-person-0);
+}
+video[data-nassav-subtitles]::cue(.person-1) {
+  color: var(--subtitle-person-1);
+}
+video[data-nassav-subtitles]::cue(.person-2) {
+  color: var(--subtitle-person-2);
+}
+video[data-nassav-subtitles]::cue(.person-3) {
+  color: var(--subtitle-person-3);
+}
+video[data-nassav-subtitles]::cue(.person-4) {
+  color: var(--subtitle-person-4);
+}
+video[data-nassav-subtitles]::cue(.person-5) {
+  color: var(--subtitle-person-5);
+}

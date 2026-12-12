@@ -1,0 +1,10 @@
+.storage-locations-panel { color: var(--text-primary); padding: 24px; margin-top: 20px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 16px; }
+.storage-locations-panel > h2 { font-size: 18px; font-weight: 600; }
+.storage-locations-panel p { color: var(--text-muted); font-size: 13px; margin-top: 8px; overflow-wrap: anywhere; }
+.storage-location-row { margin-top: 20px; padding: 16px; border-radius: 12px; background: var(--bg-primary); }
+.storage-location-row label { font-weight: 600; display: block; margin-bottom: 10px; }
+.storage-location-row > div { display: flex; gap: 12px; }
+.storage-location-row input { flex: 1; min-width: 0; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 12px; background: var(--bg-secondary); color: var(--text-primary); }
+.storage-location-row button { padding: 10px 16px; background: var(--btn-primary, var(--accent-primary)); color: var(--text-primary); border-radius: 8px; white-space: nowrap; }
+.storage-location-row button:disabled { opacity: .5; cursor: wait; }
+@media(max-width:640px) { .storage-location-row > div { flex-direction: column; } }

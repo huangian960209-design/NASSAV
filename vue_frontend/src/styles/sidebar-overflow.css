@@ -1,0 +1,19 @@
+/* Preserve menu height so the sidebar scrolls rather than clipping its children. */
+#app .sidebar .sidebar-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
+}
+#app .sidebar .sidebar-body > .nav-item,
+#app .sidebar .sidebar-body > .library-menu-clip,
+#app .sidebar .sidebar-foot {
+  flex-shrink: 0;
+}
+#app .sidebar .sidebar-body::-webkit-scrollbar { display: block; width: 5px; }
+#app .sidebar .sidebar-body::-webkit-scrollbar-track { background: transparent; }
+#app .sidebar .sidebar-body::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 999px;
+}

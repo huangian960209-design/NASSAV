@@ -1,0 +1,103 @@
+.x-detail {
+  container: x-video-detail / inline-size;
+  --detail-width: 1440px;
+  --detail-columns: minmax(0, 65fr) minmax(0, 35fr);
+  max-width: var(--detail-width);
+  margin-inline: auto;
+}
+.x-detail[data-layout='portrait'] {
+  --detail-width: 1160px;
+  --detail-columns: minmax(0, min(420px, 72vh * var(--video-ratio))) minmax(0, 1fr);
+}
+.x-detail[data-layout='square'] {
+  --detail-width: 1280px;
+  --detail-columns: minmax(0, 45fr) minmax(0, 55fr);
+}
+.x-detail-grid {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+.x-detail-player {
+  aspect-ratio: var(--video-ratio);
+  max-height: 72vh;
+}
+.x-detail-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 72vh;
+  object-fit: contain;
+}
+.x-detail[data-layout='portrait'] .x-detail-player {
+  width: min(100%, 420px, calc(64vh * var(--video-ratio)));
+  margin-inline: auto;
+}
+.x-detail-card {
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--bg-secondary);
+}
+.x-detail-actions {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.x-detail-actions > *,
+.x-detail-actions > * > button {
+  min-width: 0;
+  width: 100%;
+}
+.x-detail-actions > * > button {
+  min-height: 48px;
+  padding-inline: 8px;
+}
+.x-detail-button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-primary);
+  transition: background 200ms;
+}
+.x-detail-button:hover {
+  background: var(--bg-primary);
+}
+.x-detail-info input,
+.x-detail-info textarea,
+.x-detail-notes textarea {
+  width: 100%;
+  min-width: 0;
+}
+@container (max-width: 380px) {
+  .x-detail-actions button span {
+    display: none;
+  }
+}
+@container x-video-detail (min-width: 800px) {
+  .x-detail-grid {
+    grid-template-columns: var(--detail-columns);
+    grid-template-areas: 'media info' 'notes management';
+  }
+  .x-detail-media {
+    grid-area: media;
+  }
+  .x-detail-info {
+    grid-area: info;
+  }
+  .x-detail-notes {
+    grid-area: notes;
+  }
+  .x-detail-management {
+    grid-area: management;
+  }
+  .x-detail:not([data-layout='landscape']) .x-detail-grid {
+    grid-template-areas: 'media info' 'media notes' '. management';
+  }
+  .x-detail[data-layout='portrait'] .x-detail-player {
+    width: 100%;
+    max-height: 72vh;
+  }
+}

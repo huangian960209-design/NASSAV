@@ -1,0 +1,1101 @@
+.subtitle-models {
+  font-size: 0.75rem;
+  padding-top: 0.5rem;
+}
+.subtitle-models summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+.subtitle-model-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+.subtitle-context {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.subtitle-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.subtitle-progress-heading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.subtitle-progress-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-color);
+  overflow: hidden;
+}
+.subtitle-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-primary);
+  transition: width 180ms ease-out;
+}
+.subtitle-progress-fill.is-indeterminate {
+  animation: subtitle-progress-flow 1.6s ease-in-out infinite;
+}
+.subtitle-progress-fill.is-stopped {
+  opacity: 0.4;
+}
+.subtitle-progress-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.subtitle-progress-steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.subtitle-progress-steps .is-current {
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+.subtitle-progress-steps .is-complete {
+  color: var(--text-secondary);
+}
+@keyframes subtitle-progress-flow {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(390%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .subtitle-progress-fill {
+    transition: none;
+  }
+  .subtitle-progress-fill.is-indeterminate {
+    animation: none;
+    width: 100% !important;
+    opacity: 0.5;
+  }
+}
+.subtitle-panel {
+  margin-top: 0.75rem;
+  color: var(--text-primary);
+  min-width: 0;
+}
+.subtitle-summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.subtitle-summary span {
+  margin-left: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.subtitle-body {
+  padding-top: 1rem;
+}
+.subtitle-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem 0;
+  border-top: 1px solid var(--border-color);
+}
+.subtitle-section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.subtitle-section:last-child {
+  padding-bottom: 0;
+}
+.subtitle-section h3 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.subtitle-section p {
+  margin: 0;
+}
+.subtitle-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.subtitle-section-heading > span,
+.subtitle-help,
+.subtitle-display p {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+.subtitle-display p {
+  margin-top: 0.25rem;
+}
+.subtitle-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.subtitle-field > span {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.subtitle-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.subtitle-display {
+  display: grid;
+  grid-template-columns: 1fr minmax(12rem, 1fr);
+  align-items: center;
+}
+.subtitle-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+}
+.subtitle-actions button,
+.subtitle-import button {
+  min-height: 2.5rem;
+  border-radius: 0.625rem;
+  font-size: 0.8125rem;
+  padding: 0.5rem 1rem;
+  transition:
+    background-color 0.2s,
+    opacity 0.2s;
+}
+.subtitle-refresh {
+  color: var(--text-secondary);
+  background: transparent;
+}
+.subtitle-refresh:hover {
+  color: var(--accent-primary);
+}
+.subtitle-generate {
+  color: var(--on-accent, var(--bg-primary));
+  background: var(--accent-primary);
+  font-weight: 600;
+}
+.subtitle-generate:hover {
+  opacity: 0.85;
+}
+.subtitle-panel button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.subtitle-panel button:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+.subtitle-import {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) 1fr;
+  gap: 0.75rem;
+  align-items: end;
+}
+.subtitle-field .custom-select-button {
+  box-shadow: none;
+  border-radius: 0.625rem;
+}
+
+/* The subtitle panel may sit beside a player: respond to its own width. */
+.subtitle-panel {
+  container-type: inline-size;
+  container-name: subtitle-center;
+  font-size: 0.8125rem;
+}
+.subtitle-body {
+  padding: 1rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  margin-top: 0.75rem;
+}
+.subtitle-navigation {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 0.625rem;
+  background: var(--bg-primary);
+  width: fit-content;
+  max-width: 100%;
+}
+.subtitle-navigation button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--text-secondary);
+  min-height: 2.25rem;
+}
+.subtitle-navigation button[aria-selected='true'],
+.subtitle-track.is-playing,
+.subtitle-options .is-selected,
+.subtitle-quality .is-selected {
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+.subtitle-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.subtitle-main,
+.subtitle-sidebar {
+  min-width: 0;
+}
+.subtitle-main > .subtitle-section,
+.subtitle-sidebar > .subtitle-section {
+  border: 0;
+  padding: 0;
+}
+.subtitle-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-top: 1px solid var(--border-color);
+  padding-top: 0.75rem;
+}
+.subtitle-sidebar > .subtitle-section {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.subtitle-sidebar h3 {
+  grid-column: 1 / -1;
+}
+.subtitle-panel button,
+.subtitle-dialog button {
+  touch-action: manipulation;
+}
+.subtitle-button,
+.subtitle-panel .subtitle-main button:not([role='tab']),
+.subtitle-sidebar button,
+.subtitle-dialog button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  transition:
+    background-color 180ms,
+    opacity 180ms;
+}
+.subtitle-panel button:hover:not(:disabled),
+.subtitle-dialog button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-secondary));
+}
+.subtitle-panel button:active:not(:disabled),
+.subtitle-dialog button:active:not(:disabled) {
+  opacity: 0.75;
+}
+.subtitle-panel button:disabled,
+.subtitle-dialog button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.subtitle-panel :focus-visible,
+.subtitle-dialog :focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+.subtitle-display {
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, 13rem);
+  gap: 0.75rem;
+}
+.subtitle-section-heading {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.subtitle-section-heading > button {
+  margin-left: auto;
+}
+.subtitle-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+  min-height: 3rem;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+}
+.subtitle-track strong {
+  font-size: 0.8125rem;
+  color: var(--text-primary);
+}
+.subtitle-track .subtitle-help {
+  flex: 1;
+  min-width: 5rem;
+}
+.subtitle-playing {
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.subtitle-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.subtitle-tool {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+}
+.subtitle-tool h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+.subtitle-tool p {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.subtitle-panel .subtitle-main .subtitle-dictionary-entry {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 0.75rem;
+}
+.subtitle-dictionary-entry span {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-left: auto;
+}
+.subtitle-options,
+.subtitle-quality {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.subtitle-options legend,
+.subtitle-quality legend {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+.subtitle-options label,
+.subtitle-quality label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.625rem;
+  padding: 0.625rem;
+  cursor: pointer;
+  min-height: 2.5rem;
+}
+.subtitle-quality {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.subtitle-quality legend {
+  grid-column: 1 / -1;
+}
+.subtitle-quality label {
+  flex-wrap: wrap;
+}
+.subtitle-quality label .subtitle-help {
+  flex-basis: 100%;
+}
+.subtitle-quality .is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.subtitle-model-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 0.625rem;
+  background: var(--bg-primary);
+}
+.subtitle-model-summary dt {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.subtitle-model-summary dd {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+}
+.subtitle-panel .subtitle-main button.subtitle-generate {
+  align-self: flex-start;
+  min-height: 2.5rem;
+  color: var(--on-accent, var(--bg-primary));
+  background: var(--accent-primary);
+}
+.subtitle-panel input,
+.subtitle-dialog input {
+  accent-color: var(--accent-primary);
+}
+.subtitle-accordion {
+  border-bottom: 1px solid var(--border-color);
+}
+.subtitle-accordion > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 1rem;
+  padding: 0.75rem 0;
+  cursor: pointer;
+}
+.subtitle-accordion > summary::after {
+  content: '+';
+  margin-left: auto;
+  color: var(--text-muted);
+}
+.subtitle-accordion[open] > summary::after {
+  content: '−';
+}
+.subtitle-accordion > summary span {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.subtitle-accordion-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+.subtitle-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: var(--bg-primary);
+  border-radius: 0.625rem;
+}
+.subtitle-dialog {
+  margin: auto;
+  width: min(42rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  box-shadow: 0 1rem 3rem color-mix(in srgb, var(--text-primary) 12%, transparent);
+  overflow: auto;
+  font-size: 0.8125rem;
+}
+.subtitle-dialog::backdrop {
+  background: color-mix(in srgb, var(--bg-primary) 75%, transparent);
+}
+.subtitle-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.subtitle-dialog-heading h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+.subtitle-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.subtitle-dialog-body input:not([type='radio'], [type='checkbox']) {
+  max-width: 100%;
+  min-width: 0;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+}
+.subtitle-person-names {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.75rem;
+}
+.subtitle-drop {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px dashed var(--border-color);
+  border-radius: 0.625rem;
+}
+.subtitle-progress {
+  padding: 0.75rem;
+  background: var(--bg-primary);
+  border-radius: 0.625rem;
+}
+.subtitle-progress details > p,
+.subtitle-progress-steps {
+  margin-top: 0.5rem;
+}
+.subtitle-progress.is-complete {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.subtitle-progress.is-complete .subtitle-models {
+  padding-top: 0;
+}
+.subtitle-progress.is-complete .subtitle-models[open] {
+  grid-column: 1 / -1;
+}
+@container subtitle-center (min-width: 900px) {
+  .subtitle-workspace {
+    grid-template-columns: minmax(0, 72fr) minmax(12rem, 28fr);
+  }
+  .subtitle-sidebar {
+    border-top: 0;
+    border-left: 1px solid var(--border-color);
+    padding-top: 0;
+    padding-left: 1rem;
+  }
+  .subtitle-sidebar > .subtitle-section {
+    display: flex;
+  }
+}
+@container subtitle-center (min-width: 1200px) {
+  .subtitle-tools,
+  .subtitle-quality {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container subtitle-center (max-width: 599px) {
+  .subtitle-body {
+    padding: 0.75rem;
+  }
+  .subtitle-navigation {
+    width: 100%;
+  }
+  .subtitle-navigation button {
+    flex: 1;
+    padding: 0.5rem;
+    font-size: 0.8125rem;
+  }
+  .subtitle-sidebar > .subtitle-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .subtitle-model-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .subtitle-track .subtitle-help {
+    flex-basis: 60%;
+  }
+}
+@container subtitle-center (max-width: 359px) {
+  .subtitle-tools,
+  .subtitle-quality,
+  .subtitle-display,
+  .subtitle-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .subtitle-navigation button {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 640px) {
+  .subtitle-fields,
+  .subtitle-display,
+  .subtitle-import {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .subtitle-actions .subtitle-generate {
+    flex: 1;
+  }
+}
+.subtitle-dialog-wide {
+  width: min(60rem, calc(100% - 2rem));
+}
+.subtitle-dictionary {
+  container: dictionary / inline-size;
+}
+.dictionary-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.dictionary-toolbar .subtitle-field {
+  flex-direction: row;
+  align-items: center;
+}
+.dictionary-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+  gap: 1rem;
+  height: clamp(20rem, calc(100dvh - 17rem), 31rem);
+}
+.dictionary-list {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.dictionary-people {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.subtitle-dialog button.dictionary-person {
+  text-align: left;
+  justify-content: flex-start;
+  min-height: 4.25rem;
+  flex-shrink: 0;
+}
+.subtitle-dialog button.dictionary-person[aria-pressed='true'] {
+  border-color: var(--accent-primary);
+  background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-secondary));
+}
+.dictionary-person > span:nth-child(2) {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.125rem;
+  overflow-wrap: anywhere;
+}
+.dictionary-status {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.dictionary-color-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dictionary-editor {
+  min-width: 0;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.375rem;
+}
+.dictionary-editor-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.dictionary-editor-heading h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.dictionary-editor-heading > span {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.dictionary-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.dictionary-palette {
+  display: flex;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  flex-wrap: wrap;
+}
+.dictionary-palette legend {
+  margin-bottom: 0.375rem;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+.subtitle-dialog .dictionary-palette button {
+  width: 2rem;
+  min-height: 2rem;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--bg-primary);
+}
+.subtitle-dialog .dictionary-palette button[aria-pressed='true'] {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+.dictionary-preview {
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--subtitle-background);
+  color: var(--subtitle-foreground);
+}
+.dictionary-preview small {
+  display: block;
+  margin-top: 0.375rem;
+  font-size: 0.75rem;
+}
+.dictionary-fields details summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+.dictionary-merge {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+}
+.dictionary-occurrences {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+}
+.dictionary-occurrences button {
+  text-align: left;
+  justify-content: flex-start;
+}
+.dictionary-occurrences time {
+  flex-shrink: 0;
+  color: var(--accent-primary);
+}
+.dictionary-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  border-top: 1px solid var(--border-color);
+  padding-top: 0.75rem;
+}
+.dictionary-footer button {
+  flex-shrink: 0;
+}
+.subtitle-dialog .dictionary-back {
+  display: none;
+}
+.subtitle-panel .subtitle-main button.subtitle-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-height: 5rem;
+  text-align: left;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--bg-secondary);
+}
+.subtitle-tool-title {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+}
+.subtitle-panel .subtitle-track {
+  min-height: 2.75rem;
+  padding: 0.375rem 0.5rem;
+}
+.subtitle-sidebar button.subtitle-primary-action,
+.subtitle-dialog button.dictionary-confirm {
+  color: var(--on-accent, var(--bg-primary));
+  background: var(--accent-primary);
+}
+.subtitle-sidebar button.subtitle-refresh {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+}
+.subtitle-panel .subtitle-main button.subtitle-dictionary-entry {
+  border: 0;
+  background: transparent;
+  padding: 0.5rem 0;
+}
+@container dictionary (max-width:620px) {
+  .dictionary-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dictionary-editor {
+    display: none;
+  }
+  .is-editing .dictionary-list {
+    display: none;
+  }
+  .is-editing .dictionary-editor {
+    display: block;
+  }
+  .subtitle-dialog .dictionary-back {
+    display: inline-flex;
+    margin-bottom: 0.75rem;
+  }
+  .dictionary-toolbar .subtitle-field {
+    flex-wrap: wrap;
+  }
+  .dictionary-footer {
+    flex-wrap: wrap;
+  }
+}
+.subtitle-dictionary .dictionary-list input.search-input {
+  padding-left: 2.5rem;
+}
+.dictionary-list > div:first-child {
+  margin-bottom: 0;
+}
+.dictionary-list > div:first-child > div:first-child {
+  min-width: 0;
+}
+/* Compact dictionary: scrolling belongs to the two panes, never the save bar. */
+.subtitle-dialog-wide {
+  width: min(62.5rem, calc(100% - 2rem));
+  height: min(48rem, 85dvh);
+  max-height: 85dvh;
+  overflow: hidden;
+}
+.subtitle-dialog-wide[open] {
+  display: flex;
+  flex-direction: column;
+}
+.subtitle-dialog-wide > .subtitle-dialog-heading {
+  flex-shrink: 0;
+}
+.subtitle-dialog-wide > .subtitle-dialog-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.subtitle-dictionary {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.dictionary-toolbar {
+  flex-shrink: 0;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.dictionary-toolbar p {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.dictionary-toolbar .subtitle-field > span {
+  display: none;
+}
+.dictionary-layout {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+  gap: 0.75rem;
+}
+.dictionary-editor {
+  border-left: 1px solid var(--border-color);
+  padding-left: 0.75rem;
+  padding-right: 0.25rem;
+}
+.dictionary-list {
+  gap: 0.5rem;
+}
+.subtitle-dialog button.dictionary-person {
+  min-height: 3.5rem;
+  height: 3.5rem;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 0.375rem 0.5rem;
+  gap: 0.5rem;
+}
+.dictionary-person strong,
+.dictionary-person .subtitle-help {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dictionary-status-icon {
+  color: var(--text-secondary);
+}
+.dictionary-filters {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--bg-primary);
+  border-radius: 0.5rem;
+}
+.subtitle-dialog .dictionary-filters button {
+  flex: 1;
+  padding: 0.375rem;
+  min-height: 2rem;
+  background: transparent;
+  border: 0;
+  font-size: 0.75rem;
+}
+.subtitle-dialog .dictionary-filters button[aria-pressed='true'] {
+  color: var(--accent-primary);
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  font-weight: 600;
+}
+.dictionary-editor-heading {
+  margin-bottom: 0.75rem;
+}
+.dictionary-editor-heading h3 {
+  font-size: 0.875rem;
+}
+.subtitle-dialog .dictionary-delete {
+  margin-left: auto;
+  color: var(--accent-danger);
+  background: transparent;
+}
+.dictionary-fields {
+  gap: 0.75rem;
+}
+.subtitle-dictionary .dictionary-fields input:not([type='checkbox']) {
+  min-height: 2.125rem;
+  height: 2.25rem;
+  padding: 0.375rem 0.5rem;
+  font-size: 0.8125rem;
+}
+.dictionary-palette {
+  gap: 0.5rem;
+}
+.subtitle-dialog .dictionary-palette button {
+  width: 1.625rem;
+  height: 1.625rem;
+  min-height: 1.625rem;
+}
+.dictionary-preview {
+  margin: 0;
+  min-height: 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.125rem;
+  text-align: center;
+}
+.dictionary-preview small {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.6875rem;
+  opacity: 0.65;
+}
+.dictionary-confirm-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+}
+.dictionary-footer {
+  flex-shrink: 0;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+}
+.subtitle-dialog button.dictionary-save {
+  background: var(--accent-primary);
+  color: var(--on-accent, var(--bg-primary));
+}
+.dictionary-excluded-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 50dvh;
+  overflow: auto;
+}
+.dictionary-excluded-list article {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.75rem;
+}
+@container dictionary (max-width:620px) {
+  .dictionary-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dictionary-editor {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .dictionary-toolbar {
+    align-items: center;
+  }
+  .dictionary-toolbar .dictionary-exclusions-button {
+    font-size: 0.75rem;
+    min-height: 2rem;
+  }
+}
+
+.subtitle-panel .subtitle-main button.subtitle-version-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  transition: background 0.2s;
+}
+.subtitle-panel .subtitle-main button.subtitle-version-action:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+.subtitle-version-action:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.subtitle-version-action:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.subtitle-panel .subtitle-main button.subtitle-version-restore {
+  color: var(--accent-tertiary);
+}
+.subtitle-panel .subtitle-main button.subtitle-version-delete {
+  color: var(--accent-danger);
+}

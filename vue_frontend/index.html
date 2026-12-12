@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/pwa/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0d0d14" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="NASSAV" />
+    <script>
+      // Match tablet-layout.js before the first paint, including desktop-mode iPads.
+      ;(() => {
+        const tablet =
+          /iPad/i.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+          (/Android/i.test(navigator.userAgent) && !/Mobile/i.test(navigator.userAgent))
+        if (!tablet) return
+        let mode = 'mobile'
+        try {
+          mode = localStorage.getItem('nassav-tablet-layout') || mode
+        } catch {}
+        if (mode !== 'desktop') document.documentElement.setAttribute('data-layout', 'mobile')
+      })()
+    </script>
+    <title>NASSAV - 视频资源管理</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
