@@ -160,11 +160,42 @@ docker compose exec api python manage.py createsuperuser --username nassav
 
 ### v3.0-dev（目前主線開發中）
 
-- **獨立開源專案化**：建立獨立 GitHub 倉庫（`huangian960209-design/NASSAV`），補齊 MIT 授權條款與繁體中文專案文件。
-- **Windows 免 Docker 桌面版**：新增 Electron 桌面應用程式，內建 Redis、Byparr、Django、三個 Celery Worker、FFmpeg 與下載器。
-- **本機 AI 字幕管線**：新增 Whisper 語音辨識（CUDA、局部重試與斷點恢復）、`hy-mt3` 上下文翻譯、智慧分段、後製還原、人物詞庫與字幕管理中心 UI。
-- **觀看洞察與播放升級**：新增觀看事件／會話／片段熱度／年度回顧系統；新增劇院模式、四格劇院、短片流、播放牆篩選輪盤、本機收藏播放佇列與卡片懸停預覽。
-- **擴充媒體庫與遠端存取**：新增首頁資訊流、X（Twitter）影片庫、照片庫、收藏清單與精華片段、廠商／系列／地區管理、多儲存路徑管理、WebRTC P2P 遠端存取、PWA 與唯讀 MCP 介面，並整合 `TwitterMediaHarvest` 擴充功能原始碼。
+#### 桌面端與部署體驗（Windows 免 Docker）
+
+- **Electron Windows 桌面版（`desktop/`）**：推出獨立安裝包（`NASSAV-Setup-0.2.0.exe`），內嵌 Redis、Byparr、Django API、三個 Celery Worker、FFmpeg、N_m3u8DL-RE 與新版側邊欄 Vue UI，免安裝 Docker Desktop 即可一鍵本機運行。
+- **啟動管理與故障復原**：提供 6 階段視覺化啟動畫面、首次初始化精靈（選擇儲存目錄與設定管理員密碼）、受管理服務監督與一鍵檢視日誌／重試復原機制。
+- **新版側邊欄宿主與增量整合**：統一 `pnpm run dev/build/preview` 至新版側邊欄入口，並提供獨立增量安裝腳本（`install-insights-addon.mjs`、`install-insights-backend.mjs`）。
+
+#### 本機 AI 字幕系統（Windows 本機引擎）
+
+- **Whisper 語音辨識（ASR）**：支援 CUDA GPU 加速與資源鎖定、零長度片段與受限尾界相容、局部時間戳重試、視窗快取、兩層 PCM 切片重辨識，以及中斷增量恢復（Checkpoints）。
+- **本機翻譯管線與快取**：支援 `local` 預設翻譯模型與本機 Ollama `hy-mt3`（`nassav-hymt3:1.8b-q4`）上下文日譯繁中，具備 SQLite 分階段快取（`draft` / `refine` / `final`）、品質檢查與失敗回退。
+- **智慧分段、後製與字幕管理中心**：提供逐段時間證據匹配、標點與換行排版、後製與版本還原、UTF-8 SRT 手動匯入／語言切換，以及字幕單項滑動選擇器。
+- **人物詞庫與角色著色**：新增單一編輯面板、搜尋與三段確認篩選、色票預覽、角色合併、每影片獨立候選排除（具原子寫入與版本鎖）與已載入字幕出現紀錄跳轉。
+
+#### 觀看洞察與播放體驗升級
+
+- **觀看洞察（`/insights`）**：新增播放事件追蹤、觀看會話、片段熱度統計、每日統計、定期／年度回顧報告與成就紀錄。
+- **多元劇院與播放工具**：新增劇院模式、四格同步劇院、已下載短片流（Reel，支援音高調整）、播放牆與篩選輪盤、本機收藏播放佇列、卡片懸停預覽、時間軸標記列與跨裝置觀看進度同步。
+- **串流與媒體效能**：強化 HTTP Range 串流、預讀（Lookahead）、影片 Faststart 處理與播放器離開時的錯誤提示清理。
+
+#### 資源庫深化與擴充媒體庫
+
+- **首頁資訊流**：新版首頁改為寬版影片資訊流（最近加入、精選、繼續觀看），保留捲動與清單快取並整合快速操作卡片。
+- **X（Twitter）影片庫與擴充功能**：新增本機 X 影片掃描、側車 HTML 解析、創作者／標籤聚合與自適應橫直式詳情頁（`/x/:videoId`）；倉庫整合 `TwitterMediaHarvest/` 擴充功能原始碼與打包腳本。
+- **照片庫（`/photos`）**：新增獨立於影片庫的照片索引，支援全部照片、收藏、相簿與最近檢視。
+- **片庫元資料強化**：新增自訂收藏清單與精華片段（支援起訖秒數，同時支援 AV 與 X 影片）、發行商／系列／自訂地區管理、1–4 星評分與時間戳筆記、演員進階檔案（中英文名、生日、身高三圍、罩杯、頭像裁切上傳）、進階搜尋、相關作品推薦、隨機挑選、多儲存位置管理與硬連結去重容量統計（`scripts/disk_usage.py`）。
+
+#### 遠端存取、行動端與 AI 生態
+
+- **WebRTC P2P 遠端存取（`remote-access/`）**：免公網暴露本機後端，提供 loopback Agent、Cloudflare Worker + Durable Object 信令、P-256 簽章與公鑰釘選、裝置配對與獨立 Cookie Jar、Service Worker 2 MiB Range 媒體代理，以及系統設定內的六分頁／八步設定精靈。
+- **行動端與 PWA**：新增手機／平板響應式排版、觸控回饋與 PWA 安裝支援。
+- **唯讀 MCP 介面**：新增可選 MCP 伺服器（`django_project/mcp_server.py`），供 AI 助理安全查詢片庫、演員、分類與觀看紀錄。
+
+#### 專案治理與獨立開源化
+
+- **獨立開源倉庫**：建立獨立 GitHub 倉庫（`huangian960209-design/NASSAV`），補齊根目錄 MIT `LICENSE`、繁體中文 README 與上游專案致謝。
+- **開發索引體系**：建立跨 AI Agent 專案知識與定位索引（`docs/ai/`）及完整專題文件。
 
 ### v2.4.0（2026-09-28）
 
