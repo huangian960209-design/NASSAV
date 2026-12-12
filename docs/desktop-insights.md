@@ -51,8 +51,8 @@ node desktop/scripts/install-insights-backend.mjs --apply
 已安裝副本使用明確路徑：
 
 ```powershell
-node desktop/scripts/install-insights-addon.mjs --target 'C:\Users\huang\AppData\Local\NASSAV\runtime\0.2.0\frontend\dist' --apply
-node desktop/scripts/install-insights-backend.mjs --target 'C:\Users\huang\AppData\Local\NASSAV\runtime\0.2.0\backend\app' --apply
+node desktop/scripts/install-insights-addon.mjs --target "$env:LOCALAPPDATA\NASSAV\runtime\0.2.0\frontend\dist" --apply
+node desktop/scripts/install-insights-backend.mjs --target "$env:LOCALAPPDATA\NASSAV\runtime\0.2.0\backend\app" --apply
 ```
 
 完全結束 NASSAV 後重新開啟，桌面啟動流程會使用原本的資料目錄套用 `0035_video_insights`。

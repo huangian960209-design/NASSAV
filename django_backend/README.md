@@ -1,61 +1,62 @@
-# NASSAV Django Backend
+# NASSAV Django 後端
 
-Django API、Celery 任务和 Channels WebSocket 后端。本文件提供**本地开发入口**；全栈容器部署见[Compose 部署说明](doc/compose-deployment.md)，接口与权限见[接口文档](doc/interface.md)。
+Django API、Celery 非同步任務、Channels WebSocket、本機 AI 字幕引擎與可選唯讀 MCP 後端。本文件提供**本機開發入口**；全棧容器部署見 [Compose 部署說明](doc/compose-deployment.md)，介面與權限規則見 [介面文件](doc/interface.md)。
 
-## 快速开始
+## 快速開始
 
-要求 Python 3.12+、`uv` 和 Redis。从本目录执行：
+需要 Python `3.12+`、`uv` 與 Redis。於 `django_backend/` 目錄執行：
 
 ```bash
 uv sync
 cp config/template-config.yaml config/config.yaml
-# 编辑 config/config.yaml 中的 Proxy、Source、Translator 等配置
+# 編輯 config/config.yaml 中的 Proxy、Source、Translator 等設定
 uv run python manage.py migrate
 uv run python manage.py createsuperuser --username nassav
 ```
 
-`NASSAV_OPERATOR_USERNAME` 可覆盖默认账号名；创建账号时须保持一致，密码在交互提示中设置。会话 Cookie 和 CSRF 保护业务 API，任务 WebSocket 校验登录与 Origin。配置来源及启动错误见[配置契约](doc/configuration-contract.md)。
+- `NASSAV_OPERATOR_USERNAME` 可覆蓋預設管理員帳號名；建立帳號時須保持一致，密碼於互動提示中設定。
+- 業務 API 採用單一使用者 Django Session 與 CSRF 保護，任務 WebSocket 校驗登入狀態與 Origin；設定來源與啟動驗證見 [啟動設定契約](doc/configuration-contract.md)。
+- 下載任務需要 `tools/N_m3u8DL-RE`（請使用對應平台版本並給予執行權限）；容器建置會依 [Compose 部署說明](doc/compose-deployment.md) 自動下載並校驗 SHA-256。
 
-下载任务需要 `tools/N_m3u8DL-RE`。使用项目支持的平台版本并赋予执行权限；容器构建会按[部署说明](doc/compose-deployment.md)固定下载和校验工具包。
-
-分别在独立终端运行，先启动 Redis，再启动 API 和三个 worker：
+先啟動 Redis，再於獨立終端分別啟動 API 與三個 Worker：
 
 ```bash
 uv run nassav-api
 uv run nassav-worker-default
 uv run nassav-worker-scrape
 uv run nassav-worker-download
-# 需要定时任务时，只运行一个调度器
+# 需要定時任務時，全系統僅執行一個排程器
 uv run nassav-beat
 ```
 
-API 默认监听 `127.0.0.1:9790`。默认 worker 不消费 `scrape` 和 `download` 队列；三个 worker 的并发和预取均为 1。若 Compose 中已启动 Beat，不要同时运行本机 Beat。宿主机 systemd 示例见[进程管理](doc/host-processes.md)。前端开发服务器的同源代理设置见[前端 README](../vue_frontend/README.md)。
+- API 預設監聽 `127.0.0.1:9790`。預設 Worker 不消費 `scrape` 與 `download` 佇列；三個 Worker 的並發與預取皆為 1。
+- 若 Compose 或 Electron 桌面版已在執行，**不可同時啟動本機服務寫入同一份 SQLite**。
+- Linux 宿主机 `systemd` 範例見 [宿主机行程管理](doc/host-processes.md)；Windows 一鍵本機開發見 [Windows 本機開發指南](../docs/local-dev-windows.md)；前端開發代理設定見 [前端 README](../vue_frontend/README.md)。
 
-## 数据库与部署状态
+## 資料庫與部署狀態
 
-本机默认和基础 Compose 使用 SQLite；PostgreSQL 是显式选择的外部数据库模式。开发 PostgreSQL 库的数据已导入，业务回归、备份恢复验收及正式切换尚未完成。连接方式、schema、备份与恢复见[数据库文档](doc/database.md)；正式迁移步骤见[迁移计划](doc/postgresql-migration-plan.md)。该计划中的早期“当前配置”是当时基线，不代表现在的配置。
+- 本機與基礎 Compose 預設使用 **SQLite**（WAL 模式）；**PostgreSQL** 為顯式啟用的外部資料庫模式。
+- 開發 PostgreSQL 資料庫已完成資料匯入，但業務回歸、備份恢復驗收與正式切換尚未完成。連線、Schema、備份與還原見 [資料庫說明](doc/database.md)，正式遷移步驟見 [PostgreSQL 遷移計畫](doc/postgresql-migration-plan.md)。
 
-## 开发检查
+## 可選元件與開發檢查
 
-可選唯讀 MCP 服務的安裝、啟動、專用 token 與 Grok 連接方式，
-見 [MCP 影片庫串接](doc/mcp-connector.md)。
+- **唯讀 MCP 服務**：安裝、啟動、專用 Bearer Token 與外部串接見 [MCP 影片庫串接](doc/mcp-connector.md)。
+- **本機 AI 字幕引擎（Windows）**：環境安裝、Whisper CUDA 設定與翻譯快取見 [本機 AI 字幕](doc/subtitles.md)。
 
 ```bash
 uv run python manage.py check
 uv run pytest tests/ -v
 ```
 
-仓库提交前还需在根目录运行 `pre-commit run -a`。涉及外部 Ollama 的旧集成脚本需要相应服务，隔离环境未提供时应单独记录其结果。
+提交前請於倉庫根目錄執行 `pre-commit run -a`。涉及外部 Ollama 的舊翻譯整合測試需本機啟動 Ollama；線上外站抓取測試預設關閉，詳見 [測試套件總覽](tests/README.md)。
 
-## 详细文档
+## 詳細文件
 
-- [接口、登录与任务 WebSocket](doc/interface.md)
-- [数据库模型、模式与备份](doc/database.md)
-- [配置校验与覆盖顺序](doc/configuration-contract.md)
-- [资源、下载、推荐模块边界](doc/p5-domain-boundaries.md)
-- [Compose 部署和外部 PostgreSQL](doc/compose-deployment.md)
-- [运行脚本清单](doc/script-inventory.md)及[脚本用法](scripts/README.md)
+- **介面、資料與設定**：[介面與 WebSocket](doc/interface.md) · [資料庫與備份](doc/database.md) · [啟動設定契約](doc/configuration-contract.md) · [代理路由](doc/proxy-routing.md) · [業務模組邊界](doc/p5-domain-boundaries.md)
+- **功能設計**：[推薦系統](doc/recommendation.md) · [本機 AI 字幕](doc/subtitles.md) · [觀看洞察與年度回顧](doc/video-insights.md) · [MCP 影片庫串接](doc/mcp-connector.md)
+- **部署與維運**：[Compose 部署與 PostgreSQL](doc/compose-deployment.md) · [宿主机行程管理](doc/host-processes.md) · [PostgreSQL 遷移計畫](doc/postgresql-migration-plan.md) · [Byparr 驗收紀錄](doc/byparr-rollout-validation.md)
+- **腳本、除錯與測試**：[可執行腳本清單](doc/script-inventory.md) · [腳本用法說明](scripts/README.md) · [除錯與測試端點](doc/debug.md) · [測試套件總覽](tests/README.md)
 
 ## License
 
-MIT License
+MIT License（詳見根目錄 [LICENSE](../LICENSE)）。

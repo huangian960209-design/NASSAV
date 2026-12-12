@@ -1,7 +1,6 @@
 # NASSAV 遠端存取架構與進度
 
-以[原始分享方案](https://chatgpt.com/s/t_6b1406eff23c8191bdb311e83a8015c7)為起點，
-已從第一階段 HTTP adapter 擴充為可本機驗證的 WebRTC 遠端子系統。
+本子系統已從第一階段 HTTP adapter 擴充為可本機驗證的 WebRTC P2P 遠端存取架構。
 部署、操作及完整限制見 [remote-access/README.md](../remote-access/README.md)。
 
 ## 現有實作

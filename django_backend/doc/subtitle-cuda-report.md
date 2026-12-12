@@ -41,7 +41,7 @@ CPU 包完全保留。CUDA DLL、cuBLAS、CUDA runtime 等逐檔雜湊保存在�
 模型 CUDA0 buffer 約 1080.58 MB，能產生完整 JSON 與 token 欄位。
 官方包的編譯 ARCHS 為 500／610／700／750／800／860／890／900，不能宣稱有 sm_120
 原生 cubin；相容執行與首次初始化成本以實測為準。
-原始證據：[evidence.log](../../tmp/subtitle-cuda-20261206/evidence.log)。
+原始證據（本機實驗產物，不納入 Git）：`tmp/subtitle-cuda-20261206/evidence.log`。
 早期功能探針曾與 CPU 基準重疊，不用其耗時推估加速倍數。
 
 Auto 使用已驗證 CUDA，失敗時明確記錄原因並單次回退 CPU；CUDA 強制模式失敗即停止，
@@ -102,43 +102,40 @@ CPU 長片有 16 段缺少足夠 token 對齊證據；CUDA 長片修正 1 處局
 追求速度修改智慧斷句核心。音訊長度檢查皆通過，仍有長句、閱讀速度及行寬軟性提示。
 因此不能將本次加速解讀成已證實相同辨識準確率或相同同步品質。
 
-完整文字／時間差異、模型等待與階段指標見
-[comparison.json](../../tmp/subtitle-cuda-20261206/comparison.json)。
+完整文字／時間差異、模型等待與階段指標見本機實驗產物 `tmp/subtitle-cuda-20261206/comparison.json`。
 其中序列相似度只描述兩份輸出差異，沒有人工參考，不是辨識準確率、CER 或同步誤差。
-人工抽查樣本保留原始固定 PCM 時間，原影片需再加 60 秒；音訊片段起點見同名 JSON：
+人工抽查樣本保留原始固定 PCM 時間，原影片需再加 60 秒；音訊片段起點見同名 JSON（皆位於本機 `tmp/`，不納入版本控制）：
 
-- 60 秒：[音訊](../../tmp/subtitle-cuda-20261206/review/60-cold.wav)、[CPU／CUDA 節錄](../../tmp/subtitle-cuda-20261206/review/60-cold.json)。
-- 300 秒：[音訊](../../tmp/subtitle-cuda-20261206/review/300-cold.wav)、[CPU／CUDA 節錄](../../tmp/subtitle-cuda-20261206/review/300-cold.json)。
-- 1800 秒：[音訊](../../tmp/subtitle-cuda-20261206/review/1800-cold.wav)、[CPU／CUDA 節錄](../../tmp/subtitle-cuda-20261206/review/1800-cold.json)。
+- 60 秒：音訊 `tmp/subtitle-cuda-20261206/review/60-cold.wav`、CPU／CUDA 節錄 `tmp/subtitle-cuda-20261206/review/60-cold.json`。
+- 300 秒：音訊 `tmp/subtitle-cuda-20261206/review/300-cold.wav`、CPU／CUDA 節錄 `tmp/subtitle-cuda-20261206/review/300-cold.json`。
+- 1800 秒：音訊 `tmp/subtitle-cuda-20261206/review/1800-cold.wav`、CPU／CUDA 節錄 `tmp/subtitle-cuda-20261206/review/1800-cold.json`。
 
-原始資料與摘要：
-[CPU 短樣本](../../tmp/subtitle-cpu-short-serial-20261206/summary.json)、
-[CPU 長片](../../tmp/subtitle-cpu-fixed-20261206/summary.json)、
-[CUDA 六輪](../../tmp/subtitle-cuda-benchmark-20261206/summary.json)。
+原始資料與摘要（本機 `tmp/` 產物）：
+CPU 短樣本 `tmp/subtitle-cpu-short-serial-20261206/summary.json`、
+CPU 長片 `tmp/subtitle-cpu-fixed-20261206/summary.json`、
+CUDA 六輪 `tmp/subtitle-cuda-benchmark-20261206/summary.json`。
 CPU 長片目錄中的早期短樣本不作效能比較，正式選用路徑逐輪記於 comparison.json。
 
 ## 故障回歸與部署驗證
 
 原第 59／133／179 號視窗均已在 CUDA 通過，合法末尾分別為 10.325／20.140／1.770 秒。
 第 179 號初次時間戳仍異常，僅對該視窗原模型重試後成功，其餘視窗未重跑、沒有回退 CPU。
-完整 JSON 與證據見 [GPU 視窗回歸](../../tmp/subtitle-cuda-20261206/gpu-faults/result.json)。
+完整 JSON 與證據見本機產物 `tmp/subtitle-cuda-20261206/gpu-faults/result.json`。
 
 102 項相關後端測試、12 項前端測試通過，前端建置及修改檔案的 ESLint、compileall、
 pre-commit 通過；後續診斷收尾另以 15 項相關測試確認。依本次要求只驗證改動範圍。
-安裝器以實際推論驗證後安裝獨立 CUDA 包，見
-[安裝回條](../../tmp/subtitle-cuda-20261206/installed-validation/Release/nassav-cuda.json)。
+安裝器以實際推論驗證後安裝獨立 CUDA 包，見本機安裝回條 `tmp/subtitle-cuda-20261206/installed-validation/Release/nassav-cuda.json`。
 
 正式橋接與面板資產已套用，default worker 在閒置時暫停消費、重啟並確認恢復 default
 佇列，預設模式為 Auto。部署檔 SHA-256 與來源逐檔一致；不需要新資料庫遷移。
 安裝版另實測 CUDA 生成（12 段日文及繁中）、強制 CUDA 不可用時停止、Auto 真正以
-CPU 推論及無語音回條，四個情境全數通過，見
-[安裝版驗證](../../tmp/subtitle-cuda-20261206/installed-smoke/result.json)。
+CPU 推論及無語音回條，四個情境全數通過，見本機驗證結果 `tmp/subtitle-cuda-20261206/installed-smoke/result.json`。
 原 DSOD-060 任務仍為 done／100%，日文、繁中各 431 段；本次基準與安裝煙測沒有覆寫它。
 頁面重新載入後顯示新的運算紀錄與等待提示。
 
 改動位於 `subtitles/asr_backend.py`、`engine.py`、`runner.py`、`recognition_recovery.py`、
 `service.py`、設定模板、CUDA 安裝／效能腳本及 `SubtitlePanel.vue`／進度標籤。
-部署雜湊見 [deployed-source.json](../../tmp/subtitle-cuda-20261206/deployed-source.json)，
+部署雜湊見本機 `tmp/subtitle-cuda-20261206/deployed-source.json`，
 更新前已存在的橋接檔保留於 `tmp/subtitle-cuda-20261206/runtime-backup/`。
 
 ## 回退與限制

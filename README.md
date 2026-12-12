@@ -149,10 +149,77 @@ docker compose exec api python manage.py createsuperuser --username nassav
 
 ## 文件導覽
 
-- **核心技術文件**：[後端介面](django_backend/doc/interface.md) · [資料庫與備份](django_backend/doc/database.md) · [設定契約](django_backend/doc/configuration-contract.md) · [代理路由](django_backend/doc/proxy-routing.md) · [業務模組邊界](django_backend/doc/p5-domain-boundaries.md) · [專案品質與邊界](docs/project-quality.md)
-- **功能專題文件**：[推薦系統](django_backend/doc/recommendation.md) · [本機 AI 字幕](django_backend/doc/subtitles.md) · [字幕管理中心](docs/subtitle-center.md) · [觀看洞察](django_backend/doc/video-insights.md) · [首頁資訊流](docs/home-feed.md) · [照片庫](docs/photo-library.md) · [MCP 串接](django_backend/doc/mcp-connector.md)
-- **桌面、行動與遠端**：[Windows 桌面版](docs/desktop-windows.md) · [新版桌面洞察整合](docs/desktop-insights.md) · [遠端存取架構](docs/remote-access.md) · [遠端存取使用指南](docs/remote-access-user-guide.md) · [PWA 部署](docs/pwa.md) · [擴充功能打包](docs/media-harvest-download.md)
-- **AI 協作與開發索引**：[倉庫開發規範（AGENTS.md）](AGENTS.md) · [AI 開發索引入口](docs/ai/README.md) · [專案進度與已知風險](docs/ai/PROJECT_STATUS.md)
+### 子專案入口
+
+| 文件 | 說明 |
+| --- | --- |
+| [後端開發說明](django_backend/README.md) | Django + Celery + Channels 本機開發、指令入口與測試說明 |
+| [前端開發說明](vue_frontend/README.md) | Vue 3 + Vite 新版側邊欄入口、介面預覽、代理設定與檢查指令 |
+| [遠端存取部署說明](remote-access/README.md) | WebRTC P2P Agent、Cloudflare Worker 信令與 HTTPS PWA 部署流程 |
+| [Media Harvest 擴充功能](TwitterMediaHarvest/README.md) | X（Twitter）媒體下載擴充功能原始碼說明（MPL-2.0） |
+
+### 核心架構、介面與資料庫
+
+| 文件 | 說明 |
+| --- | --- |
+| [後端介面與 WebSocket](django_backend/doc/interface.md) | REST API 端點、Session/CSRF 登入驗證與即時任務 WebSocket 協定 |
+| [資料庫與備份說明](django_backend/doc/database.md) | ORM 資料表 Schema、SQLite／PostgreSQL 模式、備份與還原策略 |
+| [啟動設定契約](django_backend/doc/configuration-contract.md) | `config.yaml`、`.env` 與環境變數優先順序及啟動驗證規則 |
+| [代理路由設定](django_backend/doc/proxy-routing.md) | 頁面抓取、Byparr 與下載器（`N_m3u8DL-RE`）的獨立代理分流規則 |
+| [業務模組邊界](django_backend/doc/p5-domain-boundaries.md) | 資源刮削、下載與推薦三大領域的職責切分與相容約束 |
+| [專案品質與運行邊界](docs/project-quality.md) | 存取控制、SQLite 單寫入邊界、驗證範圍與目前驗收狀態 |
+
+### 功能專題設計
+
+| 文件 | 說明 |
+| --- | --- |
+| [推薦系統設計](django_backend/doc/recommendation.md) | 推薦器／策略分層、本地偏好召回、回饋學習、封面快取與屏蔽清單 |
+| [本機 AI 字幕引擎](django_backend/doc/subtitles.md) | Whisper CUDA 辨識、`hy-mt3` 上下文翻譯、SQLite 階段快取與引擎安裝 |
+| [字幕管理中心 UI](docs/subtitle-center.md) | 字幕面板操作、人物詞庫、角色著色、合併與排除規則 |
+| [觀看洞察與年度回顧](django_backend/doc/video-insights.md) | 播放事件收集、統計語義、片段熱度、年度回顧與資料清理 |
+| [首頁影片資訊流](docs/home-feed.md) | 新版首頁寬版資訊流、快速操作卡片與清單快取設計 |
+| [照片庫](docs/photo-library.md) | 獨立照片索引、收藏、相簿與側邊欄切換入口 |
+| [MCP 影片庫串接](django_backend/doc/mcp-connector.md) | 可選唯讀 Streamable HTTP MCP 伺服器、Bearer Token 驗證與外部連線 |
+
+### 部署、桌面端、行動端與遠端存取
+
+| 文件 | 說明 |
+| --- | --- |
+| [Windows 免 Docker 桌面版](docs/desktop-windows.md) | Electron 安裝包、內建服務、6 階段啟動畫面、區域網路與資料匯入 |
+| [新版桌面前端整合](docs/desktop-insights.md) | 新版側邊欄宿主整合流程、增量更新安裝器與回退說明 |
+| [Windows 本機開發指南](docs/local-dev-windows.md) | `scripts/dev-local.ps1` 一鍵本機啟動、Byparr／Ollama 準備與硬連結容量統計 |
+| [全棧 Docker Compose 部署](django_backend/doc/compose-deployment.md) | SQLite／PostgreSQL Compose 編排、GPU／Ollama Profile 與反向代理需求 |
+| [宿主机行程管理](django_backend/doc/host-processes.md) | Linux `systemd` 執行 API、三個 Worker 與單一 Beat 的服務範例 |
+| [遠端存取架構與進度](docs/remote-access.md) | WebRTC DataChannel、P-256 簽章、權限邊界與 2 MiB Range 播放設計 |
+| [桌面遠端存取使用指南](docs/remote-access-user-guide.md) | 系統設定八步精靈操作、背景常駐選項、安全儲存與診斷對照 |
+| [遠端存取 UI 與樣式排查](docs/remote-access-ui.md) | 遠端存取六分頁功能對照、樣式隔離與更新驗證要點 |
+| [PWA 部署與驗證](docs/pwa.md) | Service Worker 外殼快取策略、私有 HTTPS 要求與 iOS／Android 安裝 |
+| [Media Harvest 本機套件下載](docs/media-harvest-download.md) | Chrome／Edge 擴充功能一鍵打包、本機資料夾下載與推文側車 HTML 匯出 |
+
+### 測試、腳本與除錯工具
+
+| 文件 | 說明 |
+| --- | --- |
+| [後端測試套件總覽](django_backend/tests/README.md) | pytest 執行方式、外站測試開關、存取隔離與各模組測試分類 |
+| [維護腳本用法說明](django_backend/scripts/README.md) | 批次翻譯、元資料補齊、頭像修復、標籤映射與基準測試腳本參數 |
+| [可執行腳本清單](django_backend/doc/script-inventory.md) | 活動腳本、Django 管理命令、測試腳本與已退役入口盤點 |
+| [除錯與測試端點](django_backend/doc/debug.md) | 開發除錯 API、來源診斷案例與問題排查紀錄 |
+
+### 遷移計畫與階段驗收紀錄
+
+| 文件 | 說明 |
+| --- | --- |
+| [PostgreSQL 遷移計畫](django_backend/doc/postgresql-migration-plan.md) | SQLite 轉 PostgreSQL 的分階段演練、備份還原與停寫切換計畫 |
+| [Byparr 驗收與回滾紀錄](django_backend/doc/byparr-rollout-validation.md) | Byparr 本機切換結果、P4/P5 待補門檻與回滾程序（另見 [遷移計畫](django_backend/doc/byparr-migration-plan.md)、[試跑紀錄](django_backend/doc/byparr-trial-results.md)、[Cloudflare 替代調研](django_backend/doc/cloudflare-alternatives.md)） |
+| [非同步刮削計畫與驗證](django_backend/doc/async-scraping-compose-plan.md) | 非同步刮削與進度通道規劃（[P1](django_backend/doc/async-scraping-p1-validation.md) · [P2](django_backend/doc/async-scraping-p2-validation.md) · [P3](django_backend/doc/async-scraping-p3-channel-evaluation.md) · [P4](django_backend/doc/async-scraping-p4-validation.md)） |
+| [本機 AI 字幕階段驗收報告](django_backend/doc/subtitle-cuda-report.md) | Whisper CUDA 驗收紀錄（另見 [Phase 1/2 診斷](django_backend/doc/subtitle-phase12-report.md) · [Phase 4A 模型生命週期](django_backend/doc/subtitle-phase4a-report.md) · [Phase 4B/4C 時間證據與斷點](django_backend/doc/subtitle-phase4bc-report.md) · [Phase 5 翻譯效能](django_backend/doc/subtitle-phase5-report.md)） |
+
+### AI 協作規範與開發索引
+
+| 文件 | 說明 |
+| --- | --- |
+| [倉庫級開發規範（AGENTS.md）](AGENTS.md) | 跨 AI Agent 共用開發、UI 設計系統、測試與提交流程規範（另見 [後端規範](django_backend/AGENT.md) · [前端規範](vue_frontend/AGENT.md) · [擴充功能規範](TwitterMediaHarvest/AGENTS.md)） |
+| [AI 開發索引入口](docs/ai/README.md) | 按任務快速導航：[目錄地圖](docs/ai/PROJECT_MAP.md) · [架構邊界](docs/ai/ARCHITECTURE.md) · [功能測試定位](docs/ai/FEATURES.md) · [UI 定位](docs/ai/UI_MAP.md) · [指令速查](docs/ai/COMMANDS.md) · [專案現況](docs/ai/PROJECT_STATUS.md) · [搜尋排除](docs/ai/SEARCH.md) |
 
 ---
 

@@ -49,7 +49,7 @@ Whisper 的準備函式含資產校驗，不能把其耗時全部稱為模型載
 
 ### 測量結果
 
-完整結果以 [summary.json](../../tmp/subtitle-phase12-verified-20261206/summary.json) 為準。
+完整結果以本機實驗產物 `tmp/subtitle-phase12-verified-20261206/summary.json`（不納入版本控制）為準。
 所有六輪完成前，不將長片穩定性標記為通過。下方表格於測試結束後填入。
 
 | 樣本／輪次 | 結果                   | runner 總秒數 | ASR 含 VAD（秒） | 翻譯（秒） | 校正（秒） | 分段（秒） | token/s | 日文／繁中段數 |
@@ -96,8 +96,8 @@ Whisper 的準備函式含資產校驗，不能把其耗時全部稱為模型載
 首輪耗時 1235.351s 後因原生時間戳驗證失敗。79 個辨識視窗中，78 個有效視窗已保存在隔離 checkpoint；第 57 號視窗的單次重試仍失敗。
 已用相同 VAD、同一模型及相同音訊，在不修改正式邏輯下獨立重現：原片 00:15:54.975–00:16:05.300（10.325 秒）。
 初次與重試的末段皆為 8.760–11.380 秒，結束點超過音訊 1.055 秒，超過既有 1 秒容許值 55 毫秒。
-紀錄見 [fault-window.json](../../tmp/subtitle-phase12-verified-20261206/fault-window.json)，
-重現工具為 [fault_probe.py](../../tmp/subtitle-phase12-verified-20261206/fault_probe.py)。其中原生執行檔使用 Windows 短路徑，符合正式 runner 的處理方式。
+紀錄見本機產物 `tmp/subtitle-phase12-verified-20261206/fault-window.json`，
+重現工具為 `tmp/subtitle-phase12-verified-20261206/fault_probe.py`。其中原生執行檔使用 Windows 短路徑，符合正式 runner 的處理方式。
 本次依 Phase 1/2 範圍不放寬驗證、不修改時間戳或跳過對白。後續應先針對該視窗制定合法音訊邊界處理與回歸測試，確認長片可完成，再評估 GPU 加速。
 
 ### 故障修復後回歸（2026-12-06）
@@ -108,7 +108,7 @@ Whisper 的準備函式含資產校驗，不能把其耗時全部稱為模型載
 原片第 59、133、179 號故障視窗均已用正式模型重測，初次辨識及原模型重試皆通過時間戳檢查。
 相同 30 分鐘樣本以極致品質、7B 翻譯、上下文、完整校正及局部重辨識完成，輸出 247 段繁中字幕，
 通過音訊長度檢查；16 段缺乏足夠對齊證據而保守處理，不宣稱逐字精確對齊。
-結果位於 [result.json](../../tmp/subtitle-fix-cases/validation-30-fixed/result.json)。
+結果位於本機 `tmp/subtitle-fix-cases/validation-30-fixed/result.json`。
 此回歸復用既有有效快取，不能當作新的冷啟動效能基準；上方失敗結果仍保留為修復前紀錄。
 
 正式 DSOD-060 任務沿用原本極致品質與 7B 設定重試後，狀態為 `done`、進度 100%、錯誤欄位為空。
@@ -145,8 +145,7 @@ Whisper 的準備函式含資產校驗，不能把其耗時全部稱為模型載
 另找到同日 03:02 的歷史 Ollama 日誌，辨識出 SM 12.0、載入 cuda_v13 backend，
 並記錄 7.5B 模型 33／33 層 offload。這是歷史相容性證據，不冒充本次各輪的逐層測量。
 
-模型 digest、架構、量化與原始硬體查詢位於
-[diagnostics.json](../../tmp/subtitle-phase12-verified-20261206/diagnostics.json)。
+模型 digest、架構、量化與原始硬體查詢位於本機 `tmp/subtitle-phase12-verified-20261206/diagnostics.json`。
 每輪 manifest 記錄樣本 SHA-256；measurements 記錄 token、載入回條、階段耗時及 backend 證據。
 
 ## 限制與下一階段
