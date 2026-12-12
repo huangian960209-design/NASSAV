@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="vue_frontend/public/brand-mark.png" alt="Nyxia Logo" width="84" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="vue_frontend/public/favicon-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="vue_frontend/public/favicon.svg" />
+  <img src="vue_frontend/public/favicon.svg" alt="Nyxia Logo" width="84" />
+</picture>
 
 # Nyxia
 
