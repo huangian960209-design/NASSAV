@@ -1,0 +1,7 @@
+build/*
+!build/icon.ico
+!build/icon.png
+dist/
+node_modules/
+release/
+release-*/

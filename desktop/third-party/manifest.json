@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "platform": "win32-x64",
+  "components": [
+    {
+      "name": "CPython backend runtime",
+      "version": "3.12.11",
+      "source": "https://github.com/astral-sh/python-build-standalone",
+      "license": "Python-2.0",
+      "probe": "backend/python/python.exe",
+      "sha256": "8b3dd06c02d038c4cc10a0dd132285a7b07bed5e4e6c20251c896105c69e266a"
+    },
+    {
+      "name": "CPython Byparr runtime",
+      "version": "3.14.7",
+      "source": "https://www.python.org/downloads/release/python-3147/",
+      "license": "Python-2.0",
+      "probe": "byparr/python/python.exe",
+      "sha256": "4942b86a6597e5aee0128daa00050ed79bc21f6e709a78eb19cbfeb0c2f39ac9"
+    },
+    {
+      "name": "Redis Windows fork",
+      "version": "8.10.1",
+      "source": "https://github.com/redis-windows/redis-windows",
+      "license": "RSALv2-or-SSPLv1-or-AGPL-3.0-only",
+      "probe": "redis/redis-server.exe",
+      "sha256": "d40c6a282d6ae2399650401b29f43c51f3a6d4954aa62e438267910f0320be6e"
+    },
+    {
+      "name": "FFmpeg Gyan full build",
+      "version": "9.0.2",
+      "source": "https://www.gyan.dev/ffmpeg/builds/",
+      "license": "GPL-3.0-or-later",
+      "probe": "tools/ffmpeg.exe",
+      "sha256": "589e50b766d251afdf181dd664d40bd94407e200b019989fd7468c7d118a28d0"
+    },
+    {
+      "name": "N_m3u8DL-RE",
+      "version": "0.5.1-beta",
+      "source": "https://github.com/nilaoda/N_m3u8DL-RE/releases/tag/v0.5.1-beta",
+      "license": "MIT",
+      "probe": "backend/app/tools/N_m3u8DL-RE.exe",
+      "sha256": "a2100bd7b1829858e5c1388b427a93c3a5afcf81288450d2e38a587c246647e3"
+    },
+    {
+      "name": "Byparr",
+      "version": "3.0.4",
+      "source": "https://github.com/ThePhaseless/Byparr/tree/v3.0.4",
+      "license": "MIT",
+      "probe": "byparr/app/uv.lock",
+      "sha256": "d107c6bd5d73bc2caf1cd4e75d3dec0120deb9517018fd5dbbc47ac4b16ce27c"
+    }
+  ]
+}

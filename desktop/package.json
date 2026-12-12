@@ -1,0 +1,83 @@
+{
+  "name": "nassav-desktop",
+  "version": "0.2.0",
+  "private": true,
+  "description": "NASSAV self-contained Windows desktop application",
+  "author": "NASSAV contributors",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-static.mjs",
+    "dev": "corepack pnpm run build && electron .",
+    "lint": "eslint .",
+    "stage:native": "node scripts/stage-native-runtime.mjs",
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check": "corepack pnpm run lint && corepack pnpm run test && corepack pnpm run typecheck && corepack pnpm run build",
+    "icon": "node scripts/generate-icon.mjs && node scripts/apply-exe-icon.mjs",
+    "sync:frontend": "node scripts/sync-frontend-dist.mjs",
+    "sync:backend": "node scripts/sync-backend-app.mjs",
+    "dist:win": "corepack pnpm run check && corepack pnpm run icon && corepack pnpm run stage:native && node scripts/build-windows.mjs"
+  },
+  "dependencies": {
+    "http-proxy": "^1.18.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/http-proxy": "^1.17.17",
+    "@types/node": "^22.19.1",
+    "electron": "^38.2.1",
+    "electron-builder": "^26.0.12",
+    "eslint": "^9.39.1",
+    "globals": "^16.4.0",
+    "png-to-ico": "^3.0.2",
+    "rcedit": "^5.0.2",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.1"
+  },
+  "build": {
+    "appId": "io.nassav.desktop",
+    "productName": "NASSAV",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
+      },
+      {
+        "from": "build/native-runtime",
+        "to": "runtime"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico",
+      "artifactName": "NASSAV-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    }
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron",
+      "electron-winstaller",
+      "esbuild"
+    ]
+  },
+  "packageManager": "pnpm@10.30.1"
+}

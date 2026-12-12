@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NASSAV</title>
+    <link rel="icon" href="./icon.ico" sizes="any" />
+    <link rel="stylesheet" href="./splash.css" />
+  </head>
+  <body>
+    <header class="titlebar"><span>NASSAV</span><span>啟動中心</span></header>
+    <main class="shell">
+      <header class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="./brand-mark.png" alt="" class="brand-icon" width="52" height="52" />
+        </div>
+        <div>
+          <h1>NASSAV</h1>
+          <p>私人影音資源管理系統</p>
+        </div>
+      </header>
+
+      <section id="setup-panel" class="panel hidden" aria-labelledby="setup-title">
+        <h2 id="setup-title">首次啟動設定</h2>
+        <p class="description">
+          NASSAV 已內建所有必要服務。可建立新資料庫，或指向既有 Compose / 本機開發用的資料目錄。
+        </p>
+        <form id="setup-form">
+          <label class="checkbox-row">
+            <input id="import-existing" name="importExisting" type="checkbox" />
+            <span>匯入既有資料目錄（需含 <code>db/db.sqlite3</code>）</span>
+          </label>
+          <div id="data-root-block" class="field-block hidden">
+            <label for="data-root">資料目錄</label>
+            <div class="directory-row">
+              <input
+                id="data-root"
+                name="dataRoot"
+                type="text"
+                readonly
+                placeholder="例如專案內的 deploy-data"
+              />
+              <button id="browse-data-button" type="button" class="button secondary">瀏覽</button>
+            </div>
+          </div>
+          <label for="video-dir">影片儲存目錄</label>
+          <div class="directory-row">
+            <input
+              id="video-dir"
+              name="videoDir"
+              type="text"
+              required
+              readonly
+              placeholder="請選擇影片儲存目錄"
+            />
+            <button id="browse-button" type="button" class="button secondary">瀏覽</button>
+          </div>
+          <label for="password">管理員密碼</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            minlength="8"
+            autocomplete="new-password"
+            placeholder="新資料庫至少 8 個字元；匯入既有庫可留空"
+          />
+          <p id="password-hint" class="hint hidden">
+            匯入既有資料庫時，請使用原本
+            <code>nassav</code> 帳號密碼登入；若要重設密碼請輸入新密碼。
+          </p>
+          <p id="setup-error" class="error" role="alert"></p>
+          <button type="submit" class="button primary full">啟動 NASSAV</button>
+        </form>
+      </section>
+
+      <section id="progress-panel" class="panel" aria-live="polite">
+        <div class="progress-heading">
+          <h2 id="progress-title">正在初始化系統</h2>
+          <span id="progress-count">0 / 6 階段</span>
+        </div>
+        <div
+          id="startup-progress"
+          class="progress-track"
+          role="progressbar"
+          aria-label="已完成啟動階段"
+          aria-valuemin="0"
+          aria-valuemax="6"
+          aria-valuenow="0"
+        >
+          <div id="progress-fill"></div>
+        </div>
+        <p id="progress-message">正在準備啟動程序…</p>
+        <ol id="stage-list" class="stage-list">
+          <li data-stage="configuration">準備執行環境</li>
+          <li data-stage="runtime">檢查內嵌執行環境</li>
+          <li data-stage="port">驗證服務設定</li>
+          <li data-stage="build">啟動背景服務</li>
+          <li data-stage="health">等待服務就緒</li>
+          <li data-stage="operator">初始化管理員</li>
+        </ol>
+        <div id="startup-error" class="startup-error hidden" role="alert">
+          <h3>啟動未完成</h3>
+          <p id="startup-error-message"></p>
+          <div class="error-actions">
+            <button id="retry-button" type="button" class="button primary">重新嘗試</button>
+            <button id="logs-button" type="button" class="button secondary">查看日誌</button>
+          </div>
+          <p id="logs-error" class="error" role="status"></p>
+        </div>
+      </section>
+
+      <footer>所有資料均儲存於本機裝置</footer>
+    </main>
+    <script src="./splash.js"></script>
+  </body>
+</html>
