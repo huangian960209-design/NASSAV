@@ -1,0 +1,33 @@
+:root {
+  color-scheme: light dark;
+  --page-bg: Canvas;
+  --page-text: CanvasText;
+  --action: LinkText;
+}
+body {
+  font-family: system-ui, sans-serif;
+  max-width: 56rem;
+  margin: 4rem auto;
+  padding: 0 1.5rem;
+  background: var(--page-bg);
+  color: var(--page-text);
+  line-height: 1.7;
+}
+button {
+  padding: 0.65rem 1rem;
+  margin: 0.25rem;
+  border: 1px solid var(--action);
+  border-radius: 0.5rem;
+  color: var(--page-text);
+  background: var(--page-bg);
+  cursor: pointer;
+  font: inherit;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#status {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
