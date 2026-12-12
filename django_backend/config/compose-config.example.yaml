@@ -1,0 +1,97 @@
+# Proxy.Enable/url 同时用于 Django 直接抓取和 Byparr 浏览器；download_url 为空时下载器直连
+# Compose 中的 Django 直接请求代理；宿主机代理应使用 host.docker.internal。
+Proxy:
+  Enable: false
+  url: http://host.docker.internal:443
+  download_url: null
+
+# Compose 内部 Byparr；宿主机开发仍使用 template-config.yaml 的地址
+BrowserFetch:
+  Enable: true
+  provider: byparr
+  url: http://byparr:8191
+  timeout_ms: 60000
+
+# MissAV 页面 Cookie 可选；Docker 内默认通过 BrowserFetch(Byparr) 过 Cloudflare，等同上游 FlareSolverr 方案
+Cloudflare:
+  CookieFile: ''
+  Cookie: ''
+  UserAgent: ''
+  Impersonate: chrome120
+
+# 文件路径前缀配置
+# 用于在返回视频文件绝对路径时添加前缀（如 WSL 路径转换）
+FilePathPrefix: null
+
+# 备份数据路径
+# 用于 sync_backups 命令的目标同步目录
+# 注意：backup_database 和 backup_avid_list 命令仍使用项目根目录下的 backup/ 目录
+BackupPath: /app/backup_sync
+
+# 影片儲存：Compose 通常以 .env 的 NASSAV_VIDEO_DIR / NASSAV_XVIDEO_DIR 掛載
+Storage:
+  VideoDir: null
+  XVideoDir: null
+  XVideoMetaDir: null
+
+# 元数据抓取器配置
+Scraper:
+  javbus:
+    domain: www.javbus.com
+  busdmm:
+    domain: www.busdmm.ink
+  dmmsee:
+    domain: www.dmmsee.bond
+
+# 视频下载源配置
+Source:
+  missav:
+    domain: missav.ai
+    weight: 1000
+    browser_fetch_strategy: browser_first
+  jable:
+    domain: jable.tv
+    weight: 800
+    browser_fetch_strategy: direct_first
+  memo:
+    domain: memojav.com
+    weight: 600
+
+# 翻译器配置
+# 用于将日语标题翻译为中文
+Translator:
+  # 使用哪个翻译服务
+  active: qwen2.5:7b
+
+  # 翻译服务配置
+  qwen2.5:7b:
+    # 翻译服务类型
+    type: ollama
+    # 默认连接宿主机；--profile translator 时由 OLLAMA_URL 覆盖为 http://ollama:11434
+    url: http://host.docker.internal:11434
+
+    # 使用的模型
+    # 推荐模型：
+    #   - qwen2.5:7b (中文翻译质量最好，推荐)
+    #   - llama3.2:3b (速度快，资源占用小)
+    #   - gemma2:9b (平衡性能和质量)
+    model: qwen2.5:7b
+
+    # 请求超时时间（秒）
+    timeout: 30
+
+    # 最大重试次数
+    max_retries: 3
+
+    # 翻译提示模板
+    # {text} 会被替换为待翻译的文本
+    # 简洁版本，避免 Ollama 解析错误
+    prompt_template: >-
+      你是專業的日語繁體中文標題譯者。請將以下日語作品標題譯成繁體中文（台灣慣用語）。
+
+      規則：1) 人名、系列名保留常見譯名或原文 2) 保留番號 3) 用語符合港台常見譯法
+      4) 只輸出譯文一行，不要解釋
+
+      日語標題：{text}
+
+      繁體譯文：

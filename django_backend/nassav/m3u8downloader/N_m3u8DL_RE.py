@@ -1,0 +1,156 @@
+"""
+N_m3u8DL-RE 下载器实现
+https://github.com/nilaoda/N_m3u8DL-RE
+"""
+
+import os
+import platform
+import subprocess
+from pathlib import Path
+from typing import Callable, Optional
+
+from django.conf import settings
+from loguru import logger
+
+from .M3u8DownloaderBase import M3u8DownloaderBase
+
+
+class N_m3u8DL_RE(M3u8DownloaderBase):
+    """N_m3u8DL-RE 下载器"""
+
+    SPEED_PATTERN = r"([\d.]+\s*[KMGT]?i?B(?:/s|ps))"
+
+    def __init__(self, proxy: Optional[str] = None):
+        super().__init__(proxy)
+
+        # 工具路径
+        tools_dir = settings.BASE_DIR / "tools"
+        if platform.system() == "Windows":
+            self.tool_path = str(tools_dir / "N_m3u8DL-RE.exe")
+        else:
+            self.tool_path = str(tools_dir / "N_m3u8DL-RE")
+
+    def get_downloader_name(self) -> str:
+        return "N_m3u8DL-RE"
+
+    def download(
+        self,
+        url: str,
+        output_dir: Path,
+        output_name: str,
+        referer: str,
+        user_agent: str,
+        thread_count: int = 32,
+        retry_count: int = 5,
+        progress_callback: Optional[Callable] = None,
+    ) -> bool:
+        """使用 N_m3u8DL-RE 下载 M3U8 视频
+
+        Args:
+            progress_callback: 进度回调函数，参数为 (percent: float, speed: str, eta: str)
+        """
+        output_dir.mkdir(parents=True, exist_ok=True)
+        tmp_path = output_dir / "temp"
+
+        try:
+            # 构建命令
+            cmd = [
+                self.tool_path,
+                url,
+                "--tmp-dir",
+                str(tmp_path),
+                "--save-dir",
+                str(output_dir),
+                "--save-name",
+                output_name,
+                "--thread-count",
+                str(thread_count),
+                "--download-retry-count",
+                str(retry_count),
+                "--del-after-done",  # 下载完成后删除临时文件
+                "--auto-select",  # 自动选择最佳质量
+                "--no-log",  # 禁用日志文件
+                "-H",
+                f"Referer: {referer}",
+                "-H",
+                f"User-Agent: {user_agent}",
+            ]
+
+            # Only the dedicated download proxy may affect the downloader.
+            env = os.environ.copy()
+            for key in (
+                "http_proxy",
+                "https_proxy",
+                "HTTP_PROXY",
+                "HTTPS_PROXY",
+                "ALL_PROXY",
+                "all_proxy",
+            ):
+                env.pop(key, None)
+            if self.proxy:
+                env["http_proxy"] = self.proxy
+                env["https_proxy"] = self.proxy
+                env["HTTP_PROXY"] = self.proxy
+                env["HTTPS_PROXY"] = self.proxy
+
+            # 使用 Popen 实时读取输出
+            process = subprocess.Popen(
+                cmd,
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                universal_newlines=True,
+                encoding="utf-8",
+                errors="replace",
+                bufsize=1,
+            )
+
+            # 实时读取输出并解析进度
+            import re
+
+            if process.stdout:
+                for line in process.stdout:
+                    # 解析进度信息（示例格式: "已下载: 45.2% | 速度: 5.2MB/s"）
+                    line = line.strip()
+                    if progress_callback:
+                        # 尝试匹配百分比
+                        percent_match = re.search(r"(\d+\.?\d*)%", line)
+                        # 尝试匹配速度
+                        speed_match = re.search(
+                            self.SPEED_PATTERN,
+                            line,
+                            re.IGNORECASE,
+                        )
+
+                        if percent_match:
+                            percent = float(percent_match.group(1))
+                            speed = speed_match.group(1) if speed_match else "N/A"
+                            try:
+                                progress_callback(percent, speed, "")
+                            except Exception as e:
+                                logger.error(f"进度回调失败: {e}")
+
+            # 等待进程完成
+            returncode = process.wait()
+
+            if returncode != 0:
+                logger.error(f"N_m3u8DL-RE 下载失败，退出码: {returncode}")
+                return False
+
+            # 检查输出文件
+            output_file = self.get_output_file(output_dir, output_name)
+            if output_file:
+                file_size = output_file.stat().st_size
+                size_mb = file_size / (1024 * 1024)
+                logger.info(f"[{output_name}] 下载完成: {size_mb:.1f} MB")
+                return True
+            else:
+                logger.error(f"[{output_name}] 未找到输出文件")
+                return False
+
+        except FileNotFoundError:
+            logger.error(f"N_m3u8DL-RE 工具不存在: {self.tool_path}")
+            return False
+        except Exception as e:
+            logger.error(f"下载失败: {e}")
+            return False

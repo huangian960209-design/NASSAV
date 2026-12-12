@@ -1,0 +1,138 @@
+# 可選 MCP 使用環境變數（不在此檔保存 token）：
+# NASSAV_MCP_TOKEN：至少 32 字元的專用隨機 Bearer token，必填。
+# NASSAV_MCP_PUBLIC_URL：https://your-mcp.example.com/mcp，對外部署時設定。
+# 啟動與安全邊界見 doc/mcp-connector.md。
+
+# 本機 AI 字幕；獨立環境安裝方式見 doc/subtitles.md。
+# Python 須為絕對路徑，也可用 NASSAV_SUBTITLE_PYTHON 覆蓋。
+# DataDir 為空時使用 RESOURCE_DIR/subtitle-engine；僅使用本機翻譯。
+Subtitles:
+  Python: null
+  DataDir: null
+  # auto 優先使用有驗證回條的 CUDA 包；失敗時記錄原因並回退 CPU。
+  # cuda 強制 GPU，失敗即停止；cpu 使用現有穩定執行包。
+  ASRBackend: auto
+  # 可選絕對目錄，需含 nassav-cuda.json；預設位於 DataDir 下。
+  CudaRuntime: null
+  # dynamic：字幕專用 Ollama 程序，整個翻譯階段結束後釋放。
+  # release：每個完整語言軌結束後釋放；shared：回退原共享服務與 1m 生命週期。
+  ModelLifecycle: dynamic
+
+# 本地数据库配置；Compose 的 compose.postgres.yaml 可通过环境变量覆盖这些值。
+Database:
+  Engine: sqlite
+  Path: null
+  Host: 127.0.0.1
+  Port: 5432
+  Schema: public
+  Name: nassav_dev
+  User: nassav
+  # 本地开发可填写 Password，或使用 PasswordFile 指向独立密码文件。
+  # 真实 config.yaml 已被 Git 忽略；不要将实际凭证写入模板或提交文件。
+  Password: null
+  PasswordFile: null
+  ConnectionMaxAge: 60
+
+# Proxy.Enable/url 同时用于 Django 直接抓取和 Byparr 浏览器；download_url 为空时下载器直连
+# Byparr 在容器中运行时，url 的 localhost/127.0.0.1 会映射为 host.docker.internal
+Proxy:
+  Enable: false
+  url: http://127.0.0.1:443
+  download_url: null
+
+# 浏览器页面获取；试运行验收后再启用
+# Django 在同机宿主机、Byparr 在 Docker 时使用此地址；Compose 使用 compose-config.example.yaml
+BrowserFetch:
+  Enable: false
+  provider: byparr
+  url: http://127.0.0.1:8192
+  timeout_ms: 60000
+
+# MissAV Cloudflare：可选 Cookie / User-Agent / curl_cffi 指纹；Compose 内浏览器抓取见 BrowserFetch
+Cloudflare:
+  CookieFile: ''
+  Cookie: ''
+  UserAgent: ''
+  Impersonate: chrome120
+
+# 文件路径前缀配置
+# 用于在返回视频文件绝对路径时添加前缀（如 WSL 路径转换）
+FilePathPrefix: null
+
+# 备份数据路径
+# 用于 sync_backups 命令的目标同步目录
+# 注意：backup_database 和 backup_avid_list 命令仍使用项目根目录下的 backup/ 目录
+BackupPath: null
+
+# 影片儲存（可選；環境變數 NASSAV_VIDEO_DIR / NASSAV_XVIDEO_DIR 優先）
+# XVideoMetaDir 是擴充功能的縮圖與推文 HTML 資料夾；省略時使用 resource/xvideo_cover
+Storage:
+  # 照片掃描來源；省略時讀取 VideoDir / XVideoDir 下的圖片，原檔不變。
+  # 也可使用 NASSAV_PHOTO_SOURCE_DIR。索引及縮圖存於 resource/photos。
+  PhotoSourceDir: null
+  VideoDir: null
+  XVideoDir: null
+  XVideoMetaDir: null
+
+# 元数据抓取器配置
+Scraper:
+  javbus:
+    domain: www.javbus.com
+  busdmm:
+    domain: www.busdmm.ink
+  dmmsee:
+    domain: www.dmmsee.bond
+
+# 视频下载源配置
+Source:
+  missav:
+    domain: missav.ai
+    weight: 1000
+    browser_fetch_strategy: browser_first
+  jable:
+    domain: jable.tv
+    weight: 800
+    browser_fetch_strategy: browser_first
+  memo:
+    domain: memojav.com
+    weight: 600
+
+# 翻译器配置
+# 用于将日语标题翻译为中文
+Translator:
+  # 使用哪个翻译服务
+  active: hunyuan-mt
+
+  # 翻译服务配置
+  hunyuan-mt:
+    # 翻译服务类型
+    type: ollama
+    # Ollama 服务地址
+    url: http://localhost:11434
+
+    # 使用的模型
+    # 推荐模型：
+    #   - qwen2.5:7b (中文翻译质量最好，推荐)
+    #   - llama3.2:3b (速度快，资源占用小)
+    #   - gemma2:9b (平衡性能和质量)
+    model: huihui_ai/hunyuan-mt-abliterated:latest
+
+    # 请求超时时间（秒）
+    timeout: 30
+
+    # 最大重试次数
+    max_retries: 3
+
+    # 翻译提示模板
+    # {text} 会被替换为待翻译的文本
+    # 简洁版本，避免 Ollama 解析错误
+    prompt_template: >-
+      你是專業的日語繁體中文標題譯者。請將以下日語作品標題譯成繁體中文（台灣慣用語）。
+      規則：1) 人名、系列名保留常見譯名或原文 2) 保留番號 3) 用語符合港台常見譯法 4) 只輸出譯文一行，不要解釋\n
+      日語標題：{text}\n
+      繁體譯文：
+
+# 儲存位置設定
+# 設定頁另存完整目錄白名單於後端 config/storage-locations.json；重啟 API/worker 套用。
+# 包含照片庫、照片來源、字幕檔案/模型/工作暫存、封面/縮圖/頭像、備份、日誌及 SQLite。
+# 不自動搬移資料；SQLite 必須先準備一致性備份。詳見 doc/interface.md。

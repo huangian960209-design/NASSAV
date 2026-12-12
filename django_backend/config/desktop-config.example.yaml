@@ -1,0 +1,61 @@
+# Windows 原生桌面版設定。安裝後由桌面程式複製到使用者資料目錄。
+Proxy:
+  Enable: false
+  url: http://127.0.0.1:443
+  download_url: null
+
+BrowserFetch:
+  Enable: true
+  provider: byparr
+  url: http://127.0.0.1:8192
+  timeout_ms: 60000
+
+Cloudflare:
+  CookieFile: ''
+  Cookie: ''
+  UserAgent: ''
+  Impersonate: chrome120
+
+FilePathPrefix: null
+BackupPath: null
+
+Storage:
+  VideoDir: null
+  XVideoDir: null
+  XVideoMetaDir: null
+
+Scraper:
+  javbus:
+    domain: www.javbus.com
+  busdmm:
+    domain: www.busdmm.ink
+  dmmsee:
+    domain: www.dmmsee.bond
+
+Source:
+  missav:
+    domain: missav.ai
+    weight: 1000
+    browser_fetch_strategy: browser_first
+  jable:
+    domain: jable.tv
+    weight: 800
+    browser_fetch_strategy: direct_first
+  memo:
+    domain: memojav.com
+    weight: 600
+
+Translator:
+  active: qwen2.5:7b
+  qwen2.5:7b:
+    type: ollama
+    url: http://127.0.0.1:11434
+    model: qwen2.5:7b
+    timeout: 30
+    max_retries: 3
+    prompt_template: >-
+      你是專業的日語繁體中文標題譯者。請將以下日語作品標題譯成繁體中文（台灣慣用語）。
+      規則：1) 人名、系列名保留常見譯名或原文 2) 保留番號 3) 用語符合港台常見譯法
+      4) 只輸出譯文一行，不要解釋
+      日語標題：{text}
+      繁體譯文：
