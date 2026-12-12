@@ -203,7 +203,8 @@ class ASRBackend(RecognitionBackend):
         self.checked_models = set()
         # All local data directories cooperate, including isolated diagnostics.
         self.lock_root = Path(
-            os.environ.get("NASSAV_SUBTITLE_GPU_LOCK_DIR")
+            os.environ.get("NYXIA_SUBTITLE_GPU_LOCK_DIR")
+            or os.environ.get("NASSAV_SUBTITLE_GPU_LOCK_DIR")
             or Path(tempfile.gettempdir()) / "nassav-subtitle-gpu"
         )
 

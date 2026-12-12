@@ -1,4 +1,4 @@
-"""Single-operator session access for the NASSAV API and task stream."""
+"""Single-operator session access for the Nyxia API and task stream."""
 
 from django.conf import settings
 from rest_framework.authentication import SessionAuthentication
@@ -19,7 +19,7 @@ class OperatorSessionAuthentication(SessionAuthentication):
     """Return 401 for missing sessions while preserving Django's CSRF checks."""
 
     def authenticate_header(self, request):
-        return 'Session realm="NASSAV"'
+        return 'Session realm="Nyxia"'
 
 
 class IsOperator(BasePermission):

@@ -27,6 +27,7 @@ def photo_dirs(settings, tmp_path, monkeypatch):
     settings.VIDEO_DIR = tmp_path / "downloads"
     settings.XVIDEO_DIR = tmp_path / "x"
     settings.CONFIG = {"Storage": {}}
+    monkeypatch.delenv("NYXIA_PHOTO_SOURCE_DIR", raising=False)
     monkeypatch.delenv("NASSAV_PHOTO_SOURCE_DIR", raising=False)
     settings.VIDEO_DIR.mkdir()
     assert (

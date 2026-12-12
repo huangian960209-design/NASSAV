@@ -5,7 +5,7 @@ from django.conf import settings
 class NassavConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "nassav"
-    verbose_name = "NASSAV Backend"
+    verbose_name = "Nyxia Backend"
 
     def ready(self):
         """Register process-local logging and application signals."""

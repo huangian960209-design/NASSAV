@@ -71,19 +71,24 @@ def configuration():
         / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
     )
     return {
-        "python": os.environ.get("NASSAV_SUBTITLE_PYTHON")
+        "python": os.environ.get("NYXIA_SUBTITLE_PYTHON")
+        or os.environ.get("NASSAV_SUBTITLE_PYTHON")
         or config.get("Python")
         or (str(local_python) if local_python.is_file() else ""),
-        "data": os.environ.get("NASSAV_SUBTITLE_DATA_DIR")
+        "data": os.environ.get("NYXIA_SUBTITLE_DATA_DIR")
+        or os.environ.get("NASSAV_SUBTITLE_DATA_DIR")
         or config.get("DataDir")
         or str(Path(settings.RESOURCE_DIR) / "subtitle-engine"),
-        "asr_backend": os.environ.get("NASSAV_ASR_BACKEND")
+        "asr_backend": os.environ.get("NYXIA_ASR_BACKEND")
+        or os.environ.get("NASSAV_ASR_BACKEND")
         or config.get("ASRBackend")
         or "auto",
-        "cuda_runtime": os.environ.get("NASSAV_ASR_CUDA_RUNTIME")
+        "cuda_runtime": os.environ.get("NYXIA_ASR_CUDA_RUNTIME")
+        or os.environ.get("NASSAV_ASR_CUDA_RUNTIME")
         or config.get("CudaRuntime")
         or "",
-        "model_lifecycle": os.environ.get("NASSAV_SUBTITLE_MODEL_LIFECYCLE")
+        "model_lifecycle": os.environ.get("NYXIA_SUBTITLE_MODEL_LIFECYCLE")
+        or os.environ.get("NASSAV_SUBTITLE_MODEL_LIFECYCLE")
         or config.get("ModelLifecycle")
         or "dynamic",
     }
@@ -140,7 +145,7 @@ class UAVEngine(SubtitleEngine):
     def generate(self, video, mode, quality, progress, cancelled):
         config = configuration()
         if not config["python"]:
-            raise RuntimeError("請先設定 NASSAV_SUBTITLE_PYTHON 字幕引擎")
+            raise RuntimeError("請先設定 NYXIA_SUBTITLE_PYTHON / NASSAV_SUBTITLE_PYTHON 字幕引擎")
         scratch = Path(getattr(settings, "SUBTITLE_WORK_DIR", video.parent))
         scratch.mkdir(parents=True, exist_ok=True)
         # Scratch files live on the video's volume, matching the upstream pipeline.

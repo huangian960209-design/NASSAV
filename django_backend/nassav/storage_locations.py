@@ -8,6 +8,7 @@ from pathlib import Path
 from threading import Lock
 
 from django.conf import settings
+from django_project.brand import env_get
 
 # key, label, Django setting, resource-relative default
 LOCATIONS = (
@@ -60,7 +61,7 @@ def list_locations():
         if value is None and relative:
             value = root / relative
         if key == "photo_source_dir" and not value:
-            value = os.getenv("NASSAV_PHOTO_SOURCE_DIR") or (
+            value = env_get("NYXIA_PHOTO_SOURCE_DIR", "NASSAV_PHOTO_SOURCE_DIR") or (
                 getattr(settings, "CONFIG", {}) or {}
             ).get("Storage", {}).get("PhotoSourceDir")
         if key == "subtitle_data_dir" and key not in saved:

@@ -232,11 +232,13 @@ class ScopedOllamaRuntime(ModelRuntime):
         self.root, self.events = Path(root), events
         self.binary = (
             binary
+            or os.environ.get("NYXIA_SUBTITLE_OLLAMA_BINARY")
             or os.environ.get("NASSAV_SUBTITLE_OLLAMA_BINARY")
             or shutil.which("ollama")
         )
         self.source = (
             source
+            or os.environ.get("NYXIA_SUBTITLE_OLLAMA_MODELS")
             or os.environ.get("NASSAV_SUBTITLE_OLLAMA_MODELS")
             or os.environ.get("OLLAMA_MODELS")
             or Path.home() / ".ollama/models"

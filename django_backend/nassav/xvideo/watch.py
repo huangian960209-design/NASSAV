@@ -72,7 +72,10 @@ def _loop() -> None:
 
 def start_xvideo_watcher() -> None:
     global _started
-    if _started or os.getenv("NASSAV_XVIDEO_WATCH", "1") == "0":
+    watch_flag = os.getenv("NYXIA_XVIDEO_WATCH")
+    if watch_flag is None:
+        watch_flag = os.getenv("NASSAV_XVIDEO_WATCH", "1")
+    if _started or watch_flag == "0":
         return
     command = " ".join(sys.argv).lower()
     if "pytest" in command or not any(

@@ -21,7 +21,7 @@ def native_data_path(path):
     buffer = ctypes.create_unicode_buffer(32768)
     length = ctypes.windll.kernel32.GetShortPathNameW(str(path), buffer, len(buffer))
     if not length or length >= len(buffer) or not buffer.value.isascii():
-        raise RuntimeError("請將 NASSAV_SUBTITLE_DATA_DIR 設為不含非 ASCII 字元的目錄")
+        raise RuntimeError("請將 NYXIA_SUBTITLE_DATA_DIR / NASSAV_SUBTITLE_DATA_DIR 設為不含非 ASCII 字元的目錄")
     return Path(buffer.value)
 
 
@@ -132,15 +132,19 @@ def main():
     parser.add_argument(
         "--model-lifecycle",
         choices=("shared", "release", "dynamic"),
-        default=os.environ.get("NASSAV_SUBTITLE_MODEL_LIFECYCLE", "dynamic"),
+        default=os.environ.get("NYXIA_SUBTITLE_MODEL_LIFECYCLE")
+        or os.environ.get("NASSAV_SUBTITLE_MODEL_LIFECYCLE", "dynamic"),
     )
     parser.add_argument(
         "--asr-backend",
         choices=("auto", "cpu", "cuda"),
-        default=os.environ.get("NASSAV_ASR_BACKEND", "auto"),
+        default=os.environ.get("NYXIA_ASR_BACKEND")
+        or os.environ.get("NASSAV_ASR_BACKEND", "auto"),
     )
     parser.add_argument(
-        "--cuda-runtime", default=os.environ.get("NASSAV_ASR_CUDA_RUNTIME", "")
+        "--cuda-runtime",
+        default=os.environ.get("NYXIA_ASR_CUDA_RUNTIME")
+        or os.environ.get("NASSAV_ASR_CUDA_RUNTIME", ""),
     )
     parser.add_argument("--segmentation", default="{}")
     parser.add_argument("--languages", default="[]")

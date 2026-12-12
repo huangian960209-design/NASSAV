@@ -123,7 +123,7 @@ def test_initialize_and_tool_discovery(mcp_http):
             "clientInfo": {"name": "test", "version": "1"},
         },
     )
-    assert initialized["result"]["serverInfo"]["name"] == "NASSAV Library"
+    assert initialized["result"]["serverInfo"]["name"] == "Nyxia Library"
     tools = rpc(mcp_http, "tools/list")["result"]["tools"]
     assert {tool["name"] for tool in tools} == TOOLS
     for tool in tools:

@@ -203,7 +203,11 @@ def photo_data(photo):
 def photo_source_dirs():
     """Only configured download roots are scanned, never arbitrary request paths."""
     config = (getattr(settings, "CONFIG", {}) or {}).get("Storage", {}) or {}
-    custom = os.getenv("NASSAV_PHOTO_SOURCE_DIR") or config.get("PhotoSourceDir")
+    custom = (
+        os.getenv("NYXIA_PHOTO_SOURCE_DIR")
+        or os.getenv("NASSAV_PHOTO_SOURCE_DIR")
+        or config.get("PhotoSourceDir")
+    )
     values = (
         [custom]
         if custom

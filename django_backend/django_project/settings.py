@@ -9,6 +9,11 @@ from pathlib import Path
 
 from celery.schedules import crontab
 
+from django_project.brand import (
+    BRAND_DESCRIPTION_ZH,
+    BRAND_NAME,
+    env_get,
+)
 from django_project.config_contract import (
     boolean,
     integer,
@@ -30,13 +35,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Load config from config.yaml
 CONFIG_PATH = Path(
-    os.getenv("NASSAV_CONFIG_PATH", str(BASE_DIR / "config" / "config.yaml"))
+    env_get("NYXIA_CONFIG_PATH", "NASSAV_CONFIG_PATH", str(BASE_DIR / "config" / "config.yaml"))
 )
 CONFIG = load_yaml(CONFIG_PATH)
 validate_yaml(CONFIG, CONFIG_PATH)
 
 # Process environment wins over development .env; YAML supplies remaining defaults.
-ENV_PATH = Path(os.getenv("NASSAV_ENV_PATH", str(BASE_DIR / ".env")))
+ENV_PATH = Path(env_get("NYXIA_ENV_PATH", "NASSAV_ENV_PATH", str(BASE_DIR / ".env")))
 load_env(ENV_PATH)
 
 # SECURITY WARNING: don't run with debug turned on in production!
@@ -57,7 +62,7 @@ _raw_secret_key = os.getenv("SECRET_KEY", "").strip()
 if not _raw_secret_key:
     if not DEBUG and _EXPOSED_BEYOND_LOCALHOST:
         raise RuntimeError(
-            "SECRET_KEY must be set when exposing NASSAV beyond localhost"
+            f"SECRET_KEY must be set when exposing {BRAND_NAME} beyond localhost"
         )
     import secrets
 
@@ -68,18 +73,21 @@ elif (
     and _raw_secret_key.startswith("django-insecure-")
 ):
     raise RuntimeError(
-        "SECRET_KEY must not use a django-insecure-* value when exposing NASSAV beyond localhost"
+        f"SECRET_KEY must not use a django-insecure-* value when exposing {BRAND_NAME} beyond localhost"
     )
 else:
     SECRET_KEY = _raw_secret_key
 
-NASSAV_OPERATOR_USERNAME = os.getenv("NASSAV_OPERATOR_USERNAME", "nassav").strip()
+NASSAV_OPERATOR_USERNAME = (
+    env_get("NYXIA_OPERATOR_USERNAME", "NASSAV_OPERATOR_USERNAME", "nassav") or ""
+).strip()
 if not NASSAV_OPERATOR_USERNAME:
-    raise RuntimeError("NASSAV_OPERATOR_USERNAME must not be empty")
+    raise RuntimeError("NYXIA_OPERATOR_USERNAME / NASSAV_OPERATOR_USERNAME must not be empty")
 
 # Set true behind an HTTPS reverse proxy; local HTTP development keeps it false.
 SECURE_SESSION_COOKIES = boolean(
-    os.getenv("NASSAV_SECURE_COOKIES", "false"), "NASSAV_SECURE_COOKIES"
+    env_get("NYXIA_SECURE_COOKIES", "NASSAV_SECURE_COOKIES", "false"),
+    "NYXIA_SECURE_COOKIES",
 )
 SESSION_COOKIE_SECURE = SECURE_SESSION_COOKIES
 CSRF_COOKIE_SECURE = SECURE_SESSION_COOKIES
@@ -185,7 +193,7 @@ DATABASE_CONFIG = CONFIG.get("Database") or {}
 DB_ENGINE = (
     str(os.getenv("DB_ENGINE", DATABASE_CONFIG.get("Engine", "sqlite"))).strip().lower()
 )
-COMPOSE_DB_MODE = os.getenv("NASSAV_COMPOSE_DB_MODE")
+COMPOSE_DB_MODE = env_get("NYXIA_COMPOSE_DB_MODE", "NASSAV_COMPOSE_DB_MODE")
 if COMPOSE_DB_MODE and DB_ENGINE != COMPOSE_DB_MODE:
     raise RuntimeError(
         "Compose database mode conflicts with DB_ENGINE; "
@@ -326,8 +334,8 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "NASSAV Backend API",
-    "DESCRIPTION": "NASSAV 后端 API OpenAPI 文档",
+    "TITLE": f"{BRAND_NAME} Backend API",
+    "DESCRIPTION": f"{BRAND_NAME} {BRAND_DESCRIPTION_ZH}後端 API OpenAPI 文件",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
@@ -357,26 +365,29 @@ CELERY_TASK_SEND_SENT_EVENT = False
 # - 封面: resource/cover/{AVID}.jpg
 # - 视频:  resource/video/{AVID}.mp4
 # - 头像: resource/avatar/{filename}.jpg
-RESOURCE_DIR = Path(os.getenv("NASSAV_RESOURCE_DIR", str(BASE_DIR / "resource")))
+RESOURCE_DIR = Path(
+    env_get("NYXIA_RESOURCE_DIR", "NASSAV_RESOURCE_DIR", str(BASE_DIR / "resource"))
+)
 RESOURCE_DIR.mkdir(parents=True, exist_ok=True)
 
 # 新的子目录
 COVER_DIR = RESOURCE_DIR / "cover"
 _storage_raw = CONFIG.get("Storage")
 _storage_cfg = _storage_raw if isinstance(_storage_raw, dict) else {}
-_video_dir_override = os.getenv("NASSAV_VIDEO_DIR") or _storage_cfg.get("VideoDir")
+_video_dir_override = env_get("NYXIA_VIDEO_DIR", "NASSAV_VIDEO_DIR") or _storage_cfg.get("VideoDir")
 VIDEO_DIR = Path(_video_dir_override or str(RESOURCE_DIR / "video"))
-_xvideo_dir_override = os.getenv("NASSAV_XVIDEO_DIR") or _storage_cfg.get("XVideoDir")
+_xvideo_dir_override = env_get("NYXIA_XVIDEO_DIR", "NASSAV_XVIDEO_DIR") or _storage_cfg.get("XVideoDir")
 XVIDEO_DIR = Path(_xvideo_dir_override or str(RESOURCE_DIR / "xvideo"))
 XVIDEO_COVER_DIR = RESOURCE_DIR / "xvideo_cover"
-_xvideo_meta_override = os.getenv("NASSAV_XVIDEO_META_DIR") or _storage_cfg.get(
+_xvideo_meta_override = env_get("NYXIA_XVIDEO_META_DIR", "NASSAV_XVIDEO_META_DIR") or _storage_cfg.get(
     "XVideoMetaDir"
 )
 XVIDEO_META_DIR = Path(_xvideo_meta_override or str(XVIDEO_COVER_DIR))
 XVIDEO_AVATAR_DIR = RESOURCE_DIR / "xvideo_avatar"
 # 下載完成後把 MP4 轉成 faststart（moov 置於檔頭），讓劇院首幀更快開播。
 VIDEO_FASTSTART_ENABLED = boolean(
-    os.getenv("NASSAV_VIDEO_FASTSTART", "true"), "NASSAV_VIDEO_FASTSTART"
+    env_get("NYXIA_VIDEO_FASTSTART", "NASSAV_VIDEO_FASTSTART", "true"),
+    "NYXIA_VIDEO_FASTSTART",
 )
 AVATAR_DIR = RESOURCE_DIR / "avatar"
 RECOMMENDATION_COVER_DIR = RESOURCE_DIR / "recommendation_cover"
@@ -401,9 +412,9 @@ LOGGING = {
     "formatters": {
         # More details for debugging: file, line and function name
         "verbose": {
-            "format": "[%(asctime)s] %(levelname)s %(name)s %(pathname)s:%(lineno)d %(funcName)s: %(message)s"
+            "format": "[Nyxia] [%(asctime)s] %(levelname)s %(name)s %(pathname)s:%(lineno)d %(funcName)s: %(message)s"
         },
-        "standard": {"format": "[%(asctime)s] %(levelname)s %(name)s: %(message)s"},
+        "standard": {"format": "[Nyxia] [%(asctime)s] %(levelname)s %(name)s: %(message)s"},
     },
     "handlers": {
         "console": {"class": "logging.StreamHandler", "formatter": "verbose"},

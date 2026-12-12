@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 from django.conf import settings
+from django_project.brand import env_get
 
 
 def _repo_root() -> Path:
@@ -38,7 +39,7 @@ def get_video_storage_config() -> dict:
         storage = {}
 
     source = "default"
-    if os.getenv("NASSAV_VIDEO_DIR"):
+    if env_get("NYXIA_VIDEO_DIR", "NASSAV_VIDEO_DIR"):
         source = "env"
     elif storage.get("VideoDir"):
         source = "config"
@@ -50,7 +51,7 @@ def get_video_storage_config() -> dict:
 
     xvideo_dir = Path(settings.XVIDEO_DIR)
     xvideo_source = "default"
-    if os.getenv("NASSAV_XVIDEO_DIR"):
+    if env_get("NYXIA_XVIDEO_DIR", "NASSAV_XVIDEO_DIR"):
         xvideo_source = "env"
     elif storage.get("XVideoDir"):
         xvideo_source = "config"
@@ -89,7 +90,7 @@ def _env_write_targets() -> list[Path]:
         seen.add(key)
         ordered.append(path)
 
-    env_override = os.getenv("NASSAV_ENV_PATH")
+    env_override = env_get("NYXIA_ENV_PATH", "NASSAV_ENV_PATH")
     if env_override:
         add(Path(env_override), required=True)
     add(Path(settings.BASE_DIR) / ".env", required=True)
@@ -103,7 +104,7 @@ def _normalize_video_dir(raw: str) -> Path:
         raise ValueError("影片目錄不可為空")
     path = Path(text).expanduser()
     if not path.is_absolute():
-        raise ValueError("請提供絕對路徑（例如 E:/NASSAV/video）")
+        raise ValueError("請提供絕對路徑（例如 E:/Nyxia/video）")
     if ".." in path.parts:
         raise ValueError("路徑不可包含 ..")
     return path
@@ -229,7 +230,9 @@ def update_xvideo_storage_dir(raw_path: str) -> dict:
         updated.append(yaml_path)
 
     settings.XVIDEO_DIR = Path(resolved)
-    os.environ["NASSAV_XVIDEO_DIR"] = resolved.replace("\\", "/")
+    normalized_xvideo = resolved.replace("\\", "/")
+    os.environ["NYXIA_XVIDEO_DIR"] = normalized_xvideo
+    os.environ["NASSAV_XVIDEO_DIR"] = normalized_xvideo
     config = getattr(settings, "CONFIG", None)
     if isinstance(config, dict):
         storage = config.get("Storage")
