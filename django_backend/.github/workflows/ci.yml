@@ -1,4 +1,4 @@
-name: CI
+name: Backend CI
 
 on:
   push:
@@ -14,18 +14,26 @@ jobs:
         image: redis:7
         ports:
           - 6379:6379
+    defaults:
+      run:
+        working-directory: django_backend
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v4
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
         with:
           python-version: '3.12'
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt || pip install -e .
+        run: uv sync --frozen --group dev
+      - name: Check migrations
+        env:
+          NASSAV_CONFIG_PATH: config/template-config.yaml
+          SECRET_KEY: ci-test-secret-key
+        run: uv run python manage.py makemigrations --check --dry-run
       - name: Run tests
         env:
-          DJANGO_SETTINGS_MODULE: django_project.settings
-        run: |
-          python manage.py test -v 2
+          NASSAV_CONFIG_PATH: config/template-config.yaml
+          SECRET_KEY: ci-test-secret-key
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: 6379
+        run: uv run pytest tests/ -v

@@ -71,6 +71,18 @@ repos:
         pass_filenames: false
         language: system
         files: ^vue_frontend/.*\.(js|jsx|ts|tsx|vue)$
+      - id: desktop-check
+        name: desktop check
+        entry: node scripts/run-check.mjs desktop-check
+        pass_filenames: false
+        language: system
+        files: ^desktop/
+      - id: remote-access-tests
+        name: remote-access tests
+        entry: node scripts/run-check.mjs remote-access-tests
+        pass_filenames: false
+        language: system
+        files: ^remote-access/
 
 ci:
   autoupdate_schedule: weekly

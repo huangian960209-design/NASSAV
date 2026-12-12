@@ -24,6 +24,11 @@ import time
 import django
 import pytest
 
+pytestmark = pytest.mark.skipif(
+    os.getenv("NASSAV_OLLAMA_TESTS") != "1",
+    reason="Requires live Ollama service; set NASSAV_OLLAMA_TESTS=1 to run",
+)
+
 # 添加项目根目录到 Python 路径
 project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, project_root)

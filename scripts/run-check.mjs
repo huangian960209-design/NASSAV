@@ -11,8 +11,11 @@ const checks = {
     ['run', 'python', '-m', 'compileall', '-q', 'nassav', 'django_project', 'manage.py'],
   ],
   'frontend-build': ['vue_frontend', 'pnpm', ['run', 'build']],
+  'frontend-insights-build': ['vue_frontend', 'corepack', ['pnpm', 'run', 'build:insights']],
   'frontend-tests': ['vue_frontend', 'pnpm', ['run', 'test']],
   'frontend-lint': ['vue_frontend', 'pnpm', ['run', 'lint']],
+  'desktop-check': ['desktop', 'corepack', ['pnpm', 'run', 'check']],
+  'remote-access-tests': ['remote-access', 'corepack', ['pnpm', 'run', 'test']],
 }
 const check = checks[process.argv[2]]
 if (!check) {
@@ -25,7 +28,7 @@ const [directory, command, args] = check
 const result = spawnSync(command, args, {
   cwd: path.join(root, directory),
   stdio: 'inherit',
-  shell: process.platform === 'win32' && command === 'pnpm',
+  shell: process.platform === 'win32' && (command === 'pnpm' || command === 'corepack'),
   env: { ...process.env, PYTHONUTF8: '1' },
 })
 if (result.error) console.error(result.error.message)
