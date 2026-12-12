@@ -33,3 +33,28 @@ def test_library_stream_routes():
         resolve("/nassav/api/downloads/TEST-001/lookahead").url_name
         == "downloads-lookahead"
     )
+
+
+def _minimal_mp4_with_duration(timescale: int, raw_duration: int) -> bytes:
+    import struct
+
+    # version 0 mvhd: 4 bytes version/flags + 4 creation + 4 modification + 4 timescale + 4 duration = 20 bytes
+    mvhd_body = struct.pack(">4sIIII", b"\x00\x00\x00\x00", 0, 0, timescale, raw_duration)
+    mvhd_box = struct.pack(">I4s", 8 + len(mvhd_body), b"mvhd") + mvhd_body
+    moov_box = struct.pack(">I4s", 8 + len(mvhd_box), b"moov") + mvhd_box
+    ftyp_box = struct.pack(">I4s", 16, b"ftyp") + b"isom\x00\x00\x02\x00"
+    return ftyp_box + moov_box
+
+
+def test_video_duration_prefers_mp4_header_over_db(tmp_path, db):
+    from nassav.models import AVResource
+    from nassav.video_lookahead import mp4_duration_seconds, video_duration_seconds
+
+    AVResource.objects.create(avid="URE-107", duration=8880)
+    mp4 = tmp_path / "URE-107.mp4"
+    mp4.write_bytes(_minimal_mp4_with_duration(1000, 4047093))
+
+    assert mp4_duration_seconds(mp4) == 4047
+    assert video_duration_seconds("URE-107", path=mp4) == 4047
+    with override_settings(VIDEO_DIR=str(tmp_path)):
+        assert video_duration_seconds("URE-107") == 4047

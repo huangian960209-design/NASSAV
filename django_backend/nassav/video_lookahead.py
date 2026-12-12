@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import math
+import re
+import struct
 import threading
 import time
 from dataclasses import dataclass
+from pathlib import Path
 
 # faststart 已把 moov 放到檔頭，首個視窗不必再替檔尾 moov 預留大量空間，
 # 這裡只留半 MiB 吸收碼率起伏與關鍵影格對齊，讓 canplay 更快觸發。
@@ -362,7 +365,96 @@ async def wait_for_lookahead_ready(
         await asyncio.sleep(poll_seconds)
 
 
-def video_duration_seconds(avid: str) -> int:
+_MP4_DURATION_CACHE_MAX = 2048
+_mp4_duration_cache: dict[tuple[str, int, int], int | None] = {}
+_mp4_duration_lock = threading.Lock()
+
+
+def _iter_mp4_boxes(fh, start: int, end: int):
+    pos = start
+    while pos + 8 <= end:
+        fh.seek(pos)
+        header = fh.read(8)
+        if len(header) < 8:
+            break
+        size, box_type = struct.unpack(">I4s", header)
+        header_size = 8
+        if size == 1:
+            ext = fh.read(8)
+            if len(ext) < 8:
+                break
+            size = struct.unpack(">Q", ext)[0]
+            header_size = 16
+        elif size == 0:
+            size = end - pos
+        if size < header_size or pos + size > end:
+            break
+        yield box_type, pos + header_size, pos + size
+        pos += size
+
+
+def mp4_duration_seconds(path: Path) -> int | None:
+    """從 MP4 moov/mvhd box 直接讀取實際片長（秒），失敗時回傳 None。"""
+    try:
+        st = path.stat()
+    except OSError:
+        return None
+    cache_key = (str(path), st.st_mtime_ns, st.st_size)
+    with _mp4_duration_lock:
+        if cache_key in _mp4_duration_cache:
+            return _mp4_duration_cache[cache_key]
+
+    result: int | None = None
+    try:
+        with path.open("rb") as fh:
+            for box_type, data_start, box_end in _iter_mp4_boxes(fh, 0, st.st_size):
+                if box_type != b"moov":
+                    continue
+                for child_type, child_start, child_end in _iter_mp4_boxes(
+                    fh, data_start, box_end
+                ):
+                    if child_type != b"mvhd":
+                        continue
+                    fh.seek(child_start)
+                    head = fh.read(4)
+                    if len(head) < 4:
+                        break
+                    version = head[0]
+                    if version == 0 and child_start + 20 <= child_end:
+                        fh.seek(child_start + 12)
+                        timescale, raw_duration = struct.unpack(">II", fh.read(8))
+                        if timescale > 0:
+                            result = max(0, int(raw_duration // timescale))
+                    elif version == 1 and child_start + 32 <= child_end:
+                        fh.seek(child_start + 20)
+                        timescale, raw_duration = struct.unpack(">IQ", fh.read(12))
+                        if timescale > 0:
+                            result = max(0, int(raw_duration // timescale))
+                    break
+                break
+    except (OSError, struct.error):
+        result = None
+
+    with _mp4_duration_lock:
+        if len(_mp4_duration_cache) >= _MP4_DURATION_CACHE_MAX:
+            _mp4_duration_cache.clear()
+        _mp4_duration_cache[cache_key] = result
+    return result
+
+
+def video_duration_seconds(avid: str, path: Path | None = None) -> int:
+    resolved_path = path
+    if resolved_path is None and re.fullmatch(r"[A-Za-z0-9_-]+", avid or ""):
+        from django.conf import settings
+
+        candidate = Path(settings.VIDEO_DIR) / f"{avid.upper()}.mp4"
+        if candidate.is_file():
+            resolved_path = candidate
+    if resolved_path is not None:
+        actual = mp4_duration_seconds(resolved_path)
+        if actual is not None and actual > 0:
+            return actual
+
     from nassav.models import AVResource
 
     value = (

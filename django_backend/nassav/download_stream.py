@@ -54,7 +54,7 @@ class DownloadStreamView(XVideoStreamView):
         )
         if not ahead or response.status_code not in (200, 206):
             return response
-        duration = lookahead.video_duration_seconds(avid)
+        duration = lookahead.video_duration_seconds(avid, path=path)
         if duration <= 0:
             return response
         size = path.stat().st_size
@@ -111,7 +111,7 @@ class DownloadLookaheadView(XVideoStreamView):
         position = lookahead.finite_position(data.get("position_seconds"))
         if position is None:
             return build_response(400, "播放位置無效", None)
-        duration = lookahead.video_duration_seconds(avid)
+        duration = lookahead.video_duration_seconds(avid, path=path)
         if duration <= 0:
             return build_response(200, "success", {"enabled": False})
         ahead = lookahead.parse_lookahead_seconds(data.get("lookahead_seconds")) or 20
