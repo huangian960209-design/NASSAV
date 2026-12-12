@@ -16,7 +16,9 @@
     "icon": "node scripts/generate-icon.mjs && node scripts/apply-exe-icon.mjs",
     "sync:frontend": "node scripts/sync-frontend-dist.mjs",
     "sync:backend": "node scripts/sync-backend-app.mjs",
-    "dist:win": "corepack pnpm run check && corepack pnpm run icon && corepack pnpm run stage:native && node scripts/build-windows.mjs"
+    "sync:shell": "corepack pnpm run build && node scripts/sync-shell.mjs",
+    "dist:win": "corepack pnpm run check && corepack pnpm run icon && corepack pnpm run stage:native && node scripts/build-windows.mjs",
+    "dist:win:fast": "corepack pnpm run build && node scripts/build-windows.mjs --fast"
   },
   "dependencies": {
     "http-proxy": "^1.18.1"

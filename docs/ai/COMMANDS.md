@@ -19,6 +19,7 @@
 | 仓库根            | `node desktop/scripts/install-insights-addon.mjs`、`node desktop/scripts/install-insights-backend.mjs` | 默认仅检查；`--apply` 更新工作区打包副本，`--target` 指定已安装副本；见 `docs/desktop-insights.md` |
 | `desktop/`        | `corepack pnpm run test`、`corepack pnpm run typecheck`                                                | 桌面测试与类型检查                                                                                 |
 | `desktop/`        | `corepack pnpm run check`                                                                              | 桌面 lint、测试、类型与构建                                                                        |
+| `desktop/`        | `corepack pnpm run sync:shell`、`corepack pnpm run dist:win:fast`                                      | 快速同步 `app.asar`（~3 秒）與跳過高壓縮的快速 Windows 打包                                        |
 
 ## 运行与故障定位
 

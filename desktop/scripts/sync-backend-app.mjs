@@ -17,14 +17,24 @@ const targets = [
   path.join(desktopDir, 'release', 'win-unpacked', 'resources', 'runtime', 'backend', 'app'),
 ]
 
+function safeExists(targetPath) {
+  try {
+    return existsSync(targetPath)
+  } catch {
+    return false
+  }
+}
+
 const localAppData = process.env.LOCALAPPDATA
 if (localAppData) {
   targets.push(
     path.join(localAppData, 'NASSAV', 'runtime', version, 'backend', 'app')
   )
-  const installedRuntimeDir = path.join(localAppData, 'Programs', 'NASSAV', 'resources', 'runtime')
-  if (existsSync(installedRuntimeDir)) {
-    targets.push(path.join(installedRuntimeDir, 'backend', 'app'))
+  for (const appName of ['Nyxia', 'NASSAV']) {
+    const installedRuntimeDir = path.join(localAppData, 'Programs', appName, 'resources', 'runtime')
+    if (safeExists(installedRuntimeDir)) {
+      targets.push(path.join(installedRuntimeDir, 'backend', 'app'))
+    }
   }
 }
 

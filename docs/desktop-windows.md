@@ -125,7 +125,7 @@ CSRF、WebSocket 和 HLS 串流維持同源。Workers 在 Windows 使用
      "frontendPort": 9780,
      "operatorUsername": "nassav",
      "videoDir": "E:\\NASSAV\\video",
-     "dataRoot": "C:/Users/you/NASSAV - AV 资源管理系统/deploy-data"
+     "dataRoot": "C:/Users/you/Nyxia/deploy-data"
    }
    ```
 
@@ -222,6 +222,11 @@ corepack pnpm run check
 corepack pnpm run stage:native
 corepack pnpm run dist:win
 ```
+
+若僅修改 `desktop/` 主程式或外殼設定、無需重建整個安裝包或重新壓縮：
+
+- `corepack pnpm run sync:shell`：重新編譯 TypeScript、打包 `app.asar`，並在約數秒內同步至 `release/win-unpacked` 與本機已安裝目錄（須先完整結束執行中的 Nyxia）。
+- `corepack pnpm run dist:win:fast`：假設已備妥 `build/native-runtime` 與圖示，略過完整測試與 LZMA2 高壓縮（使用 `store` 壓縮），快速產出 Windows 安裝包；若僅需更新 `release/win-unpacked` 目錄，可執行 `node scripts/build-windows.mjs --fast --dir`。
 
 `stage:native` 會建立 `desktop/build/native-runtime`，依
 `desktop/third-party/manifest.json` 驗證核心執行檔 SHA-256，執行 Python
