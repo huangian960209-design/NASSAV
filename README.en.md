@@ -61,17 +61,32 @@ An AI-powered, self-hosted personal media and video library platform
 | Resource Library & Filtering | Resource Detail & Timestamped Notes |
 | --- | --- |
 | ![Resource Library](vue_frontend/public/preview/resource.png) | ![Resource Detail](vue_frontend/public/preview/resourceDetail.png) |
-| Advanced search syntax, region/status filters, randomizer wheel, and batch actions | Built-in player, favorite/watched toggles, star rating, timestamped notes, and subtitle controls |
+| Advanced search syntax, region/status filters, randomizer wheel, and batch actions | Built-in player, favorite/watched toggles, star ratings, timestamped notes, and refresh controls |
 
-| Viewing Insights & Wrapped | Photo Library (`/photos`) |
+| Local AI Subtitle Center | Playback Wall & Filter Wheel (`/wall`) |
 | --- | --- |
-| ![Viewing Insights](vue_frontend/public/preview/insights.png) | ![Photo Library](vue_frontend/public/preview/photos.png) |
-| Effective watch time, daily trends, preference breakdown, and 2026 Wrapped | 4-column masonry gallery with All Photos, Favorites, Albums, and Recent views |
+| ![Local AI Subtitles](vue_frontend/public/preview/subtitles.png) | ![Playback Wall](vue_frontend/public/preview/wall.png) |
+| Subtitle management, AI generation presets, multi-language output, and smart segmentation | Multi-tile visual browser for downloaded videos with search, wheel picker, shuffle, and zoom |
 
-| System Settings & Remote Access |
-| --- |
-| ![System Settings](vue_frontend/public/preview/settings.png) |
-| Theme and font preview, avatar/title display options, extension download, Cookie manager, storage paths, and 8-step Remote Access wizard |
+| Actors Library & Filters | Custom Collections & Local Queues |
+| --- | --- |
+| ![Actors Library](vue_frontend/public/preview/actors.png) | ![Collections](vue_frontend/public/preview/collections.png) |
+| Sort by count or name with cup size, age, and height filters plus optional avatars | Synced work/highlight collections separated from device-local ordered playback queues |
+
+| Viewing Insights & Wrapped | Personalized Recommendations (`/recommendations`) |
+| --- | --- |
+| ![Viewing Insights](vue_frontend/public/preview/insights.png) | ![Recommendations](vue_frontend/public/preview/recommendations.png) |
+| Effective watch time, daily trends, preference breakdown, and 2026 Wrapped | Tunable seed/actor/genre preference weights, external refresh, and feedback/blocklist metrics |
+
+| Photo Library (`/photos`) | Batch Resource Import (`/add`) |
+| --- | --- |
+| ![Photo Library](vue_frontend/public/preview/photos.png) | ![Batch Import](vue_frontend/public/preview/addResource.png) |
+| 4-column masonry gallery with All Photos, Favorites, Albums, and Recent views | Single or batch AVID entry with auto-dedup, keyboard shortcuts, region tags, and source selection |
+
+| Download & Task Queue | System Settings & Remote Access |
+| --- | --- |
+| ![Download Manager](vue_frontend/public/preview/downloads.png) | ![System Settings](vue_frontend/public/preview/settings.png) |
+| Live WebSocket tracking for active, queued, and total download jobs | Theme and font preview, avatar/title options, extensions, Cookies, storage, and Remote Access |
 
 ---
 

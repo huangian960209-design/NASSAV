@@ -61,17 +61,32 @@
 | 資源庫與多維度篩選 | 資源詳情與時間戳筆記 |
 | --- | --- |
 | ![資源庫](vue_frontend/public/preview/resource.png) | ![資源詳情](vue_frontend/public/preview/resourceDetail.png) |
-| 進階搜尋語法、地區與狀態篩選、盲盒抽選、輪盤與批次操作 | 內建播放、收藏／觀看狀態、星級評分、時間戳筆記與字幕面板 |
+| 進階搜尋語法、地區與狀態篩選、盲盒抽選、輪盤與批次操作 | 內建播放、收藏／觀看狀態、星級評分、時間戳筆記與多源重新整理 |
 
-| 觀看洞察與年度回顧 | 獨立照片庫（`/photos`） |
+| 本機 AI 字幕管理中心 | 播放牆與篩選輪盤（`/wall`） |
 | --- | --- |
-| ![觀看洞察](vue_frontend/public/preview/insights.png) | ![照片庫](vue_frontend/public/preview/photos.png) |
-| 有效播放統計、觀看時間趨勢、內容偏好分析與 2026 Wrapped | 四欄瀑布流介面，支援全部照片、收藏照片、相簿與最近檢視 |
+| ![本機 AI 字幕](vue_frontend/public/preview/subtitles.png) | ![播放牆](vue_frontend/public/preview/wall.png) |
+| 字幕管理／AI 生成／進階設定、多語輸出、品質預設與智慧斷句 | 已下載影片多格視覺瀏覽、即時搜尋、篩選輪盤、重排與縮放控制 |
 
-| 系統設定與遠端存取 |
-| --- |
-| ![系統設定](vue_frontend/public/preview/settings.png) |
-| 主題與字型預覽、頭像與標題欄位設定、擴充功能下載、Cookie、多儲存位置與遠端存取八步精靈 |
+| 演員庫與條件篩選 | 自訂收藏清單與本機佇列 |
+| --- | --- |
+| ![演員庫](vue_frontend/public/preview/actors.png) | ![收藏清單](vue_frontend/public/preview/collections.png) |
+| 依作品數與姓名排序，支援罩杯、年齡、身高多維度篩選與頭像顯示 | 雲端同步作品／精華片段清單，並區分本機專屬播放順序佇列 |
+
+| 觀看洞察與年度回顧 | 個人化推薦發現（`/recommendations`） |
+| --- | --- |
+| ![觀看洞察](vue_frontend/public/preview/insights.png) | ![個人化推薦](vue_frontend/public/preview/recommendations.png) |
+| 有效播放統計、觀看時間趨勢、內容偏好分析與 2026 Wrapped | 種子／演員／類別偏好權重調整、外部結果刷新與回饋黑名單指標 |
+
+| 獨立照片庫（`/photos`） | 批次新增資源（`/add`） |
+| --- | --- |
+| ![照片庫](vue_frontend/public/preview/photos.png) | ![新增資源](vue_frontend/public/preview/addResource.png) |
+| 四欄瀑布流介面，支援全部照片、收藏照片、相簿與最近檢視 | 支援單筆或批次 AVID 匯入（自動去重）、快捷鍵、地區與下載源指定 |
+
+| 下載與即時任務管理 | 系統設定與遠端存取入口 |
+| --- | --- |
+| ![下載管理](vue_frontend/public/preview/downloads.png) | ![系統設定](vue_frontend/public/preview/settings.png) |
+| 即時監控正在下載、等待中與總任務數，透過 WebSocket 同步進度 | 主題與字型預覽、頭像與標題欄位、擴充功能、Cookie、儲存與遠端存取 |
 
 ---
 
