@@ -560,7 +560,7 @@ inlinePlaying.value ? h(InlinePlayer, { resource: item }) : h('div', { onClickCa
             link('/resources', [icon('M21 21l-5-5M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16'), '搜尋資源庫']),
           ]),
           h('section', { class: 'home-feed-panel home-feed-greeting' }, [
-            h('p', { class: 'home-feed-brand' }, 'N A S S A V'),
+            h('p', { class: 'home-feed-brand' }, 'N Y X I A'),
             h('h2', {}, new Date().getHours() < 11 ? '早安' : new Date().getHours() < 18 ? '午安' : '晚安'),
             h('p', { class: 'home-feed-muted' }, '您的影音庫目前收藏'),
             h('p', {}, [h('strong', {}, total.value == null ? '—' : Number(total.value).toLocaleString()), ' 部作品']),
