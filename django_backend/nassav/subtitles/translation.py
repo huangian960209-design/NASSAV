@@ -376,7 +376,7 @@ class OllamaTranslationProvider(TranslationProvider):
                 "keep_alive": "1m",
             },
             stream=True,
-            timeout=(5, 30),
+            timeout=(5, 120),
         ) as response:
             response.raise_for_status()
             complete = False
