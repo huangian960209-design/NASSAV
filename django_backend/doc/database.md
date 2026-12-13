@@ -38,6 +38,12 @@ Database:
     - `cookie` (Text): Cookie 字符串。
     - `updated_at` (DateTime, auto_now): 更新时间，自动更新。
 
+- **`OperatorProfile` (`nassav_operator_profile`)**: 存储管理员使用者在登录/切换界面上的视觉配置。
+  - 关键字段：
+    - `user` (OneToOneField -> `AUTH_USER_MODEL`): 对应的 Django 管理员账号。
+    - `avatar_color` (Char, max_length=24, default=`"coral"`): 头像预设颜色标识（`coral`/`blue`/`amber`/`emerald`/`violet`/`rose`/`teal`/`indigo`）。
+    - `updated_at` (DateTime, auto_now): 更新时间。
+
 本次 Byparr 页面获取迁移没有数据库 schema 变更。MissAV 浏览器自动 Cookie 经 `SourceCookieRepository` 保存，并通过 `SourceManager` 更新运行时缓存；失败时不覆盖既有 Cookie。浏览器返回的临时 Cookie 不新增持久化字段。
 
 - **`AVResource` (`nassav_avresource`)**: 主表，保存 AV 元数据（除封面与视频文件外的所有字段）。

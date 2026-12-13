@@ -20,6 +20,8 @@ import { buildXVideoDetail } from './x-video-detail-adapter.mjs'
 import { buildPhotoBridge, patchPhotoEntry } from './photo-library-adapter.mjs'
 import { patchPlayerError } from './player-error-adapter.mjs'
 import { patchBrandText } from './brand-text-adapter.mjs'
+import { patchAccountSettings, patchAuthSetup } from './auth-setup-adapter.mjs'
+import { patchSettingsLayout } from './settings-layout-adapter.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const packages = path.join(root, 'vue_frontend/node_modules/.pnpm')
@@ -45,12 +47,20 @@ const manifest = JSON.parse(await readFile(path.join(addon, '.vite/manifest.json
 const host = Object.values(manifest).find((entry) => entry.isEntry && entry.name === 'host')
 const home = Object.values(manifest).find((entry) => entry.isEntry && entry.name === 'home')
 const photos = Object.values(manifest).find((entry) => entry.isEntry && entry.name === 'photos')
+const authSetup = Object.values(manifest).find(
+  (entry) => entry.isEntry && entry.name === 'authSetup'
+)
+const settingsLayout = Object.values(manifest).find(
+  (entry) => entry.isEntry && entry.name === 'settingsLayout'
+)
 const settingsStyle = Object.values(manifest).find(
   (entry) => entry.isEntry && entry.name === 'settingsStyle'
 )
 if (!host) throw new Error('Build the insights add-on first')
 if (!home) throw new Error('Build the homepage feed entry first')
 if (!photos) throw new Error('Build the photo library entry first')
+if (!authSetup) throw new Error('Build the auth setup entry first')
+if (!settingsLayout) throw new Error('Build the settings layout entry first')
 if (!settingsStyle) throw new Error('Build the settings stylesheet first')
 const version = createHash('sha256')
   .update(await readFile(fileURLToPath(import.meta.url)))
@@ -65,6 +75,14 @@ const version = createHash('sha256')
   .update(await readFile(new URL('./photo-library-adapter.mjs', import.meta.url)))
   .update(await readFile(new URL('./player-error-adapter.mjs', import.meta.url)))
   .update(await readFile(new URL('./brand-text-adapter.mjs', import.meta.url)))
+  .update(await readFile(new URL('./auth-setup-adapter.mjs', import.meta.url)))
+  .update(await readFile(new URL('./settings-layout-adapter.mjs', import.meta.url)))
+  .update(await readFile(path.join(root, 'vue_frontend/insights-addon/settings-ui.js')))
+  .update(await readFile(path.join(root, 'vue_frontend/src/styles/auth-profiles.css')))
+  .update(await readFile(path.join(root, 'vue_frontend/src/styles/settings-layout.css')))
+  .update(await readFile(path.join(root, 'vue_frontend/src/styles/storage-locations.css')))
+  .update(await readFile(path.join(root, 'vue_frontend/src/styles/extension-download.css')))
+  .update(await readFile(path.join(root, 'vue_frontend/src/styles/remote-settings.css')))
   .update(await readFile(path.join(root, 'vue_frontend/src/lib/media-error.js')))
   .digest('hex')
   .slice(0, 12)
@@ -125,20 +143,6 @@ for (const target of targets) {
     (entry) => entry.isEntry && entry.name === 'storageLocations'
   )
   if (!storageEntry) throw new Error('Storage locations entry missing')
-  let storagePanels = 0
-  for (const [name, code] of graph) {
-    if (!code.includes('__name:"StorageDataPanel"')) continue
-    const patched = patchStoragePanel(code, {
-      parse,
-      entryCode: graph.get(entry),
-      moduleUrl: `/insights-addon/${storageEntry.file}`,
-    })
-    if (patched) {
-      graph.set(name, patched)
-      storagePanels++
-    }
-  }
-  if (storagePanels !== 1) throw new Error('Cannot uniquely identify storage panel')
   const homeModules = [...graph.keys()].filter((name) => name.startsWith('HomeView-'))
   const resourceModules = [...graph.keys()].filter((name) => name.startsWith('ResourceDetailView-'))
   if (resourceModules.length !== 1)
@@ -154,16 +158,29 @@ for (const target of targets) {
   )
   graph.set(
     settingsModules[0],
-    patchRemoteSettings(graph.get(settingsModules[0]), {
-      parse,
-      pageUrl:
-        '/insights-addon/remote-settings.html?v=' +
-        encodeURIComponent(
-          Object.values(manifest).find((item) => item.isEntry && item.name === 'remoteSettings')
-            ?.file || ''
-        ),
-    })
+    patchAccountSettings(
+      patchSettingsLayout(
+        patchRemoteSettings(graph.get(settingsModules[0]), {
+          parse,
+          pageUrl:
+            '/insights-addon/remote-settings.html?v=' +
+            encodeURIComponent(
+              Object.values(manifest).find((item) => item.isEntry && item.name === 'remoteSettings')
+                ?.file || ''
+            ),
+        }),
+        { parse, moduleUrl: `/insights-addon/${settingsLayout.file}` }
+      ),
+      { parse, moduleUrl: `/insights-addon/${authSetup.file}` }
+    )
   )
+  const patchedStorage = patchStoragePanel(graph.get(settingsModules[0]), {
+    parse,
+    entryCode: graph.get(entry),
+    moduleUrl: `/insights-addon/${storageEntry.file}`,
+  })
+  if (!patchedStorage) throw new Error('Cannot uniquely identify storage panel')
+  graph.set(settingsModules[0], patchedStorage)
   const collectionModules = [...graph.keys()].filter((name) =>
     name.startsWith('AddToCollectionMenu-')
   )
@@ -180,13 +197,16 @@ for (const target of targets) {
   )
   graph.set(
     entry,
-    patchNavigationRefresh(
-      patchEntry(patchPhotoEntry(graph.get(entry), { parse, bridge: 'PhotoLibrary.js' }), {
-        parse,
-        hostUrl: `/insights-addon/${host.file}`,
-        pageUrl: `/insights-addon/index.html?v=${version}`,
-      }),
-      { parse }
+    patchAuthSetup(
+      patchNavigationRefresh(
+        patchEntry(patchPhotoEntry(graph.get(entry), { parse, bridge: 'PhotoLibrary.js' }), {
+          parse,
+          hostUrl: `/insights-addon/${host.file}`,
+          pageUrl: `/insights-addon/index.html?v=${version}`,
+        }),
+        { parse }
+      ),
+      { parse, moduleUrl: `/insights-addon/${authSetup.file}` }
     )
   )
   const paginations = [...graph.keys()].filter((name) => name.startsWith('ResourcePagination-'))
@@ -234,6 +254,7 @@ for (const target of targets) {
         ...(home.css || []),
         ...(host.css || []),
         ...(photos.css || []),
+        ...(authSetup.css || []),
         ...(settingsStyle.css || []),
       ]),
     ]

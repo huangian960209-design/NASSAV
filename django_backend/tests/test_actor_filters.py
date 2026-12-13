@@ -35,7 +35,9 @@ def test_bucket_aligns_to_five():
 
 
 @pytest.mark.django_db
-def test_actor_list_filters_cup_age_and_height(api_client, actor_factory, resource_factory):
+def test_actor_list_filters_cup_age_and_height(
+    api_client, actor_factory, resource_factory
+):
     today_actor = actor_factory(
         name="區間內",
         cup_size="D",
@@ -49,7 +51,11 @@ def test_actor_list_filters_cup_age_and_height(api_client, actor_factory, resour
         height_cm=150,
     )
     no_profile = actor_factory(name="沒資料")
-    for actor, avid in ((today_actor, "FLT-1"), (other, "FLT-2"), (no_profile, "FLT-3")):
+    for actor, avid in (
+        (today_actor, "FLT-1"),
+        (other, "FLT-2"),
+        (no_profile, "FLT-3"),
+    ):
         resource = resource_factory(avid=avid, original_title=actor.name)
         resource.actors.add(actor)
 
@@ -66,7 +72,9 @@ def test_actor_list_filters_cup_age_and_height(api_client, actor_factory, resour
 
 
 @pytest.mark.django_db
-def test_actor_filter_facets_skip_empty_profiles(api_client, actor_factory, resource_factory):
+def test_actor_filter_facets_skip_empty_profiles(
+    api_client, actor_factory, resource_factory
+):
     kept = actor_factory(
         name="有資料",
         cup_size="e",
@@ -74,7 +82,9 @@ def test_actor_filter_facets_skip_empty_profiles(api_client, actor_factory, reso
         height_cm=158,
     )
     empty = actor_factory(name="空白")
-    unused = actor_factory(name="沒作品", cup_size="A", birthday=birthday_for_age(22), height_cm=170)
+    unused = actor_factory(
+        name="沒作品", cup_size="A", birthday=birthday_for_age(22), height_cm=170
+    )
     resource = resource_factory(avid="FAC-1", original_title="有資料")
     resource.actors.add(kept)
     resource_factory(avid="FAC-2", original_title="空白").actors.add(empty)

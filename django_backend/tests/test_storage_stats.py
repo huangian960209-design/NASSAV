@@ -61,7 +61,11 @@ def test_storage_stats_sort_name(api_client, tmp_path, settings):
     settings.COVER_DIR = tmp_path / "cover"
     settings.AVATAR_DIR = tmp_path / "avatar"
     settings.RECOMMENDATION_COVER_DIR = tmp_path / "recommendation_cover"
-    for d in (settings.COVER_DIR, settings.AVATAR_DIR, settings.RECOMMENDATION_COVER_DIR):
+    for d in (
+        settings.COVER_DIR,
+        settings.AVATAR_DIR,
+        settings.RECOMMENDATION_COVER_DIR,
+    ):
         d.mkdir(parents=True, exist_ok=True)
 
     (video_dir / "ZZZ-1.mp4").write_bytes(b"a")

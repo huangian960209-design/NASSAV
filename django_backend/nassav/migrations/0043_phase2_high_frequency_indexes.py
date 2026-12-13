@@ -5,64 +5,74 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('nassav', '0042_subtitle_languages'),
+        ("nassav", "0042_subtitle_languages"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='avresource',
-            name='created_at',
-            field=models.DateTimeField(db_index=True, default=django.utils.timezone.now),
+            model_name="avresource",
+            name="created_at",
+            field=models.DateTimeField(
+                db_index=True, default=django.utils.timezone.now
+            ),
         ),
         migrations.AlterField(
-            model_name='avresource',
-            name='metadata_created_at',
-            field=models.DateTimeField(blank=True, db_index=True, help_text='元数据首次创建时间', null=True),
+            model_name="avresource",
+            name="metadata_created_at",
+            field=models.DateTimeField(
+                blank=True, db_index=True, help_text="元数据首次创建时间", null=True
+            ),
         ),
         migrations.AlterField(
-            model_name='avresource',
-            name='metadata_updated_at',
-            field=models.DateTimeField(auto_now=True, db_index=True, help_text='元数据最后更新时间'),
+            model_name="avresource",
+            name="metadata_updated_at",
+            field=models.DateTimeField(
+                auto_now=True, db_index=True, help_text="元数据最后更新时间"
+            ),
         ),
         migrations.AlterField(
-            model_name='avresource',
-            name='video_saved_at',
+            model_name="avresource",
+            name="video_saved_at",
             field=models.DateTimeField(blank=True, db_index=True, null=True),
         ),
         migrations.AlterField(
-            model_name='photo',
-            name='is_favorite',
+            model_name="photo",
+            name="is_favorite",
             field=models.BooleanField(db_index=True, default=False),
         ),
         migrations.AlterField(
-            model_name='photo',
-            name='title',
+            model_name="photo",
+            name="title",
             field=models.CharField(db_index=True, max_length=255),
         ),
         migrations.AlterField(
-            model_name='photo',
-            name='viewed_at',
+            model_name="photo",
+            name="viewed_at",
             field=models.DateTimeField(blank=True, db_index=True, null=True),
         ),
         migrations.AlterField(
-            model_name='subtitlejob',
-            name='state',
-            field=models.CharField(db_index=True, default='queued', max_length=16),
+            model_name="subtitlejob",
+            name="state",
+            field=models.CharField(db_index=True, default="queued", max_length=16),
         ),
         migrations.AlterField(
-            model_name='subtitlejob',
-            name='updated_at',
-            field=models.DateTimeField(db_index=True, default=django.utils.timezone.now),
+            model_name="subtitlejob",
+            name="updated_at",
+            field=models.DateTimeField(
+                db_index=True, default=django.utils.timezone.now
+            ),
         ),
         migrations.AlterField(
-            model_name='videodailystat',
-            name='target',
+            model_name="videodailystat",
+            name="target",
             field=models.CharField(db_index=True, max_length=200),
         ),
         migrations.AddIndex(
-            model_name='avresource',
-            index=models.Index(fields=['file_exists', '-video_saved_at', 'avid'], name='avres_dl_feed_idx'),
+            model_name="avresource",
+            index=models.Index(
+                fields=["file_exists", "-video_saved_at", "avid"],
+                name="avres_dl_feed_idx",
+            ),
         ),
     ]

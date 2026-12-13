@@ -21,7 +21,9 @@ def native_data_path(path):
     buffer = ctypes.create_unicode_buffer(32768)
     length = ctypes.windll.kernel32.GetShortPathNameW(str(path), buffer, len(buffer))
     if not length or length >= len(buffer) or not buffer.value.isascii():
-        raise RuntimeError("請將 NYXIA_SUBTITLE_DATA_DIR / NASSAV_SUBTITLE_DATA_DIR 設為不含非 ASCII 字元的目錄")
+        raise RuntimeError(
+            "請將 NYXIA_SUBTITLE_DATA_DIR / NASSAV_SUBTITLE_DATA_DIR 設為不含非 ASCII 字元的目錄"
+        )
     return Path(buffer.value)
 
 

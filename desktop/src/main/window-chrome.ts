@@ -1,4 +1,10 @@
-import type { BrowserWindow, BrowserWindowConstructorOptions, WebPreferences } from 'electron'
+import type {
+  BrowserWindow,
+  BrowserWindowConstructorOptions,
+  TitleBarOverlay,
+  WebPreferences,
+} from 'electron'
+import type { WindowTitleBarTheme } from './types.js'
 
 export type WindowChromeState = {
   available: boolean
@@ -12,11 +18,18 @@ export const DEFAULT_WINDOW_CHROME_STATE: WindowChromeState = {
   fullscreen: false,
 }
 
-const TITLE_BAR_OVERLAY = {
-  color: '#111827',
-  symbolColor: '#f9fafb',
-  height: 38,
-} as const
+export const TITLE_BAR_HEIGHT = 38
+
+export function buildTitleBarOverlay(
+  theme: WindowTitleBarTheme,
+  borderless: boolean
+): TitleBarOverlay {
+  return {
+    color: '#00000000',
+    symbolColor: theme === 'light' ? '#171717' : '#fafafa',
+    height: borderless ? 0 : TITLE_BAR_HEIGHT,
+  }
+}
 
 export function buildMainWindowOptions(
   webPreferences: WebPreferences
@@ -32,7 +45,8 @@ export function buildMainWindowOptions(
     webPreferences,
   }
   if (process.platform === 'win32' || process.platform === 'linux') {
-    options.titleBarOverlay = { ...TITLE_BAR_OVERLAY }
+    options.titleBarStyle = 'hidden'
+    options.titleBarOverlay = buildTitleBarOverlay('dark', false)
   }
   if (process.platform === 'darwin') {
     options.titleBarStyle = 'hiddenInset'
@@ -61,7 +75,24 @@ export function applyWindowFullscreen(window: BrowserWindow, enabled: boolean): 
   window.setFullScreen(enabled)
 }
 
-export function applyWindowBorderless(window: BrowserWindow, enabled: boolean): void {
+export function applyWindowTitleBarTheme(
+  window: BrowserWindow,
+  theme: WindowTitleBarTheme,
+  borderless: boolean
+): void {
+  if (window.isDestroyed()) {
+    return
+  }
+  if (process.platform === 'win32' || process.platform === 'linux') {
+    window.setTitleBarOverlay(buildTitleBarOverlay(theme, borderless))
+  }
+}
+
+export function applyWindowBorderless(
+  window: BrowserWindow,
+  enabled: boolean,
+  theme: WindowTitleBarTheme = 'dark'
+): void {
   if (window.isDestroyed()) {
     return
   }
@@ -73,9 +104,7 @@ export function applyWindowBorderless(window: BrowserWindow, enabled: boolean): 
     }
   }
   if (process.platform === 'win32' || process.platform === 'linux') {
-    window.setTitleBarOverlay(
-      enabled ? { ...TITLE_BAR_OVERLAY, height: 0 } : { ...TITLE_BAR_OVERLAY }
-    )
+    window.setTitleBarOverlay(buildTitleBarOverlay(theme, enabled))
   }
   if (process.platform === 'darwin') {
     window.setWindowButtonVisibility(!enabled)

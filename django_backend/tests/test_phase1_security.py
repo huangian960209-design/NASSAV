@@ -1,6 +1,5 @@
 """Phase 1 security and core bug-fix tests (TD-001, TD-003, TD-005)."""
 
-from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -45,7 +44,10 @@ def test_path_safety_helpers(tmp_path):
 
     root = tmp_path / "root"
     root.mkdir()
-    assert resolve_within_root(root, "sub", "item.jpg") == (root / "sub" / "item.jpg").resolve()
+    assert (
+        resolve_within_root(root, "sub", "item.jpg")
+        == (root / "sub" / "item.jpg").resolve()
+    )
     with pytest.raises(ValueError):
         resolve_within_root(root, "..", "outside.jpg")
 
@@ -70,10 +72,14 @@ def test_path_traversal_rejected_without_deleting_outside_files(tmp_path, settin
 
     client, _ = _operator_client()
 
-    r_cover = client.get("/nassav/api/resource/cover", {"avid": "../outside_target/keep"})
+    r_cover = client.get(
+        "/nassav/api/resource/cover", {"avid": "../outside_target/keep"}
+    )
     assert r_cover.status_code == 400
 
-    r_abspath = client.get("/nassav/api/downloads/abspath", {"avid": "../outside_target/keep"})
+    r_abspath = client.get(
+        "/nassav/api/downloads/abspath", {"avid": "../outside_target/keep"}
+    )
     assert r_abspath.status_code == 400
 
     r_del_dl = client.delete("/nassav/api/downloads/..")
@@ -102,7 +108,10 @@ def test_batch_translate_titles_task_uses_original_title():
         translation_status="pending",
     )
 
-    with patch("nassav.translator.translator_manager.batch_translate", return_value=["測試標題"]):
+    with patch(
+        "nassav.translator.translator_manager.batch_translate",
+        return_value=["測試標題"],
+    ):
         result = batch_translate_titles_task.run(avids=["TEST-001"], skip_existing=True)
 
     assert result["success"] is True
@@ -121,7 +130,10 @@ def test_login_rate_limit_blocks_after_ten_failures():
     for _ in range(10):
         resp = unauth.post(
             "/nassav/api/auth/login",
-            {"username": settings.NASSAV_OPERATOR_USERNAME, "password": "wrong-password"},
+            {
+                "username": settings.NASSAV_OPERATOR_USERNAME,
+                "password": "wrong-password",
+            },
             format="json",
         )
         assert resp.status_code == 401

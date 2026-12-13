@@ -24,7 +24,7 @@ exports[`unit test for About component action button can clean cache 1`] = `
         class="chakra-text css-qljqz"
       >
         Translated&lt;options:about_Version&gt;
-         
+
       </p>
     </div>
     <div
@@ -162,7 +162,7 @@ exports[`unit test for About component can render properly 1`] = `
         class="chakra-text css-qljqz"
       >
         Translated&lt;options:about_Version&gt;
-         
+
       </p>
     </div>
     <div

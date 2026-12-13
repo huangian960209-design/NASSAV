@@ -1,7 +1,7 @@
 # NASSAV — Technical Debt Audit Report（Phase 0 技術債稽核報告）
 
-> **稽核性質**：Phase 0 唯讀技術債稽核（未修改任何既有原始碼、設定、依賴或資料庫；未執行耗時建置、AI 推論或測試）。  
-> **稽核日期**：2026-12-12  
+> **稽核性質**：Phase 0 唯讀技術債稽核（未修改任何既有原始碼、設定、依賴或資料庫；未執行耗時建置、AI 推論或測試）。
+> **稽核日期**：2026-12-12
 > **稽核基準**：`main` 分支工作樹（包含 `dcd4329e` 與 `919bc517` 之後的當前狀態）
 
 ---
@@ -109,6 +109,7 @@ flowchart TD
 ## 4. 已確認問題清單（Confirmed）
 
 ### `TD-001` — 多處 `AVResource` 端點未驗證 `avid`／`actor_name` 導致路徑穿越與任意檔案／目錄刪除
+
 - **所屬模組**：Django Backend（API Views / Resource Service）
 - **檔案路徑與行號**：`django_backend/nassav/views.py:728,1231,1244,1303,1425,1435,1739-1749,1874,1903-1946,2032,2154,2170,2218-2263`；`django_backend/nassav/resource_service.py:458,582,645,693-695`
 - **狀態**：Confirmed ｜ **嚴重程度**：`P0` ｜ **證據可信度**：高 ｜ **預估修復成本**：低 ｜ **回歸風險**：低
@@ -119,6 +120,7 @@ flowchart TD
 - **驗證方法**：撰寫針對 `avid="../x"`、`avid=".."`、`avid="a/b"` 與含 `../` 之 `actor_name` 的單元／API 測試，確認回傳 `400` 且目標檔案不受影響。
 
 ### `TD-002` — `LocalGateway` 未驗證本機匯入端點、無上限請求體與未捕獲 `URIError`
+
 - **所屬模組**：Electron Desktop（`local-gateway.ts`）
 - **檔案路徑與行號**：`desktop/src/main/local-gateway.ts:61-63,99-102,108,134-211`；`desktop/src/main/native-stack-manager.ts:186`
 - **狀態**：Confirmed ｜ **嚴重程度**：`P0` ｜ **證據可信度**：高 ｜ **預估修復成本**：低 ｜ **回歸風險**：低
@@ -129,6 +131,7 @@ flowchart TD
 - **驗證方法**：在 `desktop/tests/` 新增 `local-gateway` 測試，驗證非 loopback 請求被拒絕、超大 `PUT` 回傳 `413`、畸形 `%` 編碼路徑回傳 `400`。
 
 ### `TD-003` — `batch_translate_titles_task` 查詢不存在的 `AVResource.title` 欄位並吞噬錯誤
+
 - **所屬模組**：Django Backend（Celery Tasks）
 - **檔案路徑與行號**：`django_backend/nassav/tasks.py:873-875,941`；`django_backend/nassav/models.py:275-292`
 - **狀態**：Confirmed ｜ **嚴重程度**：`P0` ｜ **證據可信度**：高 ｜ **預估修復成本**：低 ｜ **回歸風險**：低
@@ -139,6 +142,7 @@ flowchart TD
 - **驗證方法**：為 `batch_translate_titles_task` 補上使用 mock translator 的單元測試並執行 `pytest`。
 
 ### `TD-004` — `vue_frontend/Dockerfile` 漏複製目錄導致 Docker 前端建置失敗
+
 - **所屬模組**：Build / Docker（Frontend）
 - **檔案路徑與行號**：`vue_frontend/Dockerfile:6-9`；`vue_frontend/vite.config.js:4,33`；`vue_frontend/src/views/HomeFeedView.vue:24`；`vue_frontend/src/views/PhotoLibraryView.vue:7`
 - **狀態**：Confirmed ｜ **嚴重程度**：`P0` ｜ **證據可信度**：高 ｜ **預估修復成本**：低 ｜ **回歸風險**：低
@@ -149,6 +153,7 @@ flowchart TD
 - **驗證方法**：於修復階段執行 `docker compose build frontend` 驗證建置成功且路由正常。
 
 ### `TD-005` — `SECRET_KEY` 於正式模式仍靜默退回硬編碼預設值，且登入端點缺少暴力破解限流
+
 - **所屬模組**：Django Backend（Settings & Auth）
 - **檔案路徑與行號**：`django_backend/django_project/settings.py:44-46,50,64-71,78`；`django_backend/nassav/auth_views.py:36-64`；`django_backend/nassav/scrape_jobs.py:109-121`
 - **狀態**：Confirmed ｜ **嚴重程度**：`P1` ｜ **證據可信度**：高 ｜ **預估修復成本**：低 ｜ **回歸風險**：中（需確保本機／桌面啟動流程有自動注入或產生隨機 `SECRET_KEY`）
@@ -159,6 +164,7 @@ flowchart TD
 - **驗證方法**：檢查無 `SECRET_KEY` 且 `DEBUG=False` 時不再使用硬編碼值；測試連續錯誤登入於門檻後回傳 `429`。
 
 ### `TD-006` — AI 字幕 `entities.py` 與標題 `OllamaTranslator` 繞過 `gpu_lease` 與 `ScopedOllamaRuntime`，引發 VRAM 搶佔與靜默降級 CPU
+
 - **所屬模組**：AI Subtitle Subsystem & Translator
 - **檔案路徑與行號**：`django_backend/nassav/subtitles/runner.py:272-281`；`django_backend/nassav/subtitles/entities.py:283-299`；`django_backend/nassav/translator/OllamaTranslator.py:40-43,191-205`；`django_backend/nassav/subtitles/asr_backend.py:366-376`；`django_backend/nassav/subtitles/model_runtime.py:263-273`；`django_backend/nassav/subtitles/translation.py:376`
 - **狀態**：Confirmed ｜ **嚴重程度**：`P1` ｜ **證據可信度**：高 ｜ **預估修復成本**：中 ｜ **回歸風險**：中
@@ -169,6 +175,7 @@ flowchart TD
 - **驗證方法**：建立 VRAM 與執行耗時基準（先跑角色抽取或標題翻譯，再跑同一支影片 ASR），確認 `asr-diagnostics.json` 顯示全程 CUDA 且等待時間 < 2 秒。
 
 ### `TD-007` — AI 字幕管線多處效能放大器（12 次模型重載、重複編排、重複雜湊與膨脹磁碟快照）
+
 - **所屬模組**：AI Subtitle Subsystem
 - **檔案路徑與行號**：`django_backend/nassav/subtitles/advanced.py:64-133`；`runner.py:319,372-380`；`asr_backend.py:188-190,275-282`；`recognition_recovery.py:219-248,298-334`；`postprocess.py:55-62,226-240`；`service.py:254-270`
 - **狀態**：Confirmed ｜ **嚴重程度**：`P1` ｜ **證據可信度**：高 ｜ **預估修復成本**：中 ｜ **回歸風險**：中
@@ -184,6 +191,7 @@ flowchart TD
 - **驗證方法**：以同一部基準影片比較修正前後 `asr-diagnostics.json` 各階段耗時與磁碟寫入位元組數，且確保字幕輸出與斷點測試全數通過。
 
 ### `TD-008` — 資料庫高頻排序／篩選欄位缺少索引，且 SQLite 下 `select_for_update()` 為無效空操作
+
 - **所屬模組**：Django Backend（ORM Models / Database）
 - **檔案路徑與行號**：`django_backend/nassav/models.py:275-317,359-370`；`analytics_models.py:32-49`；`subtitle_models.py:9-27`；`photo_models.py:8-29`；`django_project/settings.py:184-194`；`resource_editing.py:73`；`analytics_service.py:226,519,612,636`；`subtitle_views.py:97,174,286`；`subtitles/service.py:167`；`xvideo/views.py:434`
 - **狀態**：Confirmed ｜ **嚴重程度**：`P1` ｜ **證據可信度**：高 ｜ **預估修復成本**：低~中 ｜ **回歸風險**：低
@@ -196,6 +204,7 @@ flowchart TD
 - **驗證方法**：執行 `makemigrations --check`、資料庫遷移測試與 `EXPLAIN QUERY PLAN` 確認索引命中。
 
 ### `TD-009` — 同步 HTTP 路徑上的高成本磁碟掃描、無上限查詢、N+1、`time.sleep(2)` 與刮削快取未失效
+
 - **所屬模組**：Django Backend（Views / Services / Serializers / Cache）
 - **檔案路徑與行號**：`django_backend/nassav/storage_stats.py:47-62,103-178`；`serializers.py:147-162`；`views.py:585-586,790-791,1489,1507-1508,2068`；`photo_views.py:41-69`；`analytics_service.py:324,443,508,597-606`；`tasks.py:392-401`；`source/SourceManager.py:202,284`；`scraper/ScraperManager.py:56,74`
 - **狀態**：Confirmed ｜ **嚴重程度**：`P1` ｜ **證據可信度**：高 ｜ **預估修復成本**：中 ｜ **回歸風險**：低~中
@@ -210,6 +219,7 @@ flowchart TD
 - **驗證方法**：撰寫快取失效測試、無效 `page_size` 邊界測試，並比對列表／統計 API 回應時間與 SQL 查詢次數。
 
 ### `TD-010` — 前端 Vue 3 `onUnmounted` 於 ref 歸零後才清理 `hls.js`／`<video>`，加上多處監聽器與計時器洩漏
+
 - **所屬模組**：Vue Frontend（Player / Theater / Views）
 - **檔案路徑與行號**：`vue_frontend/src/composables/useCardHoverPreview.js:182-183,374-376`；`SimpleTheaterMode.vue:430,438-439`；`DownloadedReelTheater.vue:1901-1918`；`QuadTheaterMode.vue:148-153,482-486`；`XVideoDetailView.vue:266-269`；`ConfirmDialog.vue:63-71`；`ActorsView.vue:282-285`（及 `GenresView.vue:230-233`、`PublishersView.vue:142-145`、`SeriesView.vue:142-145`、`XGroupsView.vue:27,47-48`、`XVideosView.vue:67,151-152`、`ResourceDetailView.vue:324`）
 - **狀態**：Confirmed ｜ **嚴重程度**：`P1` ｜ **證據可信度**：高 ｜ **預估修復成本**：低~中 ｜ **回歸風險**：低
@@ -223,6 +233,7 @@ flowchart TD
 - **驗證方法**：於 `vue_frontend/tests/` 補上元件卸載清理單元測試（或以瀏覽器 DevTools Memory/Network 確認切換路由後無殘留 `hls` 實例與 Range 請求）。
 
 ### `TD-011` — Remote Access 信令 12 連線槽位未驗證 DoS、缺乏限流，與配對邀請過早失效
+
 - **所屬模組**：Remote Access（Cloud Worker / Agent / Host）
 - **檔案路徑與行號**：`remote-access/cloud/worker.js:10-19,33,89,140,175,186,208-217,264`；`remote-access/agent/authority.mjs:37,64,70`；`vue_frontend/src/transport/remote-host.js:103-106`；`remote-access/agent/server.mjs:30-66,166,184-185,259-260`；`remote-access/agent/api-bridge.mjs:133,163-177`；`vue_frontend/src/transport/webrtc-adapter.js:23-24,34`
 - **狀態**：Confirmed ｜ **嚴重程度**：`P1` ｜ **證據可信度**：高 ｜ **預估修復成本**：中 ｜ **回歸風險**：中
@@ -236,6 +247,7 @@ flowchart TD
 - **驗證方法**：擴充 `remote-access/tests/` 覆蓋連線槽位占滿恢復、失敗 `offer` 不提前作廢邀請、`FormData`/登出路徑與 `AbortSignal` 隔離測試。
 
 ### `TD-012` — Electron IPC Handler 欠缺 `event.sender` 與輸入驗證、主視窗未封鎖權限請求
+
 - **所屬模組**：Electron Desktop（`main.ts`）
 - **檔案路徑與行號**：`desktop/src/main/main.ts:173-250,333,343,392,480`；`desktop/src/main/remote-integration.ts:90-92`
 - **狀態**：Confirmed ｜ **嚴重程度**：`P1` ｜ **證據可信度**：高 ｜ **預估修復成本**：低 ｜ **回歸風險**：低
@@ -246,6 +258,7 @@ flowchart TD
 - **驗證方法**：擴充 `desktop/tests/` 驗證未授權 sender／子框架與無效 payload 遭拒絕。
 
 ### `TD-013` — 後端上帝模組、三套分歧刪除實作、`refresh_m3u8` 參數失效與 174 處寬泛例外處理
+
 - **所屬模組**：Django Backend（Views / Services / Tasks / Source）
 - **檔案路徑與行號**：`django_backend/nassav/views.py:1734-1766,1782-1862,1871-1974,2150-2405`；`resource_service.py:246-253,314-350,683-704`；`tasks.py:23-111,136-394,489-679,832-833,975-1096`；`serializers.py:5-23,142-162`；`source/SourceManager.py:250-262,326-335`
 - **狀態**：Confirmed ｜ **嚴重程度**：`P2` ｜ **證據可信度**：高 ｜ **預估修復成本**：高 ｜ **回歸風險**：中
@@ -256,6 +269,7 @@ flowchart TD
 - **驗證方法**：針對統一後的 `delete_resource` 與 `RefreshResourceView` 驗證多副檔名封面、縮圖、備份與 `refresh_m3u8` 行為。
 
 ### `TD-014` — AI 字幕 `runner.py` 深度 monkey-patch `uav_downloader` 與殘留廢棄路徑
+
 - **所屬模組**：AI Subtitle Subsystem
 - **檔案路徑與行號**：`django_backend/nassav/subtitles/runner.py:156,159,188-439`；`pipeline.py:51-59`；`postprocess.py:15-16,115-118`；`files.py:44-79`；`service.py:110-116,283-291`
 - **狀態**：Confirmed ｜ **嚴重程度**：`P2` ｜ **證據可信度**：高 ｜ **預估修復成本**：高 ｜ **回歸風險**：高
@@ -266,6 +280,7 @@ flowchart TD
 - **驗證方法**：任何變動前後皆須先通過完整 `django_backend/tests/test_subtitles*.py` 與時間軸證據回歸測試。
 
 ### `TD-015` — 前端單一來源收斂後仍遺留雙入口與 AST 修補工具鏈
+
 - **所屬模組**：Vue Frontend & Desktop Build Scripts
 - **檔案路徑與行號**：`vue_frontend/package.json:8-9`；`vue_frontend/scripts/current-frontend.mjs:1-32`；`vue_frontend/vite.insights.config.js:5-33`；`desktop/scripts/install-insights-addon.mjs:24-33`；`desktop/scripts/*-adapter.mjs`；`vue_frontend/src/views/HomeView.vue`；`vue_frontend/tests/insights-packaged.test.js:22-25`
 - **狀態**：Confirmed ｜ **嚴重程度**：`P2` ｜ **證據可信度**：高 ｜ **預估修復成本**：中 ｜ **回歸風險**：低~中
@@ -276,6 +291,7 @@ flowchart TD
 - **驗證方法**：清理後執行 `vue_frontend` `pnpm run check` 與 `desktop` `corepack pnpm run check`。
 
 ### `TD-016` — 前端 Tailwind 色彩 Token 錯配、硬編碼色碼、響應式斷點衝突、`v-html` 與重複輪詢
+
 - **所屬模組**：Vue Frontend（UI / Styles / Stores）
 - **檔案路徑與行號**：`vue_frontend/tailwind.config.js:8-16`；`LoginView.vue:29,49-61`；`PlaybackWallView.vue:582,596,605`；`ConfirmDialog.vue:197,210`；`EmptyState.vue:21-23`；`lib/tablet-layout.js:41-57`；`App.vue:142`；`Navbar.vue:479`；`DownloadQueueMini.vue:31-45`
 - **狀態**：Confirmed ｜ **嚴重程度**：`P2` ｜ **證據可信度**：高 ｜ **預估修復成本**：低~中 ｜ **回歸風險**：低
@@ -291,6 +307,7 @@ flowchart TD
 - **驗證方法**：`vue_frontend` `pnpm run build` + `lint`，並於桌面與平板視口檢視視覺與 Network 請求。
 
 ### `TD-017` — 後端 CI 失效、未 mock Ollama 測試、測試排除項與過寬 Frontend ESLint
+
 - **所屬模組**：Tests / CI / Lint
 - **檔案路徑與行號**：`django_backend/.github/workflows/ci.yml:26,31`；`django_backend/tests/test_translator.py:45-276`；`test_translator_manager.py:40-191`；`test_translation_cleaning.py:93`；`vue_frontend/package.json:12,14`；`vue_frontend/eslint.config.js:20,30-35`；`desktop/package.json:13`；`desktop/tsconfig.json:15`；`.pre-commit-config.yaml:48-74`
 - **狀態**：Confirmed ｜ **嚴重程度**：`P2` ｜ **證據可信度**：高 ｜ **預估修復成本**：中 ｜ **回歸風險**：低
@@ -301,6 +318,7 @@ flowchart TD
 - **驗證方法**：離線環境執行完整 `pytest`、`vue_frontend` `pnpm run check` 與 `desktop` `corepack pnpm run check`。
 
 ### `TD-018` — 後端無用依賴／清華鏡像鎖死、桌面打包硬編碼本機路徑與設定範本漂移
+
 - **所屬模組**：Dependencies / Build & Ops
 - **檔案路徑與行號**：`django_backend/pyproject.toml:16-26,53-55`；`django_backend/uv.lock`；`desktop/scripts/stage-native-runtime.mjs:23-55,114-125`；`desktop/third-party/manifest.json:4-52`；`scripts/dev-local.ps1:45,48,177,227-233`；`django_backend/config/template-config.yaml:95,104,118` vs `compose-config.example.yaml:55,64,78`
 - **狀態**：Confirmed ｜ **嚴重程度**：`P2` ｜ **證據可信度**：高 ｜ **預估修復成本**：中 ｜ **回歸風險**：低~中
@@ -311,6 +329,7 @@ flowchart TD
 - **驗證方法**：`uv lock --check`、`docker compose build` 與新環境 `stage-native-runtime.mjs` 檢查。
 
 ### `TD-019` — 文件與單一來源現況漂移、跨套件版本不一致與 `TwitterMediaHarvest` MPL-2.0 標註缺漏
+
 - **所屬模組**：Documentation / Licensing / Hygiene
 - **檔案路徑與行號**：`docs/ai/PROJECT_STATUS.md:21,31`；`docs/ai/UI_MAP.md:3-8,35-79`；`ROADMAP.md:29`；`docs/desktop-insights.md:23-33`；`docs/desktop-windows.md:3-4`；`django_backend/tests/README.md:241,371,424`；`README.md:237-239`；`vue_frontend/src/components/settings/ExtensionDownloadPanel.vue:25-28`；`remote-access/cloud/.remote-worker-check/`；`remote-access/desktop/frontend-sync.mjs:11,38`
 - **狀態**：Confirmed ｜ **嚴重程度**：`P3` ｜ **證據可信度**：高 ｜ **預估修復成本**：低 ｜ **回歸風險**：無
@@ -397,6 +416,7 @@ flowchart TD
 ## 10. 已檢查與未檢查的範圍
 
 ### 已檢查範圍
+
 - `docs/ai/`、`README.md`、`ROADMAP.md`、`CHANGELOG.md`、`LICENSE`、`AGENTS.md`、`.pre-commit-config.yaml`、`scripts/`。
 - `django_backend/`：`pyproject.toml`、`uv.lock`、`Dockerfile`、`.github/workflows/ci.yml`、`config/*.yaml`、`django_project/`、`nassav/`（含 `views.py`、`tasks.py`、`models.py`、`serializers.py`、`services.py`、`consumers.py`、`auth_views.py`、`resource_service.py`、`storage_stats.py`、`analytics_*`、`photo_*`、`xvideo/`、`recommendation/`、`source/`、`translator/`、`subtitles/` 全數 25 支模組與 `mcp_service.py`）、`tests/` 清單與關鍵翻譯測試。
 - `vue_frontend/`：`package.json`、`Dockerfile`、`vite*.config.js`、`tsconfig.json`、`eslint.config.js`、`tailwind.config.js`、`scripts/current-frontend.mjs`、`src/` 大小盤點與播放器／劇院／對話框／列表／遠端傳輸原始碼、`tests/` 清單。
@@ -405,6 +425,7 @@ flowchart TD
 - `TwitterMediaHarvest/`：`LICENSE`、`package.json`、`webpack.config.mjs` 及打包授權流程。
 
 ### 未檢查範圍（依 Phase 0 排除與成本邊界）
+
 - 媒體檔案（影片／封面／頭像）、模型權重（`.bin` / Ollama blobs）、`.venv`／`.subtitle-venv`、`node_modules`、`dist/`、`release/`、`db.sqlite3`、日誌檔案。
 - 外部固定依賴套件 `uav_downloader` 內部原始碼（僅從 `runner.py` 與既有報告介面邊界盤點）。
 - `TwitterMediaHarvest/` 內部 Chrome 擴充業務原始碼（除授權與建置設定外）。

@@ -1,6 +1,5 @@
 """HTTP views for user-defined resource collections."""
 
-
 from .api_utils import build_response
 from .resource_collections import (
     ResourceCollectionConflictError,
@@ -89,7 +88,9 @@ class CollectionItemsView(SchemaAPIView):
             data = add_collection_item(
                 collection_id,
                 avid,
-                clip_start=payload.get("clip_start") if "clip_start" in payload else None,
+                clip_start=payload.get("clip_start")
+                if "clip_start" in payload
+                else None,
                 clip_end=payload.get("clip_end") if "clip_end" in payload else None,
             )
             code = 201 if data.get("added") else 200
@@ -114,7 +115,9 @@ class CollectionItemsView(SchemaAPIView):
             )
             if not removed:
                 return build_response(404, "項目不在清單中", None)
-            return build_response(200, "success", {"removed": True, "avid": avid.upper()})
+            return build_response(
+                200, "success", {"removed": True, "avid": avid.upper()}
+            )
         except ResourceCollectionNotFoundError as exc:
             return build_response(404, str(exc), None)
         except ResourceCollectionError as exc:

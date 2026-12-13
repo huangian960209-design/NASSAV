@@ -55,18 +55,25 @@
             />
             <button id="browse-button" type="button" class="button secondary">瀏覽</button>
           </div>
-          <label for="password">管理員密碼</label>
+          <label for="operator-username">管理員名稱（可選）</label>
+          <input
+            id="operator-username"
+            name="operatorUsername"
+            type="text"
+            autocomplete="username"
+            placeholder="可留空，稍後在軟體內自由設定"
+          />
+          <label for="password">管理員密碼（可選）</label>
           <input
             id="password"
             name="password"
             type="password"
             minlength="8"
             autocomplete="new-password"
-            placeholder="新資料庫至少 8 個字元；匯入既有庫可留空"
+            placeholder="可留空（開啟軟體後設定）；若填寫至少 8 個字元"
           />
           <p id="password-hint" class="hint hidden">
-            匯入既有資料庫時，請使用原本
-            <code>nassav</code> 帳號密碼登入；若要重設密碼請輸入新密碼。
+            匯入既有資料庫時，請使用原本的管理員帳號密碼登入；若要重設密碼請輸入新密碼。
           </p>
           <p id="setup-error" class="error" role="alert"></p>
           <button type="submit" class="button primary full">啟動 Nyxia</button>

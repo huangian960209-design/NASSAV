@@ -99,17 +99,20 @@ def test_refresh_resource_respects_refresh_m3u8_false():
     )
     client = _operator_client()
 
-    with patch(
-        "nassav.resource_service.ResourceService._get_source_info",
-        side_effect=AssertionError("_get_source_info should not be called"),
-    ), patch(
-        "nassav.resource_service.ResourceService._save_all_resources",
-        return_value={
-            "resource": AVResource.objects.get(avid="REF-001"),
-            "cover_saved": False,
-            "metadata_saved": True,
-            "scraped": True,
-        },
+    with (
+        patch(
+            "nassav.resource_service.ResourceService._get_source_info",
+            side_effect=AssertionError("_get_source_info should not be called"),
+        ),
+        patch(
+            "nassav.resource_service.ResourceService._save_all_resources",
+            return_value={
+                "resource": AVResource.objects.get(avid="REF-001"),
+                "cover_saved": False,
+                "metadata_saved": True,
+                "scraped": True,
+            },
+        ),
     ):
         resp = client.post(
             "/nassav/api/resource/refresh/REF-001",

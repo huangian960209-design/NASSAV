@@ -27,8 +27,10 @@ def _non_empty_series_queryset():
 
 
 def _aggregated_queryset(*, search: str = ""):
-    qs = _non_empty_series_queryset().values("metadata__series").annotate(
-        resource_count=Count("id")
+    qs = (
+        _non_empty_series_queryset()
+        .values("metadata__series")
+        .annotate(resource_count=Count("id"))
     )
     if search:
         qs = qs.filter(metadata__series__icontains=search)
@@ -63,9 +65,7 @@ def list_series_groups(
         qs = qs.filter(metadata__series=name)
 
     if order_by == "name":
-        qs = qs.order_by(
-            "metadata__series" if order == "asc" else "-metadata__series"
-        )
+        qs = qs.order_by("metadata__series" if order == "asc" else "-metadata__series")
     elif order == "asc":
         qs = qs.order_by("resource_count", "metadata__series")
     else:

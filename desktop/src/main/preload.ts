@@ -1,5 +1,11 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { LanAccessState, SetupInput, StartupProgress, WindowChromeState } from './types.js'
+import type {
+  LanAccessState,
+  SetupInput,
+  StartupProgress,
+  WindowChromeState,
+  WindowTitleBarTheme,
+} from './types.js'
 
 contextBridge.exposeInMainWorld('nassavDesktop', {
   remote(action: string, payload: Record<string, unknown> = {}): Promise<unknown> {
@@ -47,6 +53,9 @@ contextBridge.exposeInMainWorld('nassavDesktop', {
   },
   setWindowBorderless(enabled: boolean): Promise<WindowChromeState> {
     return ipcRenderer.invoke('desktop:window-set-borderless', enabled)
+  },
+  setWindowTitleBarTheme(theme: WindowTitleBarTheme): Promise<void> {
+    return ipcRenderer.invoke('desktop:window-set-titlebar-theme', theme)
   },
   getLanAccess(): Promise<LanAccessState> {
     return ipcRenderer.invoke('desktop:lan-get')

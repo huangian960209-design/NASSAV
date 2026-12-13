@@ -49,7 +49,7 @@ export class ServiceManager {
       } else if (config.dataRoot) {
         this.complete('operator', '沿用既有資料庫帳號')
       } else {
-        this.complete('operator', '管理員帳號就緒')
+        this.complete('operator', '將於首次開啟軟體時設定管理員帳號')
       }
 
       if (options?.persistConfig) {

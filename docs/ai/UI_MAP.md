@@ -12,21 +12,21 @@
 
 路由来源：`src/router/index.js`（共 31 條原生路由）。
 
-| 路由 | `src/views/` 文件 |
-| --- | --- |
-| `/` | `HomeFeedView.vue`（整合 `home-feed/`） |
-| `/resources` | `ResourcesView.vue`（含地區篩選、盲盒抽選、批次操作） |
-| `/resources/actors`、`/actors/:actorId` | `ActorsView.vue`、`ActorDetailView.vue` |
-| `/resources/genres`、`/genres/:genreId` | `GenresView.vue`、`GenreDetailView.vue` |
-| `/resources/publishers`、`/publishers/:publisherId` | `PublishersView.vue`、`PublisherDetailView.vue` |
-| `/resources/series`、`/series/:seriesId` | `SeriesView.vue`、`SeriesDetailView.vue` |
-| `/resources/collections`、`/collections/:collectionId`、`/collections/queues/:presetId` | `CollectionsView.vue`、`CollectionDetailView.vue`、`SavedQueueDetailView.vue` |
-| `/resource/:avid` | `ResourceDetailView.vue`（含站內播放、字幕中心、評分備註、收藏選單、相關作品） |
-| `/wall` | `PlaybackWallView.vue` |
-| `/insights` | `InsightsView.vue`；站內播放 `InsightsVideoPlayer.vue`，收集器 `src/lib/insights-collector.js` |
-| `/photos`、`/photos/favorites`、`/photos/albums`、`/photos/recent` | `PhotoLibraryView.vue`（整合 `photo-library/`） |
-| `/x`、`/x/creators`、`/x/tags`、`/x/creators/:creatorId`、`/x/tags/:tagId`、`/x/:videoId` | `XVideosView.vue`、`XGroupsView.vue`、`XVideoDetailView.vue` |
-| `/add`、`/downloads`、`/recommendations`、`/focus-training`、`/settings` | `AddResourceView.vue`、`DownloadsView.vue`、`RecommendationsView.vue`、`FocusTrainingView.vue`、`SettingsView.vue` |
+| 路由                                                                                      | `src/views/` 文件                                                                                                  |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `/`                                                                                       | `HomeFeedView.vue`（整合 `home-feed/`）                                                                            |
+| `/resources`                                                                              | `ResourcesView.vue`（含地區篩選、盲盒抽選、批次操作）                                                              |
+| `/resources/actors`、`/actors/:actorId`                                                   | `ActorsView.vue`、`ActorDetailView.vue`                                                                            |
+| `/resources/genres`、`/genres/:genreId`                                                   | `GenresView.vue`、`GenreDetailView.vue`                                                                            |
+| `/resources/publishers`、`/publishers/:publisherId`                                       | `PublishersView.vue`、`PublisherDetailView.vue`                                                                    |
+| `/resources/series`、`/series/:seriesId`                                                  | `SeriesView.vue`、`SeriesDetailView.vue`                                                                           |
+| `/resources/collections`、`/collections/:collectionId`、`/collections/queues/:presetId`   | `CollectionsView.vue`、`CollectionDetailView.vue`、`SavedQueueDetailView.vue`                                      |
+| `/resource/:avid`                                                                         | `ResourceDetailView.vue`（含站內播放、字幕中心、評分備註、收藏選單、相關作品）                                     |
+| `/wall`                                                                                   | `PlaybackWallView.vue`                                                                                             |
+| `/insights`                                                                               | `InsightsView.vue`；站內播放 `InsightsVideoPlayer.vue`，收集器 `src/lib/insights-collector.js`                     |
+| `/photos`、`/photos/favorites`、`/photos/albums`、`/photos/recent`                        | `PhotoLibraryView.vue`（整合 `photo-library/`）                                                                    |
+| `/x`、`/x/creators`、`/x/tags`、`/x/creators/:creatorId`、`/x/tags/:tagId`、`/x/:videoId` | `XVideosView.vue`、`XGroupsView.vue`、`XVideoDetailView.vue`                                                       |
+| `/add`、`/downloads`、`/recommendations`、`/focus-training`、`/settings`                  | `AddResourceView.vue`、`DownloadsView.vue`、`RecommendationsView.vue`、`FocusTrainingView.vue`、`SettingsView.vue` |
 
 `LoginView.vue` 由 `App.vue` 根據會話狀態展示；全局劇院（`SimpleTheaterMode`、`QuadTheaterMode`、`DownloadedReelTheater`）由 `App.vue` 掛載。
 
@@ -73,6 +73,7 @@
 擴充功能下載頁樣式：`vue_frontend/src/styles/extension-download.css`；
 新版宿主由 `insights-addon/settings-style.js` 與前端安裝器載入，修改時勿只改舊原始碼元件。
 側欄短視窗捲動：`vue_frontend/src/styles/sidebar-overflow.css`（由宿主樣式入口載入）。
+Liquid Glass 全站按鈕適配層（含全域開關）：`vue_frontend/src/lib/liquid-glass/`（含上游原版 WebGL2 引擎 `upstream/` 與凍結中性預設 `presets.ts`）與 `vue_frontend/insights-addon/liquid-glass-buttons.js`（掛載於 `host.js`、`main.js`、`remote-settings.js`、`remote.js`），樣式為 `src/styles/liquid-glass-toggle.css`。
 
 新版 X 影片詳情：`vue_frontend/src/views/XVideoDetailView.vue` 與
 `src/styles/x-video-detail.css`。`desktop/scripts/x-video-detail-adapter.mjs` 由安裝器編譯單一 SFC，

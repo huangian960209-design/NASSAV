@@ -29,7 +29,9 @@ def test_playback_progress_update_and_metadata(api_client, resource_factory):
 
 
 @pytest.mark.django_db
-def test_playback_near_end_clears_position_and_marks_watched(api_client, resource_factory):
+def test_playback_near_end_clears_position_and_marks_watched(
+    api_client, resource_factory
+):
     resource_factory(avid="PLAY-002", file_exists=True, duration=100)
 
     response = api_client.patch(

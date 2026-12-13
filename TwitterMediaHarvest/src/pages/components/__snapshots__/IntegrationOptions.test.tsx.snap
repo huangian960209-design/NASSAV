@@ -34,7 +34,7 @@ exports[`unit test for IntegrationOptions component match chrome snapshot: chrom
             >
               Translated&lt;options:integrations_The detector can notify user when the filename is modified by other extensions.&gt;
             </p>
-             
+
           </div>
           <div
             class="css-fzqoy4"
@@ -96,7 +96,7 @@ exports[`unit test for IntegrationOptions component match chrome snapshot: chrom
             <p
               class="chakra-text css-qljqz"
             >
-              Translated&lt;options:integrations_Transfer the download to Aria2 via 
+              Translated&lt;options:integrations_Transfer the download to Aria2 via
               <a
                 class="chakra-link css-p03q1r"
                 data-testid="aria2-ext-link"
@@ -107,7 +107,7 @@ exports[`unit test for IntegrationOptions component match chrome snapshot: chrom
               </a>
               .&gt;
             </p>
-             
+
           </div>
           <div
             class="css-fzqoy4"
@@ -176,7 +176,7 @@ exports[`unit test for IntegrationOptions component match edge snapshot: edge 1`
             >
               Translated&lt;options:integrations_The detector can notify user when the filename is modified by other extensions.&gt;
             </p>
-             
+
           </div>
           <div
             class="css-fzqoy4"
@@ -238,7 +238,7 @@ exports[`unit test for IntegrationOptions component match edge snapshot: edge 1`
             <p
               class="chakra-text css-qljqz"
             >
-              Translated&lt;options:integrations_Transfer the download to Aria2 via 
+              Translated&lt;options:integrations_Transfer the download to Aria2 via
               <a
                 class="chakra-link css-p03q1r"
                 data-testid="aria2-ext-link"
@@ -249,7 +249,7 @@ exports[`unit test for IntegrationOptions component match edge snapshot: edge 1`
               </a>
               .&gt;
             </p>
-             
+
           </div>
           <div
             class="css-fzqoy4"

@@ -35,7 +35,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Load config from config.yaml
 CONFIG_PATH = Path(
-    env_get("NYXIA_CONFIG_PATH", "NASSAV_CONFIG_PATH", str(BASE_DIR / "config" / "config.yaml"))
+    env_get(
+        "NYXIA_CONFIG_PATH",
+        "NASSAV_CONFIG_PATH",
+        str(BASE_DIR / "config" / "config.yaml"),
+    )
 )
 CONFIG = load_yaml(CONFIG_PATH)
 validate_yaml(CONFIG, CONFIG_PATH)
@@ -82,7 +86,9 @@ NASSAV_OPERATOR_USERNAME = (
     env_get("NYXIA_OPERATOR_USERNAME", "NASSAV_OPERATOR_USERNAME", "nassav") or ""
 ).strip()
 if not NASSAV_OPERATOR_USERNAME:
-    raise RuntimeError("NYXIA_OPERATOR_USERNAME / NASSAV_OPERATOR_USERNAME must not be empty")
+    raise RuntimeError(
+        "NYXIA_OPERATOR_USERNAME / NASSAV_OPERATOR_USERNAME must not be empty"
+    )
 
 # Set true behind an HTTPS reverse proxy; local HTTP development keeps it false.
 SECURE_SESSION_COOKIES = boolean(
@@ -374,14 +380,18 @@ RESOURCE_DIR.mkdir(parents=True, exist_ok=True)
 COVER_DIR = RESOURCE_DIR / "cover"
 _storage_raw = CONFIG.get("Storage")
 _storage_cfg = _storage_raw if isinstance(_storage_raw, dict) else {}
-_video_dir_override = env_get("NYXIA_VIDEO_DIR", "NASSAV_VIDEO_DIR") or _storage_cfg.get("VideoDir")
+_video_dir_override = env_get(
+    "NYXIA_VIDEO_DIR", "NASSAV_VIDEO_DIR"
+) or _storage_cfg.get("VideoDir")
 VIDEO_DIR = Path(_video_dir_override or str(RESOURCE_DIR / "video"))
-_xvideo_dir_override = env_get("NYXIA_XVIDEO_DIR", "NASSAV_XVIDEO_DIR") or _storage_cfg.get("XVideoDir")
+_xvideo_dir_override = env_get(
+    "NYXIA_XVIDEO_DIR", "NASSAV_XVIDEO_DIR"
+) or _storage_cfg.get("XVideoDir")
 XVIDEO_DIR = Path(_xvideo_dir_override or str(RESOURCE_DIR / "xvideo"))
 XVIDEO_COVER_DIR = RESOURCE_DIR / "xvideo_cover"
-_xvideo_meta_override = env_get("NYXIA_XVIDEO_META_DIR", "NASSAV_XVIDEO_META_DIR") or _storage_cfg.get(
-    "XVideoMetaDir"
-)
+_xvideo_meta_override = env_get(
+    "NYXIA_XVIDEO_META_DIR", "NASSAV_XVIDEO_META_DIR"
+) or _storage_cfg.get("XVideoMetaDir")
 XVIDEO_META_DIR = Path(_xvideo_meta_override or str(XVIDEO_COVER_DIR))
 XVIDEO_AVATAR_DIR = RESOURCE_DIR / "xvideo_avatar"
 # 下載完成後把 MP4 轉成 faststart（moov 置於檔頭），讓劇院首幀更快開播。
@@ -414,7 +424,9 @@ LOGGING = {
         "verbose": {
             "format": "[Nyxia] [%(asctime)s] %(levelname)s %(name)s %(pathname)s:%(lineno)d %(funcName)s: %(message)s"
         },
-        "standard": {"format": "[Nyxia] [%(asctime)s] %(levelname)s %(name)s: %(message)s"},
+        "standard": {
+            "format": "[Nyxia] [%(asctime)s] %(levelname)s %(name)s: %(message)s"
+        },
     },
     "handlers": {
         "console": {"class": "logging.StreamHandler", "formatter": "verbose"},

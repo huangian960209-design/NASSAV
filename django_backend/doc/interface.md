@@ -85,13 +85,16 @@ HTTP 状态码仍与语义保持一致（200/201/404/500 等），`code` 为项�
 
 ## 访问与会话（P1）
 
-目标为经同源 HTTPS 反向代理访问的单用户会话。`NASSAV_OPERATOR_USERNAME` 指定唯一可访问业务数据的 Django 账号（默认 `nassav`）；账号必须处于启用状态。浏览器先调用公开的会话接口取得 CSRF cookie，再以该账号登录。所有 `/nassav/api/` 业务端点统一要求此账号的有效 session；匿名请求返回 HTTP 401，其他账号返回 HTTP 403。跨站请求不开放 CORS。
+目标为经同源 HTTPS 反向代理访问的单用户会话。所有已启用的 Django 超级管理员账号（`is_superuser=True`）及旧版 `NASSAV_OPERATOR_USERNAME` 配置账号（默认 `nassav`）均可访问业务数据；账号必须处于启用状态。首次部署且尚未建立任何管理员账号时，浏览器可直接在前端页面自由设定用户名与密码完成初始化。浏览器先调用公开的会话接口取得 CSRF cookie，再完成初始化或登录。所有 `/nassav/api/` 业务端点统一要求管理员账号的有效 session；匿名请求返回 HTTP 401，其他账号返回 HTTP 403。跨站请求不开放 CORS。
 
 | 访问级别 | 端点                                                                                             | 规则                                                                                          |
 | -------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| 公开     | `GET /nassav/api/auth/session`                                                                   | 返回 `data.authenticated`、`data.username`（匿名时为 `null`），并签发 CSRF cookie；无敏感数据 |
-| 公开写入 | `POST /nassav/api/auth/login`                                                                    | JSON `{"username":"…","password":"…"}`；需要 CSRF；仅配置的账号可登录业务应用                 |
+| 公开     | `GET /nassav/api/auth/session`                                                                   | 返回 `data.authenticated`、`data.username`、`data.setup_required`、`data.profiles`（头像列表），并签发 CSRF cookie |
+| 公开写入 | `POST /nassav/api/auth/setup`                                                                    | JSON `{"username":"…","password":"…","avatar_color":"…"}`；需要 CSRF；仅当系统尚无管理员时可建立首个超级管理员并自动登录（已存在时返回 409） |
+| 公开写入 | `POST /nassav/api/auth/login`                                                                    | JSON `{"username":"…","password":"…"}`；需要 CSRF；仅管理员账号可登录业务应用                 |
 | 登录写入 | `POST /nassav/api/auth/logout`                                                                   | 需要 operator session 与 CSRF；注销后旧 session 不能再读写或接收任务事件                      |
+| 登录读写 | `GET/POST /nassav/api/auth/profiles`                                                             | 需要 operator session（写操作需 CSRF）；列出所有共用媒体库的管理员头像，或新增管理员账号      |
+| 登录写入 | `PATCH/DELETE /nassav/api/auth/profiles/{user_id}`                                               | 需要 operator session 与 CSRF；修改指定使用者名称/头像颜色/密码，或删除其他使用者（不可删除自己或最后一位管理员） |
 | 登录可读 | `/nassav/api/` 下所有业务 GET，包括 Cookie、设置、资源、推荐、下载及任务状态                     | 只允许 operator；抓取任务 `GET /resource/jobs/{task_id}` 仍额外要求 `X-Resource-Job-Token`    |
 | 登录可写 | `/nassav/api/` 下所有业务 POST/PUT/PATCH/DELETE，包括 Cookie、设置、资源删除、推荐重置与任务提交 | 只允许 operator，并通过 Django SessionAuthentication 验证 CSRF                                |
 | 登录实时 | `WS /nassav/ws/tasks/`                                                                           | 握手前验证合法 Host、同源 Origin 和 operator session；注销或过期后不再发送事件                |

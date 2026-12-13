@@ -17,6 +17,7 @@ export interface StartupProgress {
 export interface SetupInput {
   videoDir: string
   password: string
+  operatorUsername?: string
   dataRoot?: string | null
 }
 
@@ -66,6 +67,8 @@ export interface CommandOptions {
 export interface CommandRunner {
   run(command: string, args: string[], options: CommandOptions): Promise<CommandResult>
 }
+
+export type WindowTitleBarTheme = 'light' | 'dark'
 
 export interface WindowChromeState {
   available: boolean

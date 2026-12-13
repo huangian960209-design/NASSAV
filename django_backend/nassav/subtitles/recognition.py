@@ -71,9 +71,8 @@ def bounded_final_end(root, duration):
     # For short clips where every real speech token finishes within audio end and only
     # the trailing [_TT_*] marker extends up to 2s past audio end, allow the full 2s.
     limit = min(2000, max(1000, int(maximum * 0.15)))
-    if (
-        maximum + limit < end <= maximum + 2000
-        and _speech_tokens_within_audio(final, maximum)
+    if maximum + limit < end <= maximum + 2000 and _speech_tokens_within_audio(
+        final, maximum
     ):
         limit = 2000
     if not 0 <= start < maximum < end <= maximum + limit:

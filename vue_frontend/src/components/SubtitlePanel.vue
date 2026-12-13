@@ -894,18 +894,20 @@ onBeforeUnmount(() => {
                 <dd>{{ segmentation.enabled ? '已啟用' : '已關閉' }}</dd>
               </div>
             </dl>
-            <button type="button" :class="buttonClass" @click="openAdvanced('asr')">
-              自訂模型與參數
-            </button>
             <p v-if="!engineReady" class="subtitle-help">字幕引擎尚未就緒，請確認本機引擎設定。</p>
-            <button
-              type="button"
-              class="subtitle-generate subtitle-button"
-              :disabled="!engineReady || active || busy || !outputLanguages.length"
-              @click="generateSubtitles"
-            >
-              {{ busy ? '送出中…' : '生成本機字幕' }}
-            </button>
+            <div class="subtitle-generate-actions">
+              <button
+                type="button"
+                class="subtitle-generate subtitle-button"
+                :disabled="!engineReady || active || busy || !outputLanguages.length"
+                @click="generateSubtitles"
+              >
+                {{ busy ? '送出中…' : '生成本機字幕' }}
+              </button>
+              <button type="button" :class="buttonClass" @click="openAdvanced('asr')">
+                自訂模型與參數
+              </button>
+            </div>
           </section>
           <section
             v-show="tab === 'advanced'"

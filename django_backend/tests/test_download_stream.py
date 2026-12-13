@@ -39,7 +39,9 @@ def _minimal_mp4_with_duration(timescale: int, raw_duration: int) -> bytes:
     import struct
 
     # version 0 mvhd: 4 bytes version/flags + 4 creation + 4 modification + 4 timescale + 4 duration = 20 bytes
-    mvhd_body = struct.pack(">4sIIII", b"\x00\x00\x00\x00", 0, 0, timescale, raw_duration)
+    mvhd_body = struct.pack(
+        ">4sIIII", b"\x00\x00\x00\x00", 0, 0, timescale, raw_duration
+    )
     mvhd_box = struct.pack(">I4s", 8 + len(mvhd_body), b"mvhd") + mvhd_body
     moov_box = struct.pack(">I4s", 8 + len(mvhd_box), b"moov") + mvhd_box
     ftyp_box = struct.pack(">I4s", 16, b"ftyp") + b"isom\x00\x00\x02\x00"

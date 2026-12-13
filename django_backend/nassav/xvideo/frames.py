@@ -59,7 +59,11 @@ def capture_first_frame(source: Path, destination: Path) -> bool:
         _discard(temporary)
         return False
 
-    if result.returncode != 0 or not temporary.is_file() or temporary.stat().st_size <= 0:
+    if (
+        result.returncode != 0
+        or not temporary.is_file()
+        or temporary.stat().st_size <= 0
+    ):
         _discard(temporary)
         detail = (result.stderr or "").strip()
         if detail:

@@ -22,13 +22,13 @@ def test_publishers_list(api_client, publisher_factory, resource_factory):
     response = api_client.get("/nassav/api/publishers")
     assert response.status_code == 200
     data = response.json()["data"]
-    assert any(item["name"] == "S1 NO.1 STYLE" and item["resource_count"] == 1 for item in data)
+    assert any(
+        item["name"] == "S1 NO.1 STYLE" and item["resource_count"] == 1 for item in data
+    )
 
 
 @pytest.mark.django_db
-def test_resources_filter_by_publisher(
-    api_client, publisher_factory, resource_factory
-):
+def test_resources_filter_by_publisher(api_client, publisher_factory, resource_factory):
     publisher = publisher_factory(name="Moodyz")
     a = resource_factory(avid="PUB-A")
     b = resource_factory(avid="PUB-B")

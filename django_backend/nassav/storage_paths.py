@@ -159,7 +159,10 @@ def update_video_storage_dir(raw_path: str) -> dict:
     updated: list[str] = []
     for env_path in _env_write_targets():
         _upsert_env_assignment(
-            env_path, "NASSAV_VIDEO_DIR", resolved, comment="影片下載目錄（由設定頁更新）"
+            env_path,
+            "NASSAV_VIDEO_DIR",
+            resolved,
+            comment="影片下載目錄（由設定頁更新）",
         )
         _upsert_env_assignment(
             env_path, "VIDEO_HOST_DIR", resolved, comment="影片下載目錄（由設定頁更新）"

@@ -49,7 +49,9 @@ def five_step_bucket(value: int) -> tuple[int, int]:
     return start, start + _INTERVAL_SPAN
 
 
-def birthday_range_for_ages(age_min: int, age_max: int, today: date) -> tuple[date, date]:
+def birthday_range_for_ages(
+    age_min: int, age_max: int, today: date
+) -> tuple[date, date]:
     """含首尾。age_min 到 age_max 歲的人，生日落在這個閉區間。"""
     latest = _shift_years(today, age_min)
     earliest = _shift_years(today, age_max + 1) + timedelta(days=1)
@@ -57,7 +59,9 @@ def birthday_range_for_ages(age_min: int, age_max: int, today: date) -> tuple[da
 
 
 def library_actors() -> QuerySet[Actor]:
-    return Actor.objects.annotate(resource_count=Count("resources")).filter(resource_count__gt=0)
+    return Actor.objects.annotate(resource_count=Count("resources")).filter(
+        resource_count__gt=0
+    )
 
 
 def apply_actor_filters(
@@ -114,7 +118,9 @@ def actor_filter_facets(today: date | None = None) -> dict:
             heights.add(five_step_bucket(int(height_cm)))
 
     return {
-        "cup_sizes": [{"value": cup, "label": cup} for cup in sorted(cups, key=_cup_sort_key)],
+        "cup_sizes": [
+            {"value": cup, "label": cup} for cup in sorted(cups, key=_cup_sort_key)
+        ],
         "ages": [
             {"value": f"{start}-{end}", "label": f"{start}–{end} 歲"}
             for start, end in sorted(ages)

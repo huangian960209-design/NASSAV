@@ -10,7 +10,6 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from nassav import analytics_service
 from nassav.analytics_models import AchievementRecord
-from nassav.models import AVResource
 from nassav.resource_service import invalidate_resource_scrape_cache
 from nassav.subtitles import entities
 from rest_framework.test import APIClient
@@ -72,12 +71,19 @@ def test_entities_uses_backend_ollama_session_and_restores_endpoint(tmp_path):
             return {"ja": str(ja_srt)}
 
         def parse_srt(self, _text):
-            return [SimpleNamespace(timing="00:00:01,000 --> 00:00:02,000", text="田中さん")]
+            return [
+                SimpleNamespace(timing="00:00:01,000 --> 00:00:02,000", text="田中さん")
+            ]
 
-    with patch(
-        "nassav.subtitles.translation.OllamaTranslationProvider",
-        return_value=fake_provider,
-    ), patch("nassav.subtitles.translation.model_identity", return_value="sha256:test"):
+    with (
+        patch(
+            "nassav.subtitles.translation.OllamaTranslationProvider",
+            return_value=fake_provider,
+        ),
+        patch(
+            "nassav.subtitles.translation.model_identity", return_value="sha256:test"
+        ),
+    ):
         result = entities.recognize_entities(
             FakeEngine(),
             str(video),

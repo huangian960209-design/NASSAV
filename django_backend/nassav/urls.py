@@ -138,8 +138,15 @@ urlpatterns = [
         name="downloads-lookahead",
     ),
     path("api/auth/session", auth_views.session_view, name="auth-session"),
+    path("api/auth/setup", auth_views.setup_view, name="auth-setup"),
     path("api/auth/login", auth_views.login_view, name="auth-login"),
     path("api/auth/logout", auth_views.logout_view, name="auth-logout"),
+    path("api/auth/profiles", auth_views.profiles_view, name="auth-profiles"),
+    path(
+        "api/auth/profiles/<int:user_id>",
+        auth_views.profile_detail_view,
+        name="auth-profile-detail",
+    ),
     # GET /api/source/list - 获取可用的下载源列表
     path("api/source/list", views.SourceListView.as_view(), name="source-list"),
     # GET/POST/DELETE /api/source/cookie - 源Cookie管理

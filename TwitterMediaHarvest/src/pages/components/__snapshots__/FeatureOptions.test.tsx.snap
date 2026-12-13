@@ -34,7 +34,7 @@ exports[`unit test for FeatureOptions component can render properly 1`] = `
             >
               Translated&lt;options:features_When the tweet was flagged as sensitive content, this feature can show the blured content automatically.&gt;
             </p>
-             
+
           </div>
           <div
             class="css-fzqoy4"
@@ -100,7 +100,7 @@ exports[`unit test for FeatureOptions component can render properly 1`] = `
                 <span
                   class="chakra-text css-0"
                 >
-                  Twitter: 
+                  Twitter:
                   <kbd
                     class="chakra-kbd css-1u61e1q"
                   >
@@ -111,7 +111,7 @@ exports[`unit test for FeatureOptions component can render properly 1`] = `
                 <span
                   class="chakra-text css-0"
                 >
-                  TweetDeck: 
+                  TweetDeck:
                   <kbd
                     class="chakra-kbd css-1u61e1q"
                   >
@@ -120,7 +120,7 @@ exports[`unit test for FeatureOptions component can render properly 1`] = `
                 </span>
               </span>
             </p>
-             
+
           </div>
           <div
             class="css-fzqoy4"
@@ -184,7 +184,7 @@ exports[`unit test for FeatureOptions component can render properly 1`] = `
             >
               Translated&lt;options:features_Download the thumbnail when the media is video.&gt;
             </p>
-             
+
           </div>
           <div
             class="css-fzqoy4"

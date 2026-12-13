@@ -11,10 +11,11 @@ uv sync
 cp config/template-config.yaml config/config.yaml
 # 編輯 config/config.yaml 中的 Proxy、Source、Translator 等設定
 uv run python manage.py migrate
-uv run python manage.py createsuperuser --username nassav
+# 可選：亦可在首次開啟前端網頁／桌面軟體時直接於介面內自由設定管理員帳號與密碼
+uv run python manage.py createsuperuser
 ```
 
-- `NASSAV_OPERATOR_USERNAME` 可覆蓋預設管理員帳號名；建立帳號時須保持一致，密碼於互動提示中設定。
+- 支援於首次開啟軟體時在介面上自由設定管理員帳號與密碼（不限於 `nassav`）；亦可使用 `createsuperuser` 或 `NASSAV_OPERATOR_USERNAME` 沿用既有帳號。
 - 業務 API 採用單一使用者 Django Session 與 CSRF 保護，任務 WebSocket 校驗登入狀態與 Origin；設定來源與啟動驗證見 [啟動設定契約](doc/configuration-contract.md)。
 - 下載任務需要 `tools/N_m3u8DL-RE`（請使用對應平台版本並給予執行權限）；容器建置會依 [Compose 部署說明](doc/compose-deployment.md) 自動下載並校驗 SHA-256。
 

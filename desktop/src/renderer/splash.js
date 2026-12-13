@@ -3,6 +3,7 @@ const setupPanel = document.querySelector('#setup-panel')
 const progressPanel = document.querySelector('#progress-panel')
 const setupForm = document.querySelector('#setup-form')
 const videoDirInput = document.querySelector('#video-dir')
+const operatorUsernameInput = document.querySelector('#operator-username')
 const passwordInput = document.querySelector('#password')
 const browseButton = document.querySelector('#browse-button')
 const importExisting = document.querySelector('#import-existing')
@@ -122,7 +123,7 @@ function syncImportMode() {
   const importing = importExisting.checked
   dataRootBlock.classList.toggle('hidden', !importing)
   passwordHint.classList.toggle('hidden', !importing)
-  passwordInput.required = !importing
+  passwordInput.required = false
   if (!importing) {
     dataRootInput.value = ''
   }
@@ -145,7 +146,7 @@ setupForm.addEventListener('submit', async (event) => {
     setupError.textContent = '請選擇既有資料目錄。'
     return
   }
-  if (!importing && passwordInput.value.length < 8) {
+  if (passwordInput.value && passwordInput.value.length < 8) {
     setupError.textContent = '管理員密碼至少需要 8 個字元。'
     return
   }
@@ -154,6 +155,7 @@ setupForm.addEventListener('submit', async (event) => {
   try {
     await api.submitSetup({
       videoDir: videoDirInput.value,
+      operatorUsername: operatorUsernameInput ? operatorUsernameInput.value.trim() : '',
       password: passwordInput.value,
       dataRoot: importing ? dataRootInput.value : null,
     })

@@ -135,7 +135,9 @@ def test_collection_can_store_distinct_clips(api_client, resource_factory):
         format="json",
     )
     assert remove_clip.status_code == 200
-    remaining = api_client.get(f"/nassav/api/collections/{collection_id}").json()["data"]["items"]
+    remaining = api_client.get(f"/nassav/api/collections/{collection_id}").json()[
+        "data"
+    ]["items"]
     assert len(remaining) == 2
     assert any(item["clip_start"] is None for item in remaining)
 
@@ -167,7 +169,9 @@ def test_collection_shares_library_and_x_videos(api_client, resource_factory):
     )
     assert x_clip.status_code == 201
 
-    detail = api_client.get(f"/nassav/api/collections/{collection_id}").json()["data"]["items"]
+    detail = api_client.get(f"/nassav/api/collections/{collection_id}").json()["data"][
+        "items"
+    ]
     assert detail[0]["resource"]["avid"] == "MIX-001"
     assert detail[1]["resource"]["media_kind"] == "x"
     assert detail[1]["resource"]["x_video_id"] == video.id

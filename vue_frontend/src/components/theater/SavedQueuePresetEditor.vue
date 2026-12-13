@@ -211,9 +211,7 @@ function segmentPreview(row) {
             <h2 id="saved-queue-editor-title" class="m-0 text-lg font-semibold text-text-primary">
               編輯收藏佇列
             </h2>
-            <p class="m-0 mt-1 text-xs text-text-muted">
-              調整播放設定、作品順序與各作品的自訂區段
-            </p>
+            <p class="m-0 mt-1 text-xs text-text-muted">調整播放設定、作品順序與各作品的自訂區段</p>
           </div>
           <button
             type="button"
@@ -250,57 +248,59 @@ function segmentPreview(row) {
               播放設定
             </legend>
             <div class="grid gap-2 sm:grid-cols-3">
-            <label
-              class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 bg-primary p-3 transition-colors duration-200 hover:border-white/20"
-            >
-              <span class="min-w-0">
-                <span class="block text-sm font-medium text-text-primary">只播放區段</span>
-                <span class="mt-0.5 block text-xs text-text-muted"
-                  >無自訂區段時用備註；皆無則播整部</span
-                >
-              </span>
-              <input v-model="draftSettings.playSegmentsOnly" type="checkbox" class="shrink-0" />
-            </label>
-            <label
-              class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 bg-primary p-3 transition-colors duration-200 hover:border-white/20"
-            >
-              <span class="min-w-0">
-                <span class="block text-sm font-medium text-text-primary">自動連播</span>
-                <span class="mt-0.5 block text-xs text-text-muted">完成後播放下一部</span>
-              </span>
-              <input v-model="draftSettings.autoPlayNext" type="checkbox" class="shrink-0" />
-            </label>
-            <label
-              class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 bg-primary p-3 transition-colors duration-200 hover:border-white/20"
-            >
-              <span class="min-w-0">
-                <span class="block text-sm font-medium text-text-primary">自動跳過</span>
-                <span class="mt-0.5 block text-xs text-text-muted">播放失敗時繼續佇列</span>
-              </span>
-              <input v-model="draftSettings.skipOnFailure" type="checkbox" class="shrink-0" />
-            </label>
-            <label
-              class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 bg-primary p-3 transition-colors duration-200 hover:border-white/20 sm:col-span-3"
-            >
-              <span class="min-w-0">
-                <span class="block text-sm font-medium text-text-primary">隨機區間</span>
-                <span class="mt-0.5 block text-xs text-text-muted"
-                  >至少 3 個區段時跨片隨機跳轉（單格劇院）</span
-                >
-              </span>
-              <input
-                v-model="draftSettings.randomSegmentPlayback"
-                type="checkbox"
-                class="shrink-0"
-              />
-            </label>
+              <label
+                class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 bg-primary p-3 transition-colors duration-200 hover:border-white/20"
+              >
+                <span class="min-w-0">
+                  <span class="block text-sm font-medium text-text-primary">只播放區段</span>
+                  <span class="mt-0.5 block text-xs text-text-muted"
+                    >無自訂區段時用備註；皆無則播整部</span
+                  >
+                </span>
+                <input v-model="draftSettings.playSegmentsOnly" type="checkbox" class="shrink-0" />
+              </label>
+              <label
+                class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 bg-primary p-3 transition-colors duration-200 hover:border-white/20"
+              >
+                <span class="min-w-0">
+                  <span class="block text-sm font-medium text-text-primary">自動連播</span>
+                  <span class="mt-0.5 block text-xs text-text-muted">完成後播放下一部</span>
+                </span>
+                <input v-model="draftSettings.autoPlayNext" type="checkbox" class="shrink-0" />
+              </label>
+              <label
+                class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 bg-primary p-3 transition-colors duration-200 hover:border-white/20"
+              >
+                <span class="min-w-0">
+                  <span class="block text-sm font-medium text-text-primary">自動跳過</span>
+                  <span class="mt-0.5 block text-xs text-text-muted">播放失敗時繼續佇列</span>
+                </span>
+                <input v-model="draftSettings.skipOnFailure" type="checkbox" class="shrink-0" />
+              </label>
+              <label
+                class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 bg-primary p-3 transition-colors duration-200 hover:border-white/20 sm:col-span-3"
+              >
+                <span class="min-w-0">
+                  <span class="block text-sm font-medium text-text-primary">隨機區間</span>
+                  <span class="mt-0.5 block text-xs text-text-muted"
+                    >至少 3 個區段時跨片隨機跳轉（單格劇院）</span
+                  >
+                </span>
+                <input
+                  v-model="draftSettings.randomSegmentPlayback"
+                  type="checkbox"
+                  class="shrink-0"
+                />
+              </label>
             </div>
           </fieldset>
 
           <p
             class="mt-6 mb-3 rounded-lg border border-white/10 bg-primary px-3 py-2.5 text-xs leading-relaxed text-text-muted"
           >
-            建議在播放器按「收藏的佇列」旁鉛筆圖示，<strong class="font-medium text-text-secondary">邊看邊用區段起點／終點</strong>新增（與備註無關）。此處可調整排序、名稱，或手動輸入時間。
+            建議在播放器按「收藏的佇列」旁鉛筆圖示，<strong class="font-medium text-text-secondary"
+              >邊看邊用區段起點／終點</strong
+            >新增（與備註無關）。此處可調整排序、名稱，或手動輸入時間。
           </p>
 
           <ol class="m-0 list-none space-y-4 p-0">
@@ -328,7 +328,12 @@ function segmentPreview(row) {
                     @click="moveItem(itemIndex, -1)"
                   >
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M5 15l7-7 7 7"
+                      />
                     </svg>
                   </button>
                   <button
@@ -339,7 +344,12 @@ function segmentPreview(row) {
                     @click="moveItem(itemIndex, 1)"
                   >
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M19 9l-7 7-7-7"
+                      />
                     </svg>
                   </button>
                   <button
@@ -349,7 +359,12 @@ function segmentPreview(row) {
                     @click="removeItem(itemIndex)"
                   >
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M6 18L18 6M6 6l12 12"
+                      />
                     </svg>
                   </button>
                 </div>
@@ -433,21 +448,21 @@ function segmentPreview(row) {
         >
           <span class="text-xs text-text-muted">共 {{ draftItems.length }} 部作品</span>
           <div class="flex items-center gap-2">
-          <button
-            type="button"
-            class="rounded-lg border border-white/10 px-4 py-2 text-sm text-text-primary hover:bg-white/5"
-            @click="close"
-          >
-            取消
-          </button>
-          <button
-            type="button"
-            class="rounded-lg bg-accent-primary px-4 py-2 text-sm text-white hover:bg-opacity-80 disabled:opacity-50"
-            :disabled="saving"
-            @click="saveDraft"
-          >
-            {{ saving ? '儲存中…' : '儲存' }}
-          </button>
+            <button
+              type="button"
+              class="rounded-lg border border-white/10 px-4 py-2 text-sm text-text-primary hover:bg-white/5"
+              @click="close"
+            >
+              取消
+            </button>
+            <button
+              type="button"
+              class="rounded-lg bg-accent-primary px-4 py-2 text-sm text-white hover:bg-opacity-80 disabled:opacity-50"
+              :disabled="saving"
+              @click="saveDraft"
+            >
+              {{ saving ? '儲存中…' : '儲存' }}
+            </button>
           </div>
         </footer>
       </div>

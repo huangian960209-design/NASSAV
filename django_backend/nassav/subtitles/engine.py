@@ -145,7 +145,9 @@ class UAVEngine(SubtitleEngine):
     def generate(self, video, mode, quality, progress, cancelled):
         config = configuration()
         if not config["python"]:
-            raise RuntimeError("請先設定 NYXIA_SUBTITLE_PYTHON / NASSAV_SUBTITLE_PYTHON 字幕引擎")
+            raise RuntimeError(
+                "請先設定 NYXIA_SUBTITLE_PYTHON / NASSAV_SUBTITLE_PYTHON 字幕引擎"
+            )
         scratch = Path(getattr(settings, "SUBTITLE_WORK_DIR", video.parent))
         scratch.mkdir(parents=True, exist_ok=True)
         # Scratch files live on the video's volume, matching the upstream pipeline.

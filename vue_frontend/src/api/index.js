@@ -85,8 +85,14 @@ api.interceptors.response.use(
 
 export const authApi = {
   getSession: () => api.get('/auth/session'),
+  setup: (username, password, avatarColor) =>
+    api.post('/auth/setup', { username, password, avatar_color: avatarColor }),
   login: (username, password) => api.post('/auth/login', { username, password }),
   logout: () => api.post('/auth/logout'),
+  getProfiles: () => api.get('/auth/profiles'),
+  createProfile: (payload) => api.post('/auth/profiles', payload),
+  updateProfile: (id, payload) => api.patch(`/auth/profiles/${id}`, payload),
+  deleteProfile: (id) => api.delete(`/auth/profiles/${id}`),
 }
 
 export const insightsApi = {

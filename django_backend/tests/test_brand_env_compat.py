@@ -33,7 +33,10 @@ def test_brand_metadata_and_legacy_persistence_preserved():
     app_config = apps.get_app_config("nassav")
     assert app_config.name == "nassav"
     assert app_config.verbose_name == "Nyxia Backend"
-    assert OperatorSessionAuthentication().authenticate_header(None) == 'Session realm="Nyxia"'
+    assert (
+        OperatorSessionAuthentication().authenticate_header(None)
+        == 'Session realm="Nyxia"'
+    )
 
 
 def test_mcp_server_brand_when_installed():

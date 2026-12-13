@@ -25,10 +25,12 @@ import type {
   SetupInput,
   StartupProgress,
   WindowChromeState,
+  WindowTitleBarTheme,
 } from './types.js'
 import {
   applyWindowBorderless,
   applyWindowFullscreen,
+  applyWindowTitleBarTheme,
   buildMainWindowOptions,
   readWindowChromeState,
 } from './window-chrome.js'
@@ -37,6 +39,7 @@ let splashWindow: BrowserWindow | null = null
 let mainWindow: BrowserWindow | null = null
 let tray: Tray | null = null
 let mainWindowBorderless = false
+let mainWindowTitleBarTheme: WindowTitleBarTheme = 'dark'
 let serviceManager: ServiceManager | null = null
 let activeConfig: DesktopConfig | null = null
 let settingsFile = ''
@@ -218,7 +221,9 @@ function registerIpcHandlers(): void {
       typeof input !== 'object' ||
       Array.isArray(input) ||
       typeof (input as Record<string, unknown>).videoDir !== 'string' ||
-      typeof (input as Record<string, unknown>).password !== 'string'
+      typeof (input as Record<string, unknown>).password !== 'string' ||
+      ((input as Record<string, unknown>).operatorUsername !== undefined &&
+        typeof (input as Record<string, unknown>).operatorUsername !== 'string')
     ) {
       throw new Error('設定格式不正確')
     }
@@ -313,10 +318,23 @@ function registerIpcHandlers(): void {
     }
     if (wantBorderless !== mainWindowBorderless) {
       mainWindowBorderless = wantBorderless
-      applyWindowBorderless(mainWindow, wantBorderless)
+      applyWindowBorderless(mainWindow, wantBorderless, mainWindowTitleBarTheme)
     }
     publishWindowChromeState()
     return readWindowChromeState(mainWindow, mainWindowBorderless)
+  })
+
+  ipcMain.handle('desktop:window-set-titlebar-theme', (event, theme: unknown) => {
+    if (!isTrustedWindowSender(event, mainWindow)) {
+      throw new Error('未授權的視窗請求')
+    }
+    if (theme !== 'light' && theme !== 'dark') {
+      throw new Error('無效的標題列主題')
+    }
+    mainWindowTitleBarTheme = theme
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      applyWindowTitleBarTheme(mainWindow, theme, mainWindowBorderless)
+    }
   })
 }
 
@@ -489,6 +507,7 @@ async function createMainWindow(frontendPort: number): Promise<void> {
   const origin = `http://127.0.0.1:${frontendPort}`
   try {
     mainWindowBorderless = false
+    mainWindowTitleBarTheme = 'dark'
     const windowOptions = buildMainWindowOptions(mainWindowWebPreferences())
     windowOptions.icon = desktopIconPath()
     mainWindow = new BrowserWindow(windowOptions)

@@ -145,7 +145,9 @@ def invalidate_resource_scrape_cache(avid: str) -> None:
         logger.debug(f"[ResourceService] 清理刮削缓存失败 ({normalized}): {exc}")
 
 
-def delete_resource_files_and_backup(avid: str, *, include_html: bool = True) -> list[str]:
+def delete_resource_files_and_backup(
+    avid: str, *, include_html: bool = True
+) -> list[str]:
     """Delete video, covers, thumbnails, and backup directory for ``avid``."""
     import shutil
 
@@ -166,9 +168,7 @@ def delete_resource_files_and_backup(avid: str, *, include_html: bool = True) ->
             Path(settings.BASE_DIR) / "resource_backup",
         )
     )
-    thumbnail_root = Path(
-        getattr(settings, "THUMBNAIL_DIR", cover_root / "thumbnails")
-    )
+    thumbnail_root = Path(getattr(settings, "THUMBNAIL_DIR", cover_root / "thumbnails"))
 
     deleted_files: list[str] = []
     mp4_path = video_root / f"{safe_avid}.mp4"

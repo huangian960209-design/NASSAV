@@ -102,4 +102,3 @@ export function theaterRandomSegmentEntriesMatch(a, b) {
       a.segmentIndex === b.segmentIndex
   )
 }
-

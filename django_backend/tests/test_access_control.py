@@ -197,3 +197,220 @@ def test_revoked_session_cannot_receive_task_events(monkeypatch, ws_headers, cli
         await communicator.wait()
 
     asyncio.run(run())
+
+
+@pytest.mark.django_db
+def test_first_time_setup_allows_custom_username_and_blocks_repeat_setup():
+    browser = Client(enforce_csrf_checks=True)
+    session = browser.get("/nassav/api/auth/session")
+    assert session.status_code == 200
+    assert session.json()["data"] == {
+        "authenticated": False,
+        "username": None,
+        "setup_required": True,
+        "profiles": [],
+    }
+    token = browser.cookies[settings.CSRF_COOKIE_NAME].value
+
+    assert (
+        browser.post(
+            "/nassav/api/auth/setup",
+            {"username": "alice", "password": "secret-pass-123"},
+            content_type="application/json",
+        ).status_code
+        == 403
+    )
+
+    assert (
+        browser.post(
+            "/nassav/api/auth/setup",
+            {"username": "   ", "password": "secret-pass-123"},
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=token,
+        ).status_code
+        == 400
+    )
+    assert (
+        browser.post(
+            "/nassav/api/auth/setup",
+            {"username": "bad name", "password": "secret-pass-123"},
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=token,
+        ).status_code
+        == 400
+    )
+    assert (
+        browser.post(
+            "/nassav/api/auth/setup",
+            {"username": "alice", "password": "short"},
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=token,
+        ).status_code
+        == 400
+    )
+
+    created = browser.post(
+        "/nassav/api/auth/setup",
+        {"username": "alice", "password": "secret-pass-123", "avatar_color": "blue"},
+        content_type="application/json",
+        HTTP_X_CSRFTOKEN=token,
+    )
+    assert created.status_code == 200
+    created_data = created.json()["data"]
+    assert created_data["authenticated"] is True
+    assert created_data["username"] == "alice"
+    assert created_data["setup_required"] is False
+    assert len(created_data["profiles"]) == 1
+    assert created_data["profiles"][0]["username"] == "alice"
+    assert created_data["profiles"][0]["avatar_color"] == "blue"
+    assert browser.get("/nassav/api/source/cookie").status_code == 200
+
+    token = browser.cookies[settings.CSRF_COOKIE_NAME].value
+    repeat = browser.post(
+        "/nassav/api/auth/setup",
+        {"username": "bob", "password": "secret-pass-456"},
+        content_type="application/json",
+        HTTP_X_CSRFTOKEN=token,
+    )
+    assert repeat.status_code == 409
+    assert not get_user_model().objects.filter(username="bob").exists()
+
+    assert (
+        browser.post("/nassav/api/auth/logout", HTTP_X_CSRFTOKEN=token).status_code
+        == 200
+    )
+    after_logout = browser.get("/nassav/api/auth/session")
+    assert after_logout.json()["data"]["authenticated"] is False
+    assert after_logout.json()["data"]["setup_required"] is False
+    assert after_logout.json()["data"]["profiles"] == created_data["profiles"]
+
+    token = browser.cookies[settings.CSRF_COOKIE_NAME].value
+    relogin = browser.post(
+        "/nassav/api/auth/login",
+        {"username": "alice", "password": "secret-pass-123"},
+        content_type="application/json",
+        HTTP_X_CSRFTOKEN=token,
+    )
+    assert relogin.status_code == 200
+    assert relogin.json()["data"]["username"] == "alice"
+    assert browser.get("/nassav/api/source/cookie").status_code == 200
+
+
+@pytest.mark.django_db
+def test_operator_profile_management_crud_and_guards(operator_user):
+    anon = APIClient()
+    assert anon.get("/nassav/api/auth/profiles").status_code == 401
+
+    other = get_user_model().objects.create_user("other", password="test-only-password")
+    other_client = APIClient()
+    other_client.force_login(other)
+    assert other_client.get("/nassav/api/auth/profiles").status_code == 403
+
+    client = APIClient()
+    client.force_login(operator_user)
+    listed = client.get("/nassav/api/auth/profiles")
+    assert listed.status_code == 200
+    assert len(listed.json()["data"]["profiles"]) == 1
+
+    created = client.post(
+        "/nassav/api/auth/profiles",
+        {"username": "bob", "password": "bob-password-123", "avatar_color": "emerald"},
+        format="json",
+    )
+    assert created.status_code == 201
+    bob_profile = created.json()["data"]["profile"]
+    assert bob_profile["username"] == "bob"
+    assert bob_profile["avatar_color"] == "emerald"
+
+    updated = client.patch(
+        f"/nassav/api/auth/profiles/{bob_profile['id']}",
+        {
+            "username": "bobby",
+            "password": "bobby-password-456",
+            "avatar_color": "violet",
+        },
+        format="json",
+    )
+    assert updated.status_code == 200
+    assert updated.json()["data"]["profile"]["username"] == "bobby"
+    assert updated.json()["data"]["profile"]["avatar_color"] == "violet"
+
+    bob_browser = Client(enforce_csrf_checks=True)
+    bob_browser.get("/nassav/api/auth/session")
+    token = bob_browser.cookies[settings.CSRF_COOKIE_NAME].value
+    assert (
+        bob_browser.post(
+            "/nassav/api/auth/login",
+            {"username": "bobby", "password": "bobby-password-456"},
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=token,
+        ).status_code
+        == 200
+    )
+
+    assert (
+        client.delete(f"/nassav/api/auth/profiles/{operator_user.pk}").status_code
+        == 400
+    )
+
+    # Rename and reset password of the currently logged-in operator
+    self_update = client.patch(
+        f"/nassav/api/auth/profiles/{operator_user.pk}",
+        {
+            "username": "nassav-renamed",
+            "password": "self-new-password-789",
+            "avatar_color": "amber",
+        },
+        format="json",
+    )
+    assert self_update.status_code == 200
+    assert self_update.json()["data"]["current_username"] == "nassav-renamed"
+    assert client.get("/nassav/api/source/cookie").status_code == 200
+
+    renamed_browser = Client(enforce_csrf_checks=True)
+    renamed_browser.get("/nassav/api/auth/session")
+    renamed_token = renamed_browser.cookies[settings.CSRF_COOKIE_NAME].value
+    assert (
+        renamed_browser.post(
+            "/nassav/api/auth/login",
+            {"username": "nassav-renamed", "password": "self-new-password-789"},
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=renamed_token,
+        ).status_code
+        == 200
+    )
+    assert (
+        client.delete(f"/nassav/api/auth/profiles/{bob_profile['id']}").status_code
+        == 200
+    )
+    assert (
+        client.delete(f"/nassav/api/auth/profiles/{operator_user.pk}").status_code
+        == 400
+    )
+
+    # Rename and reset password of the currently logged-in operator
+    self_update = client.patch(
+        f"/nassav/api/auth/profiles/{operator_user.pk}",
+        {
+            "username": "nassav-renamed",
+            "password": "self-new-password-789",
+            "avatar_color": "amber",
+        },
+        format="json",
+    )
+    assert self_update.status_code == 200
+    assert self_update.json()["data"]["current_username"] == "nassav-renamed"
+    assert client.get("/nassav/api/source/cookie").status_code == 200
+
+    renamed_browser = Client(enforce_csrf_checks=True)
+    renamed_browser.get("/nassav/api/auth/session")
+    renamed_token = renamed_browser.cookies[settings.CSRF_COOKIE_NAME].value
+    assert (
+        renamed_browser.post(
+            "/nassav/api/auth/login",
+            {"username": "nassav-renamed", "password": "self-new-password-789"},
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=renamed_token,
+        ).status_code
+        == 200
+    )

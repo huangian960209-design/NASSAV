@@ -573,7 +573,9 @@ class ASRBackend(RecognitionBackend):
                 return
             from .model_runtime import ScopedOllamaRuntime
 
-            runtime = ScopedOllamaRuntime(self.lock_root / "ollama-runtime", self.events)
+            runtime = ScopedOllamaRuntime(
+                self.lock_root / "ollama-runtime", self.events
+            )
             try:
                 endpoint = runtime.open(model, identity, cancelled)
                 with runtime.request_scope():

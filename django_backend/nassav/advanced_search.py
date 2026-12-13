@@ -65,7 +65,9 @@ def _term_match_q(term: str) -> Q:
     )
 
 
-def apply_parsed_advanced_search(qs: QuerySet, parsed: ParsedAdvancedSearch) -> QuerySet:
+def apply_parsed_advanced_search(
+    qs: QuerySet, parsed: ParsedAdvancedSearch
+) -> QuerySet:
     for term in parsed.include_terms:
         needle = str(term or "").strip()
         if needle:

@@ -35,6 +35,13 @@ test('validates setup input and creates a stable desktop config', async () => {
   })
   assert.equal(config.frontendPort, 9780)
   assert.equal(config.operatorUsername, 'nassav')
+
+  const deferredConfig = await makeDesktopConfig({
+    videoDir: path.resolve('videos'),
+    operatorUsername: 'alice',
+    password: '',
+  })
+  assert.equal(deferredConfig.operatorUsername, 'alice')
 })
 
 test('persists and loads desktop settings', async () => {

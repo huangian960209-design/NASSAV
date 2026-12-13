@@ -87,9 +87,7 @@ export function normalizeQueueItem(input) {
         avid
     ).trim() || avid
 
-  const hasVideo = Boolean(
-    input?.hasVideo ?? input?.has_video ?? input?.file_exists ?? false
-  )
+  const hasVideo = Boolean(input?.hasVideo ?? input?.has_video ?? input?.file_exists ?? false)
 
   const id =
     typeof input?.id === 'string' && input.id
@@ -128,13 +126,7 @@ export function reorderQueueItems(items, fromIndex, toIndex) {
   const list = [...items]
   const from = Number(fromIndex)
   const to = Number(toIndex)
-  if (
-    from < 0 ||
-    from >= list.length ||
-    to < 0 ||
-    to >= list.length ||
-    from === to
-  ) {
+  if (from < 0 || from >= list.length || to < 0 || to >= list.length || from === to) {
     return list
   }
   const [moved] = list.splice(from, 1)

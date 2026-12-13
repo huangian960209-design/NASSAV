@@ -1,0 +1,407 @@
+.nyxia-glass-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-color);
+  background: var(--glass-bg);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 20px var(--shadow-color, rgba(0, 0, 0, 0.2));
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.nyxia-glass-toggle[aria-pressed='true'] {
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.nyxia-glass-toggle[data-glass-tone='light'],
+.nyxia-glass-toggle[data-glass-tone='dark'] {
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Centralized Role-Based Geometry (computed BEFORE WebGL2 first-frame measure)
+   ========================================================================== */
+html[data-nyxia-liquid-glass='on'] [data-glass-role='clearAction'],
+html[data-nyxia-liquid-glass='on'] [data-glass-role='brandTinted'],
+html[data-nyxia-liquid-glass='on'] [data-glass-role='searchCapsule'],
+html[data-nyxia-liquid-glass='on'] [data-glass-role='selectedGlass'] {
+  border-radius: 9999px;
+}
+
+html[data-nyxia-liquid-glass='on'] .nav-item[data-glass-role='selectedGlass'],
+html[data-nyxia-liquid-glass='on'] .mobile-nav-item[data-glass-role='selectedGlass'],
+html[data-nyxia-liquid-glass='on'] .tw-surface-overlay > button[data-glass-role='selectedGlass'] {
+  border-radius: 12px;
+}
+
+/* ==========================================================================
+   Shell, Sidebar & Settings Nav (only selected item gets glass)
+   ========================================================================== */
+html[data-nyxia-liquid-glass='on'] .sidebar,
+html[data-nyxia-liquid-glass='on'] .app-sidebar {
+  background: color-mix(in srgb, var(--bg-secondary) 68%, transparent);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+}
+
+html[data-nyxia-liquid-glass='on'] #app .sidebar .sidebar-body {
+  overflow-x: hidden;
+}
+
+html[data-nyxia-liquid-glass='on'] .sidebar .glass-pick,
+html[data-nyxia-liquid-glass='on'] .sidebar .sliding-glass,
+html[data-nyxia-liquid-glass='on'] .app-sidebar .glass-pick,
+html[data-nyxia-liquid-glass='on'] .app-sidebar .sliding-glass,
+html[data-nyxia-liquid-glass='on'] .mobile-bottom-nav .glass-pick,
+html[data-nyxia-liquid-glass='on'] .mobile-bottom-nav .sliding-glass {
+  display: none !important;
+}
+
+html[data-nyxia-liquid-glass='on'] #app .sidebar .nav-item.active,
+html[data-nyxia-liquid-glass='on'] #app .sidebar .nav-item.router-link-exact-active,
+html[data-nyxia-liquid-glass='on'] .mobile-nav-item.active,
+html[data-nyxia-liquid-glass='on'] .mobile-nav-item.router-link-exact-active,
+html[data-nyxia-liquid-glass='on'] .tw-surface-overlay > button.font-semibold {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-primary) !important;
+  overflow: visible !important;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Tabs (single moving glass pill on active tab; unselected tabs stay clean)
+   ========================================================================== */
+html[data-nyxia-liquid-glass='on'] .home-feed-top {
+  background: color-mix(in srgb, var(--bg-secondary) 70%, transparent);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
+html[data-nyxia-liquid-glass='on'] .home-feed-tabs button:not([aria-selected='true']),
+html[data-nyxia-liquid-glass='on'] nav[aria-label='洞察分類'] button:not([aria-current='page']),
+html[data-nyxia-liquid-glass='on'] nav[aria-label='分類子頁'] button:not(.text-accent-primary) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+html[data-nyxia-liquid-glass='on'] .home-feed-tabs button[aria-selected='true'] {
+  border-bottom-color: transparent;
+  margin: 4px 0;
+  min-height: 36px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+html[data-nyxia-liquid-glass='on']
+  .home-feed-tabs
+  button[aria-selected='true'][data-glass-ready]::after {
+  display: none;
+}
+
+html[data-nyxia-liquid-glass='on'] .home-feed-tabs button[data-glass-host][data-glass-ready]:hover {
+  background: transparent;
+}
+
+/* Shared Back Button & Detail Underline Tabs (Actor / Genre / Publisher / Series / Collection) */
+html[data-nyxia-liquid-glass='on'] .tw-back-btn {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 16px;
+  gap: 8px;
+  border-radius: 9999px;
+}
+
+html[data-nyxia-liquid-glass='on'] div:has(> button.border-b-2) {
+  border-bottom: 0;
+  gap: 8px;
+  align-items: center;
+}
+
+html[data-nyxia-liquid-glass='on'] button.border-b-2 {
+  min-height: 36px;
+  padding: 6px 16px;
+  border-bottom: 0 !important;
+  border-radius: 9999px;
+}
+
+html[data-nyxia-liquid-glass='on'] button.border-b-2.border-transparent {
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-nyxia-liquid-glass='on'] button.border-b-2[data-glass-role='selectedGlass'] {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Unified Search Capsules & Dropdown Triggers (44px pill height & radius)
+   ========================================================================== */
+html[data-nyxia-liquid-glass='on'] div[data-glass-role='searchCapsule'] {
+  min-height: 44px;
+  border-radius: 9999px;
+  overflow: visible;
+}
+
+html[data-nyxia-liquid-glass='on'] div[data-glass-role='searchCapsule'] > input,
+html[data-nyxia-liquid-glass='on'] div[data-glass-role='searchCapsule'] > input.search-input {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 9999px !important;
+  min-height: 44px;
+  color: var(--text-primary);
+}
+
+html[data-nyxia-liquid-glass='on'] div[data-glass-role='searchCapsule']:focus-within {
+  outline: none;
+}
+
+html[data-nyxia-liquid-glass='on']
+  input[type='search']:not(div[data-glass-role='searchCapsule'] > input) {
+  border-radius: 9999px;
+  min-height: 44px;
+  background: color-mix(in srgb, var(--bg-secondary) 55%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+html[data-nyxia-liquid-glass='on'] .custom-select-button[data-glass-role] {
+  min-height: 44px;
+  border-radius: 9999px;
+  padding-left: 16px;
+  padding-right: 14px;
+}
+
+html[data-nyxia-liquid-glass='on'] .settings-page .custom-select-button[data-glass-role] {
+  min-height: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  padding-left: 14px;
+  padding-right: 12px;
+}
+
+html[data-nyxia-liquid-glass='on'] .nyxia-segmented-btn[data-glass-role='selectedGlass'] {
+  border-radius: 9999px;
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Homepage Right Column, Task Center & Feed Actions
+   ========================================================================== */
+html[data-nyxia-liquid-glass='on'] .home-feed-right {
+  overflow-x: hidden;
+  padding: 10px 16px 16px;
+  margin: -10px -16px 0;
+}
+
+html[data-nyxia-liquid-glass='on']
+  .home-feed-right
+  > div.home-feed-panel:first-child[data-glass-role='searchCapsule'] {
+  padding: 12px 18px;
+}
+
+html[data-nyxia-liquid-glass='on'] .home-feed-greeting,
+html[data-nyxia-liquid-glass='on'] .home-feed-tasks {
+  background: color-mix(in srgb, var(--bg-secondary) 72%, transparent);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+}
+
+html[data-nyxia-liquid-glass='on'] .home-feed-task-row {
+  border-radius: 10px;
+  padding-left: 8px;
+  padding-right: 8px;
+  transition: background-color 0.16s ease;
+}
+
+html[data-nyxia-liquid-glass='on'] .home-feed-task-row:hover {
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+}
+
+html[data-nyxia-liquid-glass='on'] .home-feed-actions:has([data-glass-ready]) {
+  gap: 10px;
+}
+
+html[data-nyxia-liquid-glass='on'] .home-feed-actions button[data-glass-role],
+html[data-nyxia-liquid-glass='on'] .home-feed-actions > a[data-glass-role] {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+html[data-nyxia-liquid-glass='on']
+  .home-feed-actions
+  button[data-glass-host][data-glass-ready]:hover,
+html[data-nyxia-liquid-glass='on'] .home-feed-actions > a[data-glass-host][data-glass-ready]:hover {
+  background: transparent;
+}
+
+/* ==========================================================================
+   Resource Card Compact Action Pills (remove redundant outer wrapper frame)
+   ========================================================================== */
+html[data-nyxia-liquid-glass='on'] .card-actions {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  gap: 6px;
+}
+
+html[data-nyxia-liquid-glass='on'] .card-actions button[data-glass-role] {
+  min-height: 32px;
+  padding-left: 12px;
+  padding-right: 12px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Shared 4-Star Rating Capsule (one container glass, crisp star fill states)
+   ========================================================================== */
+html[data-nyxia-liquid-glass='on'] div:has(> button[title='清除評價'])[data-glass-role] {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  padding: 4px 12px;
+  gap: 6px;
+  min-height: 36px;
+  border-radius: 9999px;
+}
+
+html[data-nyxia-liquid-glass='on'] div:has(> button[title='清除評價']) > button[title$=' 星'] {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 2px 3px;
+}
+
+html[data-nyxia-liquid-glass='on']
+  div:has(> button[title='清除評價'])
+  > button[title$=' 星']:not(.text-muted) {
+  color: var(--text-primary);
+  opacity: 1;
+}
+
+html[data-nyxia-liquid-glass='on']
+  div:has(> button[title='清除評價'])
+  > button[title$=' 星'].text-muted {
+  color: var(--text-muted);
+  opacity: 0.28;
+}
+
+html[data-nyxia-liquid-glass='on'] div:has(> button[title='清除評價']) > button[title='清除評價'] {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   Site-Wide Neutral Glass Cleanup, Overflow Protection & Frosted Overlays
+   ========================================================================== */
+html[data-nyxia-liquid-glass='on'] [data-glass-host][data-glass-ready] {
+  color: var(--text-primary);
+}
+
+html[data-nyxia-liquid-glass='on'] [data-glass-host][data-glass-ready]:hover {
+  background-image: none;
+}
+
+html[data-nyxia-liquid-glass='on'] [data-glass-host][data-glass-ready]:disabled,
+html[data-nyxia-liquid-glass='on'] [data-glass-host][data-glass-ready][aria-disabled='true'] {
+  opacity: 0.45;
+}
+
+html[data-nyxia-liquid-glass='on'] [data-glass-role='brandTinted'][data-glass-ready],
+html[data-nyxia-liquid-glass='on'] [data-glass-role='selectedGlass'][data-glass-ready] {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+html[data-nyxia-liquid-glass='on'] .settings-sidebar,
+html[data-nyxia-liquid-glass='on'] .settings-content,
+html[data-nyxia-liquid-glass='on'] .subtitle-panel,
+html[data-nyxia-liquid-glass='on'] .custom-select-menu,
+html[data-nyxia-liquid-glass='on'] .modal-body {
+  overflow-x: hidden;
+}
+
+html[data-nyxia-liquid-glass='on'] .confirm-dialog-box > div:last-child {
+  overflow: visible;
+  gap: 12px;
+}
+
+html[data-nyxia-liquid-glass='on'] .custom-select-menu,
+html[data-nyxia-liquid-glass='on'] .home-feed-menu,
+html[data-nyxia-liquid-glass='on'] .confirm-dialog-box,
+html[data-nyxia-liquid-glass='on'] .mobile-bottom-nav,
+html[data-nyxia-liquid-glass='on'] .mobile-topbar {
+  background: color-mix(in srgb, var(--bg-secondary) 76%, transparent);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
+/* Theater Mode Overlay, Switches & Disabled Header Pills */
+html[data-nyxia-liquid-glass='on'] .theater-overlay {
+  background: color-mix(in srgb, var(--bg-primary) 86%, transparent);
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+}
+
+html[data-nyxia-liquid-glass='on'] .theater-overlay header button {
+  border-radius: 9999px;
+}
+
+html[data-nyxia-liquid-glass='on'] .theater-switch-track {
+  background: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  border-color: var(--border-color);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+html[data-nyxia-liquid-glass='on'] .theater-switch-track::after {
+  background: var(--bg-secondary);
+  box-shadow: 0 1px 4px var(--shadow-color, rgba(0, 0, 0, 0.25));
+}
+
+html[data-nyxia-liquid-glass='on'] .theater-switch-input:checked + .theater-switch-track {
+  background: color-mix(in srgb, var(--text-primary) 30%, transparent);
+  border-color: color-mix(in srgb, var(--text-primary) 24%, transparent);
+}
+
+html[data-nyxia-liquid-glass='on'] .theater-switch-input:checked + .theater-switch-track::after {
+  background: var(--bg-secondary);
+}
+
+@media (max-width: 768px) {
+  .nyxia-glass-toggle {
+    bottom: 72px;
+    right: 12px;
+  }
+}

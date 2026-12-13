@@ -4,20 +4,24 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('nassav', '0033_collection_item_xvideo'),
+        ("nassav", "0033_collection_item_xvideo"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='xvideo',
-            name='cover_source',
-            field=models.CharField(blank=True, default='', help_text='thumbnail、upload 或 frame', max_length=16),
+            model_name="xvideo",
+            name="cover_source",
+            field=models.CharField(
+                blank=True,
+                default="",
+                help_text="thumbnail、upload 或 frame",
+                max_length=16,
+            ),
         ),
         migrations.AlterField(
-            model_name='xvideo',
-            name='title',
-            field=models.TextField(blank=True, db_index=True, default=''),
+            model_name="xvideo",
+            name="title",
+            field=models.TextField(blank=True, db_index=True, default=""),
         ),
     ]

@@ -4,15 +4,19 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('nassav', '0031_xvideo_library'),
+        ("nassav", "0031_xvideo_library"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='xvideo',
-            name='cover_source',
-            field=models.CharField(blank=True, default='', help_text='sidecar、upload 或 frame', max_length=16),
+            model_name="xvideo",
+            name="cover_source",
+            field=models.CharField(
+                blank=True,
+                default="",
+                help_text="sidecar、upload 或 frame",
+                max_length=16,
+            ),
         ),
     ]

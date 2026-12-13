@@ -65,6 +65,10 @@ export async function validateSetupInput(input: SetupInput): Promise<void> {
   if (!path.isAbsolute(input.videoDir.trim())) {
     throw new Error('影片目錄必須是絕對路徑。')
   }
+  const username = input.operatorUsername?.trim()
+  if (username && (/\s/.test(username) || username.length > 150)) {
+    throw new Error('管理員帳號不可包含空白且長度不可超過 150 字元。')
+  }
   const importing = Boolean(input.dataRoot?.trim())
   if (importing) {
     await assertExistingDataRoot(input.dataRoot!.trim())
@@ -73,8 +77,8 @@ export async function validateSetupInput(input: SetupInput): Promise<void> {
     }
     return
   }
-  if (input.password.length < 8) {
-    throw new Error('管理員密碼至少需要 8 個字元。')
+  if (input.password && input.password.length < 8) {
+    throw new Error('管理員密碼至少需要 8 個字元；若要於軟體內設定請留空。')
   }
 }
 
@@ -83,7 +87,7 @@ export async function makeDesktopConfig(input: SetupInput): Promise<DesktopConfi
   const config: DesktopConfig = {
     version: SETTINGS_VERSION,
     frontendPort: 9780,
-    operatorUsername: DEFAULT_OPERATOR_USERNAME,
+    operatorUsername: input.operatorUsername?.trim() || DEFAULT_OPERATOR_USERNAME,
     videoDir: path.resolve(input.videoDir),
   }
   if (input.dataRoot?.trim()) {

@@ -1,5 +1,19 @@
 <script setup>
+import { h, onMounted, ref } from 'vue'
 import CustomSelect from '../CustomSelect.vue'
+import { authApi } from '../../api/index.js'
+import { useSessionStore } from '../../stores/session'
+import { useToast } from '../../composables/useToast'
+import { createAccountSettingsPanel } from '../../../insights-addon/auth-setup.js'
+
+const AccountSettingsPanel = createAccountSettingsPanel({
+  h,
+  ref,
+  onMounted,
+  authApi,
+  useSessionStore,
+  useToast,
+})
 
 const props = defineProps({
   settings: {
@@ -180,5 +194,6 @@ const emit = defineEmits(['update:previewFont', 'save'])
         </button>
       </div>
     </div>
+    <AccountSettingsPanel />
   </div>
 </template>

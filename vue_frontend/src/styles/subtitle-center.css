@@ -84,6 +84,12 @@
     transform: translateX(390%);
   }
 }
+.subtitle-generate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+}
 @media (prefers-reduced-motion: reduce) {
   .subtitle-progress-fill {
     transition: none;
@@ -1098,4 +1104,19 @@
 }
 .subtitle-panel .subtitle-main button.subtitle-version-delete {
   color: var(--accent-danger);
+}
+html[data-nyxia-liquid-glass='on'] .subtitle-panel .subtitle-main button[data-glass-role],
+html[data-nyxia-liquid-glass='on'] .subtitle-sidebar button[data-glass-role],
+html[data-nyxia-liquid-glass='on'] .subtitle-field .custom-select-button[data-glass-role] {
+  border-radius: 9999px;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  color: var(--text-primary);
+}
+html[data-nyxia-liquid-glass='on'] .subtitle-panel .subtitle-main button.subtitle-generate[data-glass-ready] {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+html[data-nyxia-liquid-glass='on'] .subtitle-panel button[data-glass-host][data-glass-ready]:hover:not(:disabled) {
+  background: transparent;
 }

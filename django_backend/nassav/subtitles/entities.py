@@ -320,7 +320,9 @@ def recognize_entities(engine, video, data, progress, cancelled, *, backend=None
                 try:
                     names = json.loads(reply)
                 except ValueError as exc:
-                    raise ValueError("本機模型的人名候選格式無效，原字幕未變更") from exc
+                    raise ValueError(
+                        "本機模型的人名候選格式無效，原字幕未變更"
+                    ) from exc
                 if not isinstance(names, list) or len(names) > 100:
                     raise ValueError("本機模型人名候選過多或格式無效")
                 extracted.update(
@@ -332,7 +334,8 @@ def recognize_entities(engine, video, data, progress, cancelled, *, backend=None
                     and n not in BLOCKED
                 )
                 progress(
-                    "entities", min(90, int((start + len(chunk)) * 90 / max(1, len(text))))
+                    "entities",
+                    min(90, int((start + len(chunk)) * 90 / max(1, len(text)))),
                 )
             candidates = sorted(extracted)
             method = "local-hymt3-7b-context-and-honorific-review-required"
@@ -434,7 +437,9 @@ def recognize_entities(engine, video, data, progress, cancelled, *, backend=None
                         )
                     )[:30]
                 except (ValueError, TypeError) as exc:
-                    raise ValueError("中文字幕人名對照格式無效，人物詞庫未變更") from exc
+                    raise ValueError(
+                        "中文字幕人名對照格式無效，人物詞庫未變更"
+                    ) from exc
     result = save_entities(video, data, characters, current["revision"])
     return {
         "no_speech": False,

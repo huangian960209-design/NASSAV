@@ -48,7 +48,7 @@ body.remote-embedded:has(.remote-settings) {
   min-height: 0;
 }
 .remote-settings {
-  padding: 24px;
+  padding: 4px 0 20px;
   font-size: 14px;
   min-width: 0;
   color: var(--text-primary);
@@ -60,24 +60,25 @@ body.remote-embedded:has(.remote-settings) {
   background: var(--bg-secondary);
 }
 .remote-settings h2 {
-  font-size: 24px;
-  font-weight: 600;
+  font-size: 26px;
+  font-weight: 700;
 }
 .remote-settings h3 {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
 }
 .remote-settings header {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 .remote-settings .remote-tabs {
   display: flex;
   gap: 4px;
   overflow-x: auto;
   padding: 5px;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--bg-secondary);
-  margin-bottom: 24px;
+  border: 1px solid var(--border-color);
+  margin-bottom: 16px;
 }
 .remote-settings .remote-tabs button {
   flex: 1 0 auto;

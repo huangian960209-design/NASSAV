@@ -64,7 +64,9 @@ def save_user_avatar(actor: Actor, uploaded: UploadedFile) -> str:
     if size > MAX_UPLOAD_BYTES:
         raise ActorAvatarUploadError("圖片大小不可超過 5 MB")
 
-    content_type = str(getattr(uploaded, "content_type", "") or "").split(";")[0].strip().lower()
+    content_type = (
+        str(getattr(uploaded, "content_type", "") or "").split(";")[0].strip().lower()
+    )
     if content_type and content_type not in ALLOWED_UPLOAD_CONTENT_TYPES:
         raise ActorAvatarUploadError("僅支援 JPEG、PNG、WebP 或 GIF 圖片")
 

@@ -144,11 +144,11 @@ exports[`unit test for TokenPanel component can drag & drop sortable token 1`] =
     id="DndDescribedBy-0"
     style="display: none;"
   >
-    
+
     To pick up a draggable item, press the space bar.
     While dragging, use the arrow keys to move the item.
     Press space again to drop the item in its new position, or press escape to cancel.
-  
+
   </div>
   <div
     aria-atomic="true"
@@ -326,11 +326,11 @@ exports[`unit test for TokenPanel component can toggle token: after-enable 1`] =
     id="DndDescribedBy-1"
     style="display: none;"
   >
-    
+
     To pick up a draggable item, press the space bar.
     While dragging, use the arrow keys to move the item.
     Press space again to drop the item in its new position, or press escape to cancel.
-  
+
   </div>
   <div
     aria-atomic="true"
@@ -508,11 +508,11 @@ exports[`unit test for TokenPanel component can toggle token: before-toggle 1`] 
     id="DndDescribedBy-1"
     style="display: none;"
   >
-    
+
     To pick up a draggable item, press the space bar.
     While dragging, use the arrow keys to move the item.
     Press space again to drop the item in its new position, or press escape to cancel.
-  
+
   </div>
   <div
     aria-atomic="true"
@@ -690,11 +690,11 @@ exports[`unit test for TokenPanel component can toggle token: before-toggle 2`] 
     id="DndDescribedBy-1"
     style="display: none;"
   >
-    
+
     To pick up a draggable item, press the space bar.
     While dragging, use the arrow keys to move the item.
     Press space again to drop the item in its new position, or press escape to cancel.
-  
+
   </div>
   <div
     aria-atomic="true"

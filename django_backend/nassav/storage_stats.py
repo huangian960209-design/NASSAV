@@ -83,9 +83,7 @@ class StorageCategory:
 
 def storage_categories() -> list[StorageCategory]:
     cover_root = Path(settings.COVER_DIR)
-    thumb_root = Path(
-        getattr(settings, "THUMBNAIL_DIR", cover_root / "thumbnails")
-    )
+    thumb_root = Path(getattr(settings, "THUMBNAIL_DIR", cover_root / "thumbnails"))
     return [
         StorageCategory("video", "影片", Path(settings.VIDEO_DIR)),
         StorageCategory("xvideo", "X 影片", Path(settings.XVIDEO_DIR)),
@@ -134,7 +132,13 @@ def list_video_files(
 ) -> dict:
     video_dir = Path(settings.VIDEO_DIR)
     if not video_dir.is_dir():
-        return {"items": [], "total": 0, "page": page, "page_size": page_size, "pages": 1}
+        return {
+            "items": [],
+            "total": 0,
+            "page": page,
+            "page_size": page_size,
+            "pages": 1,
+        }
 
     entries: list[tuple[str, int, Path]] = []
     for mp4 in video_dir.glob("*.mp4"):

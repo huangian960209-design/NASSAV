@@ -24,6 +24,10 @@ export default defineConfig({
         storageLocations: fileURLToPath(
           new URL('./insights-addon/storage-locations.js', import.meta.url)
         ),
+        authSetup: fileURLToPath(new URL('./insights-addon/auth-setup.js', import.meta.url)),
+        settingsLayout: fileURLToPath(
+          new URL('./insights-addon/settings-layout.js', import.meta.url)
+        ),
         settingsStyle: fileURLToPath(
           new URL('./insights-addon/settings-style.js', import.meta.url)
         ),

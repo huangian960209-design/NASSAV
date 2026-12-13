@@ -50,7 +50,9 @@ def _piece(part: dict[str, str], key: str) -> str:
 
 @lru_cache(maxsize=4096)
 def _name_forms(text: str) -> frozenset[str]:
-    parts = [part for part in _KAKASI.convert(text) if str(part.get("orig") or "").strip()]
+    parts = [
+        part for part in _KAKASI.convert(text) if str(part.get("orig") or "").strip()
+    ]
     forms = {text}
     if not parts:
         return frozenset(forms)
@@ -58,7 +60,8 @@ def _name_forms(text: str) -> frozenset[str]:
     forms.add("".join(_piece(part, "hira") for part in parts))
     if len(parts) >= 2:
         forms.add(
-            _piece(parts[0], "orig") + "".join(_piece(part, "hira") for part in parts[1:])
+            _piece(parts[0], "orig")
+            + "".join(_piece(part, "hira") for part in parts[1:])
         )
     if len(parts) <= 4:
         choices = []

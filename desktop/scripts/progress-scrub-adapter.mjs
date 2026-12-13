@@ -73,6 +73,3 @@ export function patchProgressScrub(code, { parse, overlaySource }) {
   parse(result, { sourceType: 'module' })
   return result
 }
-
-
-

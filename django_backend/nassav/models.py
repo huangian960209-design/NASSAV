@@ -20,6 +20,7 @@ from .analytics_models import (  # noqa: F401
 if TYPE_CHECKING:
     from django_stubs_ext.db.models.manager import RelatedManager
 
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
@@ -794,3 +795,18 @@ class XVideo(models.Model):
 
     def __str__(self):
         return self.title or self.relative_path
+
+
+class OperatorProfile(models.Model):
+    """Visual profile metadata (avatar color) for an operator account."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="operator_profile",
+    )
+    avatar_color = models.CharField(max_length=24, default="coral")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "nassav_operator_profile"

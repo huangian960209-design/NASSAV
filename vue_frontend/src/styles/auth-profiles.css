@@ -1,0 +1,637 @@
+/* High-contrast Netflix-style profile picker & first-time setup */
+.nyxia-auth-stage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 32px 40px;
+  color: var(--text-primary);
+}
+
+.nyxia-auth-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.nyxia-auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nyxia-auth-brand-logo {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.nyxia-auth-brand-name {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+}
+
+.nyxia-auth-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 0;
+}
+
+.nyxia-auth-heading {
+  margin: 0 0 36px;
+  font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: center;
+  color: var(--text-primary);
+}
+
+.nyxia-auth-subheading {
+  margin: -22px 0 32px;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.nyxia-profile-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 28px;
+  width: 100%;
+  margin-bottom: 40px;
+}
+
+.nyxia-profile-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: transform 180ms ease, color 180ms ease;
+}
+
+.nyxia-profile-item:hover,
+.nyxia-profile-item:focus-visible {
+  transform: translateY(-4px);
+  color: var(--text-primary);
+  outline: none;
+}
+
+.nyxia-profile-tile {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid transparent;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.nyxia-profile-item:hover .nyxia-profile-tile,
+.nyxia-profile-item:focus-visible .nyxia-profile-tile {
+  border-color: var(--text-primary);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.32);
+}
+
+.nyxia-profile-tile--add {
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px dashed rgba(255, 255, 255, 0.28);
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+body.light-mode .nyxia-profile-tile--add {
+  background: rgba(29, 29, 31, 0.04);
+  border-color: rgba(29, 29, 31, 0.28);
+}
+
+.nyxia-profile-item:hover .nyxia-profile-tile--add {
+  border-style: solid;
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+}
+
+.nyxia-profile-name {
+  max-width: 140px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+}
+
+.nyxia-profile-edit-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(13, 13, 20, 0.56);
+  color: #ffffff;
+}
+
+.nyxia-profile-edit-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
+  background: rgba(13, 13, 20, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nyxia-avatar-coral {
+  background: linear-gradient(145deg, #f08a74 0%, #d95b43 100%);
+}
+.nyxia-avatar-blue {
+  background: linear-gradient(145deg, #3b82f6 0%, #1d4ed8 100%);
+}
+.nyxia-avatar-amber {
+  background: linear-gradient(145deg, #fbbf24 0%, #d97706 100%);
+}
+.nyxia-avatar-emerald {
+  background: linear-gradient(145deg, #34d399 0%, #059669 100%);
+}
+.nyxia-avatar-violet {
+  background: linear-gradient(145deg, #a78bfa 0%, #6d28d9 100%);
+}
+.nyxia-avatar-rose {
+  background: linear-gradient(145deg, #fb7185 0%, #be123c 100%);
+}
+.nyxia-avatar-teal {
+  background: linear-gradient(145deg, #2dd4bf 0%, #0f766e 100%);
+}
+.nyxia-avatar-indigo {
+  background: linear-gradient(145deg, #818cf8 0%, #4338ca 100%);
+}
+
+.nyxia-auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.nyxia-auth-link {
+  margin-top: 18px;
+  background: transparent;
+  border: 0;
+  padding: 6px 10px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.nyxia-auth-link:hover {
+  color: var(--text-primary);
+}
+
+.nyxia-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 24px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--btn-primary);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(240, 138, 116, 0.35);
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.nyxia-btn-primary:hover:not(:disabled) {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.nyxia-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.nyxia-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+body.light-mode .nyxia-btn-outline {
+  border-color: rgba(29, 29, 31, 0.28);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.nyxia-btn-outline:hover:not(:disabled) {
+  border-color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+body.light-mode .nyxia-btn-outline:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+.nyxia-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1.5px solid var(--accent-danger);
+  background: rgba(174, 54, 82, 0.12);
+  color: var(--accent-danger);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.nyxia-btn-danger:hover:not(:disabled) {
+  background: var(--accent-danger);
+  color: #ffffff;
+}
+
+.nyxia-auth-card {
+  width: 100%;
+  max-width: 440px;
+  border-radius: 16px;
+  background: var(--bg-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: var(--shadow-lg);
+  padding: 28px;
+  color: var(--text-primary);
+}
+
+body.light-mode .nyxia-auth-card {
+  border-color: rgba(29, 29, 31, 0.14);
+  box-shadow: 0 18px 44px rgba(29, 29, 31, 0.12);
+}
+
+.nyxia-auth-card-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.nyxia-profile-tile--sm {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+}
+
+.nyxia-auth-card-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.nyxia-auth-card-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.nyxia-auth-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.nyxia-auth-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 16px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+body.light-mode .nyxia-auth-input {
+  border-color: rgba(29, 29, 31, 0.22);
+  background: #ffffff;
+}
+
+.nyxia-auth-input:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(240, 138, 116, 0.22);
+}
+
+.nyxia-auth-input::placeholder {
+  color: var(--text-muted);
+}
+
+.nyxia-auth-error {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(174, 54, 82, 0.14);
+  border: 1px solid rgba(174, 54, 82, 0.35);
+  color: var(--accent-danger);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.nyxia-color-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.nyxia-color-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.nyxia-color-swatch:hover {
+  transform: scale(1.1);
+}
+
+.nyxia-color-swatch--active {
+  border-color: var(--text-primary);
+  box-shadow: 0 0 0 2px var(--bg-secondary), 0 0 0 4px var(--accent-primary);
+}
+
+.nyxia-auth-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.nyxia-auth-card-actions .nyxia-btn-primary {
+  flex: 1;
+}
+
+.nyxia-auth-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(8px);
+}
+
+.nyxia-auth-select-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.nyxia-auth-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body.light-mode .nyxia-auth-pill {
+  border-color: rgba(29, 29, 31, 0.2);
+}
+
+.nyxia-auth-pill--active {
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+  background: rgba(240, 138, 116, 0.14);
+}
+
+.nyxia-auth-pill-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+}
+
+@media (max-width: 640px) {
+  .nyxia-auth-stage {
+    padding: 18px 18px 32px;
+  }
+  .nyxia-profile-tile {
+    width: 104px;
+    height: 104px;
+  }
+  .nyxia-profile-grid {
+    gap: 18px;
+  }
+}
+
+/* Settings in-app account & user management panel */
+.nyxia-account-panel {
+  margin-top: 0;
+  color: var(--text-primary);
+}
+
+.nyxia-account-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.nyxia-account-heading {
+  min-width: 0;
+}
+
+.nyxia-account-desc {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.nyxia-account-add-btn,
+.nyxia-account-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-color);
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.nyxia-account-add-btn:hover,
+.nyxia-account-edit-btn:hover {
+  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+}
+
+.nyxia-account-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.nyxia-account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.nyxia-account-row:first-child {
+  border-top: 0;
+}
+
+.nyxia-account-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.nyxia-account-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nyxia-account-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nyxia-account-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nyxia-account-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--accent-primary) 16%, transparent);
+  color: var(--accent-primary);
+  white-space: nowrap;
+}
+
+.nyxia-account-form {
+  display: grid;
+  gap: 10px;
+  max-width: 480px;
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+.nyxia-account-form-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 4px;
+}
+
+.nyxia-account-form-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.nyxia-account-form-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.nyxia-account-form .nyxia-auth-input {
+  margin-bottom: 4px;
+}
+
+.nyxia-account-form .nyxia-color-row {
+  margin-bottom: 6px;
+}
+

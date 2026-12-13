@@ -8,8 +8,13 @@ class Video extends EventTarget {
   seeking = false
   currentTime = 120
   callbacks = []
-  hasAttribute(name) { return name === 'data-reel-role' }
-  requestVideoFrameCallback(callback) { this.callbacks.push(callback); return this.callbacks.length }
+  hasAttribute(name) {
+    return name === 'data-reel-role'
+  }
+  requestVideoFrameCallback(callback) {
+    this.callbacks.push(callback)
+    return this.callbacks.length
+  }
   cancelVideoFrameCallback() {}
 }
 
@@ -21,10 +26,28 @@ function drawableVideo() {
   video.style.top = '600px'
   video.style.height = '600px'
   video.canvases = []
-  video.parentElement = { appendChild(canvas) { video.canvases.push(canvas) } }
+  video.parentElement = {
+    appendChild(canvas) {
+      video.canvases.push(canvas)
+    },
+  }
   video.ownerDocument = {
     createElement() {
-      return { style: {}, draws: 0, setAttribute() {}, remove() { this.removed = true }, getContext() { return { drawImage: () => { this.draws++ } } } }
+      return {
+        style: {},
+        draws: 0,
+        setAttribute() {},
+        remove() {
+          this.removed = true
+        },
+        getContext() {
+          return {
+            drawImage: () => {
+              this.draws++
+            },
+          }
+        },
+      }
     },
   }
   return video

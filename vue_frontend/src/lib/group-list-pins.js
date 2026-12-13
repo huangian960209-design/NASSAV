@@ -33,7 +33,10 @@ function writeAll(storage, data) {
  * @param {Storage | undefined} [storage]
  * @returns {number[]}
  */
-export function loadGroupListPins(scope, storage = typeof localStorage !== 'undefined' ? localStorage : undefined) {
+export function loadGroupListPins(
+  scope,
+  storage = typeof localStorage !== 'undefined' ? localStorage : undefined
+) {
   const all = readAll(storage)
   const list = all[scope]
   if (!Array.isArray(list)) return []

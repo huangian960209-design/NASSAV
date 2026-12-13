@@ -253,7 +253,11 @@ onBeforeUnmount(() => {
       />
     </div>
 
-    <LoadingSpinner v-if="resourceStore.loading || loadingSeries" size="large" text="載入資源中..." />
+    <LoadingSpinner
+      v-if="resourceStore.loading || loadingSeries"
+      size="large"
+      text="載入資源中..."
+    />
 
     <EmptyState
       v-else-if="displayedResources.length === 0"

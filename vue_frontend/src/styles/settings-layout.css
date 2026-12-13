@@ -1,0 +1,1240 @@
+/* Unified macOS System Settings UI System for /settings */
+.settings-page {
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  container-type: inline-size;
+  container-name: settings-page;
+}
+
+.nyxia-settings-shell {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.nyxia-settings-sidebar {
+  position: sticky;
+  top: 24px;
+  min-width: 0;
+}
+
+.nyxia-settings-main {
+  min-width: 0;
+  width: 100%;
+  container-type: inline-size;
+  container-name: settings-main;
+}
+
+.nyxia-settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-secondary) 78%, transparent);
+  border: 1px solid var(--border-color);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.nyxia-settings-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nyxia-settings-nav-group-label {
+  padding: 2px 10px 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.nyxia-settings-nav-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.settings-nav-item:hover:not(.active) {
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  color: var(--text-primary);
+}
+
+.settings-nav-item.active {
+  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.nyxia-settings-nav-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.nyxia-settings-nav-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nyxia-settings-panel-frameless {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+.nyxia-settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Page Header & Card Primitives */
+.nyxia-settings-page-header {
+  padding: 2px 2px 4px;
+}
+
+.nyxia-settings-page-title {
+  margin: 0;
+  font-size: 1.625rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.nyxia-settings-page-desc {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.nyxia-settings-card {
+  border-radius: 14px;
+  padding: 20px;
+  background: color-mix(in srgb, var(--bg-secondary) 78%, transparent);
+  border: 1px solid var(--border-color);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.nyxia-settings-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.nyxia-settings-card-head-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.nyxia-settings-card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.nyxia-settings-card-desc {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.nyxia-settings-card-action {
+  flex-shrink: 0;
+}
+
+.nyxia-setting-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 60px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.nyxia-settings-card-head + .nyxia-setting-row {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.nyxia-setting-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nyxia-setting-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.nyxia-setting-desc {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.nyxia-setting-control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+.nyxia-settings-card .custom-select {
+  min-width: 148px;
+  max-width: 240px;
+  width: auto;
+}
+
+.nyxia-settings-card .custom-select-button {
+  min-height: 38px;
+  height: 38px;
+  padding: 0 12px 0 14px;
+  font-size: 0.875rem;
+  border-radius: 9999px;
+}
+
+/* Shared Buttons & Inputs */
+.nyxia-action-btn,
+.nyxia-primary-btn,
+.nyxia-settings-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    opacity 150ms ease;
+}
+
+.nyxia-action-btn {
+  border: 1px solid var(--border-color);
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  color: var(--text-primary);
+}
+
+.nyxia-action-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+}
+
+.nyxia-primary-btn,
+.nyxia-settings-save-btn {
+  height: 38px;
+  padding: 0 18px;
+  border: 1px solid var(--accent-primary);
+  background: var(--accent-primary);
+  color: var(--on-accent, #ffffff);
+}
+
+.nyxia-primary-btn:hover:not(:disabled),
+.nyxia-settings-save-btn:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.nyxia-action-btn:disabled,
+.nyxia-primary-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nyxia-settings-input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 150ms ease;
+}
+
+.nyxia-settings-input:focus {
+  border-color: var(--accent-primary);
+}
+
+.nyxia-settings-input--sm {
+  width: 96px;
+}
+
+/* Font Preview, Segmented Control & Switch */
+.nyxia-font-preview-wrap {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+.nyxia-font-preview-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.nyxia-font-preview {
+  padding: 12px 14px;
+  border-radius: 12px;
+  min-height: 96px;
+  max-height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+.nyxia-font-preview-line {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nyxia-segmented-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  border: 1px solid var(--border-color);
+}
+
+.nyxia-segmented-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.nyxia-segmented-btn[aria-pressed='true'] {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.nyxia-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 44px;
+  height: 24px;
+  padding: 2px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-color);
+  background: color-mix(in srgb, var(--text-primary) 16%, transparent);
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.nyxia-switch:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.nyxia-switch[aria-checked='true'] {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+
+.nyxia-switch-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--on-accent, #ffffff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  transform: translateX(0);
+  transition: transform 180ms ease;
+}
+
+.nyxia-switch[aria-checked='true'] .nyxia-switch-thumb {
+  transform: translateX(20px);
+}
+
+.nyxia-settings-save-bar {
+  order: 99;
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+/* Desktop Window LAN Access */
+.nyxia-lan-status-box {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nyxia-lan-status-text,
+.nyxia-lan-empty,
+.nyxia-lan-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.nyxia-lan-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nyxia-lan-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+  border: 1px solid var(--border-color);
+}
+
+.nyxia-lan-url {
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.nyxia-lan-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.nyxia-lan-restart {
+  padding-top: 4px;
+}
+
+/* Focus Training: Compact Stat Grid, 2x2 Choice Cards & History */
+.nyxia-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.nyxia-stat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 76px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  background: color-mix(in srgb, var(--bg-secondary) 78%, transparent);
+}
+
+.nyxia-stat-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.nyxia-stat-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+.nyxia-stat-value--mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95rem;
+}
+
+.nyxia-stat-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.nyxia-training-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.nyxia-settings-card-head + .nyxia-training-block {
+  border-top: 0;
+  padding-top: 2px;
+}
+
+.nyxia-training-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.nyxia-training-duration-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.nyxia-training-input-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nyxia-training-unit,
+.nyxia-training-subnote {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.nyxia-training-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nyxia-preset-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-color);
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.nyxia-preset-btn.is-active {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.nyxia-training-random-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.nyxia-training-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nyxia-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.settings-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  min-height: 88px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.settings-choice-card:hover {
+  border-color: color-mix(in srgb, var(--accent-primary) 55%, var(--border-color));
+}
+
+.settings-choice-card.is-selected {
+  border-color: var(--accent-primary);
+  background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-secondary));
+}
+
+.settings-choice-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.settings-choice-card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.settings-choice-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.settings-choice-card.is-selected .settings-choice-card-icon {
+  color: var(--accent-primary);
+}
+
+.settings-choice-card-titles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.settings-choice-card-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.settings-choice-card-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.settings-choice-card-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-color);
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.settings-choice-card.is-selected .settings-choice-card-check {
+  border-color: var(--accent-primary);
+  background: color-mix(in srgb, var(--accent-primary) 16%, transparent);
+}
+
+.settings-choice-card-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.nyxia-training-subpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: color-mix(in srgb, var(--text-primary) 3%, transparent);
+}
+
+.nyxia-range-input {
+  width: 100%;
+  accent-color: var(--accent-primary);
+}
+
+.nyxia-training-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+}
+
+.nyxia-training-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.nyxia-checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.nyxia-checkbox-row input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent-primary);
+}
+
+.nyxia-training-active-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.nyxia-count-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+}
+
+.nyxia-history-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.nyxia-history-row {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.nyxia-history-row:first-child {
+  border-top: 0;
+}
+
+.nyxia-history-mode {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.nyxia-history-time,
+.nyxia-history-metric-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.nyxia-history-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nyxia-history-metric-val {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.nyxia-empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px dashed var(--border-color);
+}
+
+.nyxia-empty-state-text {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+/* Bookmarklet Panel */
+.nyxia-bookmarklet-target {
+  margin: 10px 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.nyxia-bookmarklet-target code {
+  color: var(--text-secondary);
+}
+
+.nyxia-bookmark-bar-demo {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+  margin-bottom: 12px;
+}
+
+.nyxia-bookmark-bar-chrome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.nyxia-bookmark-bar-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding-right: 8px;
+  border-right: 1px solid var(--border-color);
+}
+
+.nyxia-bookmarklet-drag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  background: var(--accent-primary);
+  color: var(--on-accent, #ffffff);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: grab;
+}
+
+.nyxia-bookmarklet-brand-img {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  object-fit: cover;
+}
+
+.nyxia-bookmark-bar-hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.nyxia-bookmarklet-steps {
+  margin: 0 0 14px;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.nyxia-bookmarklet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.nyxia-bookmarklet-feedback {
+  font-size: 0.8125rem;
+  color: var(--accent-primary);
+}
+
+/* Storage Data & Path Rows */
+.nyxia-capacity-total {
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.nyxia-capacity-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  margin-bottom: 12px;
+}
+
+.nyxia-capacity-seg {
+  height: 100%;
+}
+
+.nyxia-capacity-seg--video {
+  background: var(--accent-primary);
+}
+
+.nyxia-capacity-seg--xvideo {
+  background: var(--accent-secondary, var(--text-secondary));
+}
+
+.nyxia-capacity-seg--other {
+  background: var(--accent-tertiary, var(--text-muted));
+}
+
+.nyxia-capacity-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nyxia-capacity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+}
+
+.nyxia-capacity-row-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nyxia-capacity-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.nyxia-capacity-row-name {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.nyxia-capacity-row-val {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.nyxia-path-row {
+  padding: 12px 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.nyxia-settings-card-head + .nyxia-path-row,
+.nyxia-storage-error + .nyxia-path-row {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.nyxia-path-row-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.nyxia-path-row-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nyxia-path-row-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.nyxia-path-row-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.nyxia-path-row-pending,
+.nyxia-path-row-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.nyxia-path-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.nyxia-path-row-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.nyxia-path-row-form .nyxia-settings-input {
+  flex: 1 1 240px;
+}
+
+.nyxia-path-row-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nyxia-storage-table-wrap {
+  overflow-x: auto;
+}
+
+.nyxia-storage-table-wrap--files {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+}
+
+.nyxia-storage-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.nyxia-storage-table th {
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.nyxia-storage-table td {
+  padding: 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text-primary) 5%, transparent);
+  color: var(--text-secondary);
+}
+
+.nyxia-storage-cell-strong {
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nyxia-storage-cell-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.nyxia-storage-cell-num {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.nyxia-storage-link {
+  font-weight: 600;
+  color: var(--accent-primary);
+  text-decoration: none;
+}
+
+.nyxia-storage-link:hover {
+  text-decoration: underline;
+}
+
+/* Cookie panel framing inside frameless settings main */
+.nyxia-settings-main > div > .tw-surface-overlay,
+.nyxia-settings-main .nyxia-settings-panel-frameless > div:not(.nyxia-settings-stack):not(.nyxia-general-settings):not(.extension-download-panel) {
+  border-radius: 14px;
+  padding: 20px;
+  background: color-mix(in srgb, var(--bg-secondary) 78%, transparent);
+  border: 1px solid var(--border-color);
+}
+
+/* Responsive Container & Viewport Rules */
+@container settings-page (max-width: 960px) {
+  .nyxia-settings-shell {
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@container settings-page (max-width: 600px) {
+  .nyxia-settings-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .nyxia-settings-sidebar {
+    position: static;
+  }
+
+  .nyxia-settings-nav {
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .nyxia-settings-nav-group {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .nyxia-settings-nav-group-label {
+    display: none;
+  }
+
+  .nyxia-settings-nav-group-items {
+    flex-direction: row;
+    gap: 4px;
+  }
+
+  .settings-nav-item {
+    width: auto;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+
+@container settings-main (max-width: 560px) {
+  .nyxia-setting-row,
+  .nyxia-path-row-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .nyxia-setting-control {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .nyxia-settings-card .custom-select {
+    width: 100%;
+    max-width: none;
+  }
+
+  .nyxia-stat-grid,
+  .nyxia-choice-grid,
+  .nyxia-training-random-grid,
+  .nyxia-history-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nyxia-lan-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .nyxia-settings-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .nyxia-settings-sidebar {
+    position: static;
+  }
+
+  .nyxia-settings-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .nyxia-settings-nav-group,
+  .nyxia-settings-nav-group-items {
+    flex-direction: row;
+    gap: 4px;
+  }
+
+  .nyxia-settings-nav-group-label {
+    display: none;
+  }
+
+  .settings-nav-item {
+    width: auto;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}

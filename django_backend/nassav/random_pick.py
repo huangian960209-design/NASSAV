@@ -47,7 +47,9 @@ def _parse_pool_size(raw) -> int:
     return max(1, min(size, MAX_POOL_SIZE))
 
 
-def random_pick_resource(qs, *, pool_size: int = DEFAULT_POOL_SIZE) -> tuple[AVResource | None, dict[str, Any]]:
+def random_pick_resource(
+    qs, *, pool_size: int = DEFAULT_POOL_SIZE
+) -> tuple[AVResource | None, dict[str, Any]]:
     """Pick one resource from queryset using weighted random over a random pool."""
     total = qs.count()
     if total == 0:

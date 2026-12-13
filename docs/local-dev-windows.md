@@ -11,7 +11,7 @@
 - 下载器：将 [N_m3u8DL-RE v0.5.1-beta](https://github.com/nilaoda/N_m3u8DL-RE/releases/tag/v0.5.1-beta) 的 `win-x64` 包中的 `N_m3u8DL-RE.exe` 放到 `django_backend/tools/`，版本与容器镜像一致
 - `django_backend/.env`：从 `.env.example` 复制后设置 `SECRET_KEY`，并加入 `CSRF_TRUSTED_ORIGINS=http://127.0.0.1:9780,http://localhost:9780`
 
-与 Compose 共用数据时，在 `.env` 中将 `DATABASE_PATH` 与 `NASSAV_RESOURCE_DIR` 指向 `deploy-data/db/db.sqlite3` 与 `deploy-data/resource`。影片可使用 `NASSAV_VIDEO_DIR` 单独指定其他磁碟的目录；`VIDEO_HOST_DIR` 应指向相同目录，供「复制影片路径」功能使用。账号沿用 Compose 中创建的用户；否则使用 `django_backend/` 下的默认库，并执行 `uv run python manage.py createsuperuser --username nassav`。配置文件使用 `django_backend/config/config.yaml`；需要通过 Cloudflare 时将 `BrowserFetch.Enable` 设为 `true`，`url` 保持 `http://127.0.0.1:8192`。
+与 Compose 共用数据时，在 `.env` 中将 `DATABASE_PATH` 与 `NASSAV_RESOURCE_DIR` 指向 `deploy-data/db/db.sqlite3` 与 `deploy-data/resource`。影片可使用 `NASSAV_VIDEO_DIR` 单独指定其他磁碟的目录；`VIDEO_HOST_DIR` 应指向相同目录，供「复制影片路径」功能使用。账号沿用 Compose 中创建的用户；若使用 `django_backend/` 下的新库，可直接于首次开启网页时在软件内自由设定管理员用户名与密码（或执行 `uv run python manage.py createsuperuser`）。配置文件使用 `django_backend/config/config.yaml`；需要通过 Cloudflare 时将 `BrowserFetch.Enable` 设为 `true`，`url` 保持 `http://127.0.0.1:8192`。
 
 ### Byparr（Cloudflare 挑战）
 

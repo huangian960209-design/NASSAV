@@ -9,6 +9,8 @@ import {
 import { recordLibraryResponse } from '../src/lib/insights-library-events.js'
 import { pruneDetachedPlayers } from '../src/lib/player-cleanup.js'
 import { releaseTheaterVideo } from '../src/lib/theater-stream-prepare.js'
+import { installDesktopTitlebar } from './desktop-titlebar.js'
+import { installLiquidGlassButtons } from './liquid-glass-buttons.js'
 export { apiTransport, installApiTransport } from '../src/transport/api-transport.js'
 export { initializeRemoteAccess } from '../src/transport/remote-connection.js'
 export { createTaskSocket } from '../src/transport/task-socket.js'
@@ -27,6 +29,8 @@ export function targetFromMediaUrl(value, origin) {
 }
 
 export function install({ router }) {
+  const stopDesktopTitlebar = installDesktopTitlebar({ router })
+  const stopLiquidGlassButtons = installLiquidGlassButtons({ router })
   const players = new Map()
   let animation = 0
   let stopped = false
@@ -210,6 +214,8 @@ export function install({ router }) {
   scan()
   return () => {
     stopped = true
+    stopLiquidGlassButtons()
+    stopDesktopTitlebar()
     clearInterval(timer)
     cancelAnimationFrame(animation)
     observer.disconnect()

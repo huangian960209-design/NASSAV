@@ -4,7 +4,9 @@ from nassav.advanced_search import parse_advanced_search
 
 
 def test_parse_advanced_search_tokens():
-    parsed = parse_advanced_search('foo bar -spam #中出 actor:三上 publisher:S1 "quoted phrase"')
+    parsed = parse_advanced_search(
+        'foo bar -spam #中出 actor:三上 publisher:S1 "quoted phrase"'
+    )
     assert parsed.include_terms == ["foo", "bar", "quoted phrase"]
     assert parsed.exclude_terms == ["spam"]
     assert parsed.genres == ["中出"]

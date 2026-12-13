@@ -7,9 +7,15 @@ from nassav.services import pick_random_resource
 
 @pytest.mark.django_db
 def test_compute_resource_pick_weight_prefers_unwatched_and_rating(resource_factory):
-    unwatched = resource_factory(avid="PICK-A", watched=False, rating=0, is_favorite=False)
-    watched_plain = resource_factory(avid="PICK-B", watched=True, rating=0, is_favorite=False)
-    assert compute_resource_pick_weight(unwatched) > compute_resource_pick_weight(watched_plain)
+    unwatched = resource_factory(
+        avid="PICK-A", watched=False, rating=0, is_favorite=False
+    )
+    watched_plain = resource_factory(
+        avid="PICK-B", watched=True, rating=0, is_favorite=False
+    )
+    assert compute_resource_pick_weight(unwatched) > compute_resource_pick_weight(
+        watched_plain
+    )
 
     rated = resource_factory(avid="PICK-C", watched=False, rating=4, is_favorite=False)
     assert compute_resource_pick_weight(rated) > compute_resource_pick_weight(unwatched)

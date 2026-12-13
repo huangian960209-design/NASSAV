@@ -7,6 +7,8 @@ import { useSessionStore } from '../src/stores/session.js'
 import { useInsightsConnection } from '../src/composables/useInsightsConnection.js'
 import { isPrivateViewing, setPrivateViewing } from '../src/lib/insights-collector.js'
 import '../src/styles/main.css'
+import '../src/styles/liquid-glass-toggle.css'
+import { installLiquidGlassButtons } from './liquid-glass-buttons.js'
 import { api } from '../src/api/index.js'
 import { initializeRemoteAccess } from '../src/transport/remote-connection.js'
 
@@ -47,15 +49,18 @@ async function bootstrap() {
             document.body.style.fontFamily = event.data.fontFamily
         }
       }
+      let stopLiquidGlass = () => {}
       onMounted(() => {
         window.addEventListener('message', synchronize)
         window.addEventListener('nassav:insights-privacy', notifyPrivacy)
         void session.initialize()
         document.body.style.background = 'transparent'
         document.documentElement.style.background = 'transparent'
+        stopLiquidGlass = installLiquidGlassButtons({ showToggle: false })
         if (embedded) window.parent.postMessage({ type: 'nassav:insights:ready' }, location.origin)
       })
       onBeforeUnmount(() => {
+        stopLiquidGlass()
         window.removeEventListener('message', synchronize)
         window.removeEventListener('nassav:insights-privacy', notifyPrivacy)
       })
